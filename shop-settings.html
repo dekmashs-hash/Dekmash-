@@ -13,6 +13,7 @@
 <link href="shop-settings.css" rel="stylesheet"/>
 <link href="home-community.css" rel="stylesheet"/>
 <link href="discord-variants.css" rel="stylesheet"/>
+<link href="header-style.css?v=1" rel="stylesheet"/>
 </head>
 <body class="ss">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><linearGradient id="g3-red" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="24"><stop offset="0" stop-color="#ff7a66"/><stop offset=".5" stop-color="#d6301f"/><stop offset="1" stop-color="#7d130b"/></linearGradient><linearGradient id="g3-blue" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="24"><stop offset="0" stop-color="#9cc4ff"/><stop offset=".5" stop-color="#4a8ff7"/><stop offset="1" stop-color="#1f4fb0"/></linearGradient><linearGradient id="g3-purple" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="24"><stop offset="0" stop-color="#d6b8ff"/><stop offset=".5" stop-color="#a56cff"/><stop offset="1" stop-color="#5d2fb8"/></linearGradient><linearGradient id="g3-yellow" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="24"><stop offset="0" stop-color="#ffe08a"/><stop offset=".5" stop-color="#f5b324"/><stop offset="1" stop-color="#b36d06"/></linearGradient><linearGradient id="g3-amber" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="24"><stop offset="0" stop-color="#ffd08a"/><stop offset=".5" stop-color="#f59e0b"/><stop offset="1" stop-color="#a8560a"/></linearGradient><linearGradient id="g3-gray" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="24"><stop offset="0" stop-color="#f2f2f5"/><stop offset=".5" stop-color="#a9a9b0"/><stop offset="1" stop-color="#4c4c53"/></linearGradient><linearGradient id="g3-white" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="24"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#d8d8dd"/><stop offset="1" stop-color="#85858c"/></linearGradient></defs></svg>
@@ -151,6 +152,44 @@
     </div>
   </section>
 
+  <section class="ss-card" id="ssPanel-basic2h" role="tabpanel">
+    <div class="ss-card-body ss-hd-body">
+      <div class="ss-field">
+        <label id="ssHdLbl">แถบเมนูหัวเว็บ</label>
+        <div class="ss-sw-row ss-hd-row">
+          <div class="ss-sw-tx"><label id="ssHdL0">แบบเดิม</label><small>แถบดำเดิมของเว็บ</small></div>
+          <button class="ss-sw" type="button" role="switch" data-hd="classic" aria-checked="true" aria-labelledby="ssHdL0"><i></i></button>
+        </div>
+        <div class="ss-sw-row ss-hd-row">
+          <div class="ss-sw-tx"><label id="ssHdL1">แบบ A · เซรามิกขาว</label><small>ปุ่มนูน ช่องยอดเงินเว้า</small></div>
+          <button class="ss-sw" type="button" role="switch" data-hd="a" aria-checked="false" aria-labelledby="ssHdL1"><i></i></button>
+        </div>
+        <div class="ss-sw-row ss-hd-row">
+          <div class="ss-sw-tx"><label id="ssHdL2">แบบ B · แผ่นหนา</label><small>โลโก้สติกเกอร์ทะลุขอบ ปุ่มคีย์แคป</small></div>
+          <button class="ss-sw" type="button" role="switch" data-hd="b" aria-checked="false" aria-labelledby="ssHdL2"><i></i></button>
+        </div>
+        <div class="ss-prev ss-hd-prev" aria-label="ตัวอย่างแถบเมนู">
+          <div class="ss-hd-stage"><div class="hsp" id="ssHdPrev"></div></div>
+          <span class="ss-prev-cap">ภาพจำลองบนหัวเว็บ</span>
+        </div>
+        <div class="ss-hd-opts" id="ssHdOpts" hidden>
+          <div class="ss-sw-row ss-hd-row">
+            <div class="ss-sw-tx"><label for="ssHdBg">สีพื้นหลังแถบ</label><small id="ssHdBgHint">แตะวงสีเพื่อเลือก</small></div>
+            <span class="ss-hd-color"><input id="ssHdBg" type="color" value="#eceef2" aria-label="เลือกสีพื้นหลังแถบ"/><button class="ss-upload ss-hd-reset" id="ssHdReset" type="button"><span>คืนสีเดิม</span></button></span>
+          </div>
+          <div class="ss-sw-row ss-hd-row">
+            <div class="ss-sw-tx"><label id="ssHdTrLbl">พื้นหลังโปร่งใส</label><small>เปิด = เห็นเนื้อหาด้านหลังแถบ</small></div>
+            <button class="ss-sw" id="ssHdTr" type="button" role="switch" aria-checked="false" aria-labelledby="ssHdTrLbl"><i></i></button>
+          </div>
+          <div id="ssHdAlphaBox" hidden>
+            <div class="ss-range-top"><span>ความโปร่งใส <small class="ss-ann-hint">(ทึบ ← → ใส)</small></span><b id="ssHdAlphaPct">35%</b></div>
+            <div class="ss-range-wrap"><input id="ssHdAlpha" class="ss-range" type="range" min="0" max="90" step="1" value="35" aria-label="ปรับความโปร่งใสพื้นหลังแถบ"/></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section class="ss-card" id="ssPanel-basic3" role="tabpanel">
     <div class="ss-card-body ss-dc-body">
       <div class="ss-field">
@@ -252,6 +291,7 @@
 
 <div class="ss-savebar"><button class="ss-save" id="ssSave" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h11l4 4v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v5h8V3M7 21v-7h10v7"/></svg><span>บันทึกการตั้งค่า</span></button></div>
 <div class="ss-toast" id="ssToast" role="status" aria-live="polite"></div>
+<script src="header-style.js?v=1"></script>
 <script src="shop-settings.js"></script>
 </body>
 </html>

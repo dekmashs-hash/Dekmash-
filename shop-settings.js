@@ -67,6 +67,7 @@
         } else { setTxt('spLogoTxt', (shopName || 'D').charAt(0).toUpperCase()); }
         if (!logoDirty) { logoSaved = (logo && /^(https:|\/)/.test(logo)) ? logo : ''; refreshLogo(); var sv = logoSaved; stDone.then(function () { if (logoSaved === sv && !logoDirty) preloadSaved(sv); }); }
         setTxt('spAvatar', String((j.admin && j.admin.name) || 'A').charAt(0).toUpperCase());
+        if (!hdLoaded) { hdCfg = HeaderStyle.norm(j.shop && j.shop.header_cfg); hdLoaded = true; renderHd(); }
         if (!dcLoaded) { dcStyle = (j.shop && j.shop.discord_style) || 'classic'; dcBottom = !!(j.shop && j.shop.discord_bottom); dcLoaded = true; renderDc(); renderDcPos(); }
         if (!bannerData) { var bn = j.shop && j.shop.banner; var bp = $('ssPreview'); if (bn && /^(https:|\/)/.test(bn)) { bp.src = bn; bp.hidden = false; $('ssDrop').classList.add('has'); } }
         if (!annLoaded) {
@@ -126,7 +127,7 @@
       t.addEventListener('click', function () {
         tabs.forEach(function (x) { var on = x === t; x.classList.toggle('on', on); x.setAttribute('aria-selected', String(on)); });
         ['basic', 'font', 'notice', 'more'].forEach(function (k) { $('ssPanel-' + k).hidden = k !== t.getAttribute('data-tab'); });
-        $('ssPanel-basic2').hidden = $('ssPanel-basic3').hidden = $('ssPanel-basic4').hidden = $('ssPanel-basic5').hidden = $('ssPanel-basic6').hidden = $('ssPanel-basic7').hidden = t.getAttribute('data-tab') !== 'basic';
+        $('ssPanel-basic2').hidden = $('ssPanel-basic2h').hidden = $('ssPanel-basic3').hidden = $('ssPanel-basic4').hidden = $('ssPanel-basic5').hidden = $('ssPanel-basic6').hidden = $('ssPanel-basic7').hidden = t.getAttribute('data-tab') !== 'basic';
         setTimeout(function () { placePika(); placeAnnPika(); placeRpPika(); annPrevKey = ''; buildAnnPrev(); }, 0); t.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
       });
     });
@@ -242,6 +243,42 @@
       im.onerror = function () { toast('เปิดไฟล์รูปไม่ได้'); };
       im.src = u;
     });
+  }
+
+  /* ---------- แถบเมนูหัวเว็บ: เดิม / A / B + สีพื้นหลัง + โปร่งใส ---------- */
+  var hdCfg = HeaderStyle.norm(null), hdLoaded = false;
+  var HD_SVG = {
+    w: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--red,#e0392a)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0 0 4h14a1 1 0 0 1 1 1v3"/><path d="M3 5v14a2 2 0 0 0 2 2h14a1 1 0 0 0 1-1v-3"/><path d="M21 12h-5a2 2 0 0 0 0 4h5z"/></svg>',
+    s: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#e6e6e8" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+    m: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#e6e6e8" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>'
+  };
+  function renderHd() {
+    var prev = $('ssHdPrev'); if (!prev) return;
+    var im = document.querySelector('#spLogo img'), nm = (shopName || 'DEK MASH').replace(/[<>&"]/g, '');
+    prev.innerHTML = '<div class="brand"><div class="logo">' + (im ? '<img alt="" src="' + im.getAttribute('src') + '">' : '<b>' + nm.charAt(0).toUpperCase() + '</b>') + '</div><span class="brand-name">' + nm + '</span></div>' +
+      '<div class="hdr-actions"><span class="hdr-btn hdr-bal">' + HD_SVG.w + '<span>17K</span></span><span class="hdr-btn hdr-icon">' + HD_SVG.s + '</span><span class="hdr-btn hdr-icon login-btn">' + HD_SVG.m + '</span></div>';
+    HeaderStyle.paint(prev, hdCfg);
+    document.querySelectorAll('[data-hd]').forEach(function (b) { b.setAttribute('aria-checked', String(b.getAttribute('data-hd') === hdCfg.style)); });
+    var on = hdCfg.style !== 'classic'; $('ssHdOpts').hidden = !on;
+    $('ssHdBg').value = hdCfg.style === 'b' ? hdCfg.bgB : hdCfg.bgA;
+    $('ssHdBgHint').textContent = hdCfg.style === 'b' ? 'สีของแบบ B (แต่ละแบบจำสีของตัวเองไว้)' : 'สีของแบบ A (แต่ละแบบจำสีของตัวเองไว้)';
+    $('ssHdTr').setAttribute('aria-checked', String(hdCfg.transparent));
+    $('ssHdAlphaBox').hidden = !hdCfg.transparent;
+    $('ssHdAlpha').value = hdCfg.alpha; $('ssHdAlphaPct').textContent = hdCfg.alpha + '%';
+  }
+  function initHd() {
+    if (!$('ssHdPrev')) return;
+    document.querySelectorAll('[data-hd]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var v = b.getAttribute('data-hd');
+        hdCfg.style = (v === hdCfg.style) ? 'classic' : v; hdLoaded = true; renderHd();
+      });
+    });
+    $('ssHdBg').addEventListener('input', function () { hdCfg[hdCfg.style === 'b' ? 'bgB' : 'bgA'] = this.value; hdLoaded = true; HeaderStyle.paint($('ssHdPrev'), hdCfg); });
+    $('ssHdReset').addEventListener('click', function () { var k = hdCfg.style === 'b' ? 'bgB' : 'bgA'; hdCfg[k] = HeaderStyle.DEF[k]; hdLoaded = true; renderHd(); });
+    $('ssHdTr').addEventListener('click', function () { hdCfg.transparent = !hdCfg.transparent; hdLoaded = true; renderHd(); });
+    $('ssHdAlpha').addEventListener('input', function () { hdCfg.alpha = +this.value; $('ssHdAlphaPct').textContent = this.value + '%'; hdLoaded = true; HeaderStyle.paint($('ssHdPrev'), hdCfg); });
+    renderHd();
   }
 
   /* ---------- ดีไซน์การ์ด Discord หน้าแรก (ติ๊กเลือก 1 แบบ) ---------- */
@@ -467,6 +504,7 @@
       if (stState.loaded) { payload.stats_fake_enabled = stState.enabled; payload.stats_fake = stState.fake; }
       if (bannerData) payload.banner_data = bannerData;
       if (whyStyleLoaded) payload.why_style = whyStyle;
+      if (hdLoaded) payload.header_cfg = hdCfg;
       if (whyLoaded) { payload.why = {}; WHY_KEYS.forEach(function (k) { var v = $('ssWhy-' + k).value.trim(); payload.why[k] = v === WHY_DEF[k] ? '' : v; }); }
       if (rpLoaded) payload.recent_speed = +$('ssRpRange').value;
       if (annLoaded) { payload.announcement_text = $('ssAnnText').value; payload.announcement_enabled = annOn; payload.announcement_speed = +$('ssAnnRange').value; }
@@ -494,7 +532,7 @@
     });
   }
 
-  initMenu(); initTabs(); initForm(); initLogo(); initDc(); initWhyStyle(); initSt(); initAnn(); initRp();
+  initMenu(); initTabs(); initForm(); initLogo(); initHd(); initDc(); initWhyStyle(); initSt(); initAnn(); initRp();
   // เรียกพร้อมกันเลย (เดิมรอ /api/me ก่อนแล้วค่อยเรียกทีละตัว = ช้า) — 2 endpoint นี้ตรวจสิทธิ์แอดมินที่ฝั่ง Worker เอง และเด้งออกถ้า 401/403
   load(); loadSt();
   setInterval(renderRental, 30000);
