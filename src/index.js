@@ -4111,6 +4111,11 @@ async function handleSiteSettings(request, env) {
     if (!name || name.length > 60) return json({ error: 'ชื่อเว็บไซต์ต้องมี 1–60 ตัวอักษร' }, 400);
     patch.store_name = name;
   }
+  if (body && body.tagline !== undefined) {
+    const tg = String(body.tagline == null ? '' : body.tagline).replace(/\r/g, '').trim();
+    if (tg.length > 300) return json({ error: 'ຄຳອະທິບາຍຍາວເກີນ 300 ຕົວອັກສອນ' }, 400);
+    patch.tagline = tg || null;
+  }
   if (body && body.discord_style !== undefined) {
     const ds = String(body.discord_style);
     if (!['classic', 'a', 'b'].includes(ds)) return json({ error: 'รูปแบบการ์ด Discord ไม่ถูกต้อง' }, 400);
@@ -4300,7 +4305,7 @@ async function handleShopStats(request, env) {
     const lite = new URL(request.url).searchParams.get('lite') === '1';
     const [st, set, spd, wsr, hdr] = await Promise.all([
       lite ? Promise.resolve({ ok: true, data: null }) : sbRaw(env, 'POST', 'rpc/admin_shop_stats', {}),
-      sbRaw(env, 'GET', 'site_settings?id=eq.1&select=store_name,logo_url,discord_card_style,hero_image,announcement_text&limit=1'),
+      sbRaw(env, 'GET', 'site_settings?id=eq.1&select=store_name,tagline,logo_url,discord_card_style,hero_image,announcement_text&limit=1'),
       sbRaw(env, 'GET', 'site_settings?id=eq.1&select=announcement_speed,announcement_enabled,discord_card_bottom,why_content,recent_speed&limit=1').catch(() => null),
       sbRaw(env, 'GET', 'site_settings?id=eq.1&select=why_card_style&limit=1').catch(() => null),
       sbRaw(env, 'GET', 'site_settings?id=eq.1&select=header_cfg&limit=1').catch(() => null),
@@ -4312,7 +4317,7 @@ async function handleShopStats(request, env) {
     return json({
       ok: true,
       stats: st.data,
-      shop: { name: s0.store_name || 'DEK MASH', logo: s0.logo_url || null, banner: s0.hero_image || null, announcement: s0.announcement_text || '', recent_speed: (spd && spd.ok && Array.isArray(spd.data) && spd.data[0] && Number(spd.data[0].recent_speed)) || null, why: (spd && spd.ok && Array.isArray(spd.data) && spd.data[0] && spd.data[0].why_content) || null, discord_bottom: !!(spd && spd.ok && Array.isArray(spd.data) && spd.data[0] && spd.data[0].discord_card_bottom === true), announcement_enabled: !(spd && spd.ok && Array.isArray(spd.data) && spd.data[0] && spd.data[0].announcement_enabled === false), announcement_speed: (spd && spd.ok && Array.isArray(spd.data) && spd.data[0] && Number(spd.data[0].announcement_speed)) || null, discord_style: ['a', 'b'].includes(s0.discord_card_style) ? s0.discord_card_style : 'classic', header_cfg: (hdr && hdr.ok && Array.isArray(hdr.data) && hdr.data[0] && hdr.data[0].header_cfg) || null, why_style: (wsr && wsr.ok && Array.isArray(wsr.data) && wsr.data[0] && wsr.data[0].why_card_style === 'b') ? 'b' : 'classic' },
+      shop: { name: s0.store_name || 'DEK MASH', tagline: s0.tagline || '', logo: s0.logo_url || null, banner: s0.hero_image || null, announcement: s0.announcement_text || '', recent_speed: (spd && spd.ok && Array.isArray(spd.data) && spd.data[0] && Number(spd.data[0].recent_speed)) || null, why: (spd && spd.ok && Array.isArray(spd.data) && spd.data[0] && spd.data[0].why_content) || null, discord_bottom: !!(spd && spd.ok && Array.isArray(spd.data) && spd.data[0] && spd.data[0].discord_card_bottom === true), announcement_enabled: !(spd && spd.ok && Array.isArray(spd.data) && spd.data[0] && spd.data[0].announcement_enabled === false), announcement_speed: (spd && spd.ok && Array.isArray(spd.data) && spd.data[0] && Number(spd.data[0].announcement_speed)) || null, discord_style: ['a', 'b'].includes(s0.discord_card_style) ? s0.discord_card_style : 'classic', header_cfg: (hdr && hdr.ok && Array.isArray(hdr.data) && hdr.data[0] && hdr.data[0].header_cfg) || null, why_style: (wsr && wsr.ok && Array.isArray(wsr.data) && wsr.data[0] && wsr.data[0].why_card_style === 'b') ? 'b' : 'classic' },
       rental: { expires_at: Number.isFinite(exp) ? new Date(exp).toISOString() : null, renew_url: renew },
       admin: { name: String(admin.username || admin.email || 'A') },
     });
