@@ -94,7 +94,7 @@ body.ss{ font-family:'Noto Sans Thai Looped','Noto Sans Lao',system-ui,sans-seri
 .ss-range-top{ display:flex; justify-content:space-between; font-size:13px; color:#a9a9b0; margin-top:10px; }
 .ss-range-top b{ color:#d3392a; font-weight:600; }
 .ss-range-wrap{ position:relative; height:50px; margin-top:2px; }
-.ss-range{ -webkit-appearance:none; appearance:none; position:absolute; left:0; right:0; bottom:8px; width:100%; height:6px; border-radius:6px; background:#1d1d1d; outline:none; margin:0; touch-action:none; }
+.ss-range{ -webkit-appearance:none; appearance:none; position:absolute; left:0; right:0; bottom:8px; width:100%; height:6px; border-radius:6px; background:linear-gradient(90deg,#5a0000,#ff1a1b var(--fp,0px),#1d1d1d var(--fp,0px)); outline:none; margin:0; touch-action:none; transition:box-shadow .25s; }
 .ss-range::-webkit-slider-thumb{ -webkit-appearance:none; width:44px; height:44px; background:transparent; border:0; cursor:grab; }
 .ss-range::-moz-range-thumb{ width:44px; height:44px; background:transparent; border:0; cursor:grab; }
 .ss-range:disabled{ opacity:1; }
@@ -181,3 +181,24 @@ body.ss{ font-family:'Noto Sans Thai Looped','Noto Sans Lao',system-ui,sans-seri
 .ss-why-ta{ min-height:92px; padding:12px 16px; line-height:1.5; resize:vertical; }
 .ss-why-in:focus, .ss-why-ta:focus{ outline:none; border-color:#8f241b; box-shadow:0 0 0 3px rgba(192,40,27,.18); }
 .ss-why-reset{ margin-top:18px; }
+
+/* ตัวอย่างย่อดีไซน์ส่วน "ເປັນຫຍັງຕ້ອງເລືອກ" ในหน้าตั้งค่า */
+.wsm{ display:flex; flex-direction:column; gap:8px; padding:12px; border-radius:12px; background:#050505; perspective:500px; }
+.wsm-h{ font-size:13px; font-weight:700; color:#fff; }
+.wsm-card{ display:flex; gap:10px; align-items:center; padding:10px; border-radius:12px; background:#0d0d0d; border:1px solid #222; }
+.wsm-card i{ width:26px; height:26px; border-radius:8px; background:#3a0a0a; flex:none; }
+.wsm-card b{ display:block; width:90px; height:7px; border-radius:4px; background:#e6e6e6; margin-bottom:6px; }
+.wsm-card em{ display:block; width:150px; max-width:100%; height:5px; border-radius:3px; background:#555; }
+.wsm-3d{ font-family:'Orbitron',sans-serif; font-weight:900; font-size:16px; color:#ff1a1b; text-shadow:1px 1px 0 #b00001,2px 2px 0 #900001,3px 3px 0 #700001; transform:rotateX(14deg) rotateY(-12deg); transform-origin:0 50%; }
+.wsm-flip{ text-align:center; padding:8px; border-radius:10px; font-size:12px; font-weight:700; color:#fff; background:linear-gradient(180deg,#1b0000,#0a0000); border:1px solid rgba(255,0,1,.5); }
+.wsm-b .wsm-card{ background:linear-gradient(145deg,#2a0000,#080808 65%); border-color:rgba(255,80,80,.4); box-shadow:0 10px 16px -8px rgba(255,0,1,.4),0 -3px 0 #780000 inset; transform:rotateX(6deg) rotateY(-6deg); }
+.wsm-b .wsm-card + .wsm-card{ transform:rotateX(6deg) rotateY(6deg); }
+.wsm-b .wsm-card i{ background:linear-gradient(145deg,#ff3a3b,#a00001); box-shadow:3px 3px 0 #4a0000; }
+
+/* วิ้งแดงบนแถบเลื่อน: เส้นเรืองแสงตอนลาก + ประกายแดงกระเด็นตามหลังปิกาจู */
+.ss-range-wrap.hot .ss-range{ box-shadow:0 0 10px 1px rgba(255,0,1,.75),0 0 22px rgba(255,0,1,.35); }
+.ss-spark{ position:absolute; bottom:8px; width:5px; height:5px; margin:0 0 0 -2.5px; border-radius:50%; pointer-events:none;
+  background:radial-gradient(circle,#fff 0 25%,#ff4d4e 45%,rgba(255,0,1,0) 75%); box-shadow:0 0 8px 2px rgba(255,0,1,.8);
+  animation:ss-spark .6s ease-out forwards; }
+@keyframes ss-spark{ 0%{ transform:translate(0,0) scale(1.2); opacity:1; } 100%{ transform:translate(var(--dx,-16px),var(--dy,-14px)) scale(.2); opacity:0; } }
+@media (prefers-reduced-motion:reduce){ .ss-spark{ display:none; } .ss-range-wrap.hot .ss-range{ box-shadow:none; } }

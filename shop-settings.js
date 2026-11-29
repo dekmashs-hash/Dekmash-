@@ -73,6 +73,7 @@
           annLoaded = true; annOn = !(j.shop && j.shop.announcement_enabled === false); $('ssAnnText').value = (j.shop && j.shop.announcement) || '';
           var sp = Math.min(300, Math.max(10, +(j.shop && j.shop.announcement_speed) || 45)); $('ssAnnRange').value = sp; renderAnn();
         }
+        if (!whyStyleLoaded) { whyStyle = (j.shop && j.shop.why_style === 'b') ? 'b' : 'classic'; whyStyleLoaded = true; renderWhyStyle(); }
         if (!whyLoaded) {
           whyLoaded = true; var wy = (j.shop && j.shop.why) || {};
           WHY_KEYS.forEach(function (k) { $('ssWhy-' + k).value = (typeof wy[k] === 'string' && wy[k]) ? wy[k] : WHY_DEF[k]; });
@@ -133,14 +134,30 @@
   /* ---------- โลโก้: เลือกรูป + ปรับขนาด + พรีวิว ---------- */
   /* ปิกาจูแดงบนแถบเลื่อน: ยืนนิ่ง (หายใจเบาๆ) ตอนไม่ได้ลาก — วิ่งตอนลาก หันตามทิศที่เลื่อน */
   var pikaT = 0, lastPct = 100;
+  /* เอฟเฟกต์ "วิ้งแดง": เส้นเต็มสีแดงเรืองแสงถึงตำแหน่งปิกาจู + ประกายแดงกระเด็นตามหลังตอนลาก */
+  function sparkle(w, pk, r, backward) {
+    if (!w || !pk || w.querySelectorAll('.ss-spark').length > 22) return;
+    var x = (parseFloat(pk.style.left) || 0) + 22, n = 3;
+    w.classList.add('hot'); clearTimeout(w._hotT); w._hotT = setTimeout(function () { w.classList.remove('hot'); }, 450);
+    while (n--) {
+      var s = document.createElement('i'); s.className = 'ss-spark'; s.setAttribute('aria-hidden', 'true');
+      s.style.left = (x + (Math.random() * 10 - 5)) + 'px';
+      s.style.setProperty('--dx', ((backward ? 1 : -1) * (10 + Math.random() * 26)).toFixed(0) + 'px');
+      s.style.setProperty('--dy', (-(6 + Math.random() * 22)).toFixed(0) + 'px');
+      s.style.animationDelay = (n * 40) + 'ms';
+      s.addEventListener('animationend', function () { if (this.parentNode) this.parentNode.removeChild(this); });
+      w.appendChild(s);
+    }
+  }
   function placePika() {
     var r = $('ssLogoRange'), pk = $('ssPika'), w = $('ssRangeWrap');
     var ratio = (r.value - r.min) / (r.max - r.min);
-    var W = w.clientWidth || w.getBoundingClientRect().width || 200; pk.style.left = Math.max(0, ratio * (W - 44)) + 'px';
+    var W = w.clientWidth || w.getBoundingClientRect().width || 200; var px = Math.max(0, ratio * (W - 44)); pk.style.left = px + 'px'; r.style.setProperty('--fp', (px + 22) + 'px');
   }
   function pikaRun(pct) {
     var pk = $('ssPika');
     if (pct !== lastPct) pk.classList.toggle('flip', pct < lastPct);
+    sparkle($('ssRangeWrap'), pk, $('ssLogoRange'), pct < lastPct);
     lastPct = pct;
     pk.classList.remove('idle'); pk.classList.add('run');
     clearTimeout(pikaT);
@@ -266,6 +283,36 @@
     });
   }
 
+  /* ---------- ดีไซน์ส่วน "ເປັນຫຍັງຕ້ອງເລືອກ" (ติ๊กเลือก 1 แบบ: เดิม / B 3D Floating) ---------- */
+  var whyStyle = 'classic', whyStyleLoaded = false;
+  var WHY_OPTS = [
+    { v: 'classic', t: 'ดีไซน์เดิม' },
+    { v: 'b', t: 'B · 3D Floating (ป้ายคำพลิก + การ์ดลอย)' }
+  ];
+  function whySample(v) {
+    var card = '<div class="wsm-card"><i></i><div><b></b><em></em></div></div>';
+    return '<div class="wsm wsm-' + v + '">' + (v === 'b' ? '<div class="wsm-3d">DEKMASH STORE</div><div class="wsm-flip">ປອດໄພ ສູງສຸດ</div>' : '<div class="wsm-h">ເປັນຫຍັງຕ້ອງເລືອກ</div>') + card + card + '</div>';
+  }
+  function renderWhyStyle() {
+    var box = $('ssWhyOpts'); if (!box) return;
+    box.innerHTML = WHY_OPTS.map(function (o) {
+      var on = o.v === whyStyle;
+      return '<div class="ss-dc-opt' + (on ? ' on' : '') + '" role="radio" tabindex="0" aria-checked="' + on + '" data-v="' + o.v + '">' +
+        '<div class="ss-dc-head"><span class="ss-dc-tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg></span><b>' + o.t + '</b></div>' +
+        '<div class="ss-dc-prev" aria-hidden="true">' + whySample(o.v) + '</div></div>';
+    }).join('');
+  }
+  function initWhyStyle() {
+    renderWhyStyle();
+    $('ssWhyOpts').addEventListener('keydown', function (e) {
+      if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('ss-dc-opt')) { e.preventDefault(); e.target.click(); }
+    });
+    $('ssWhyOpts').addEventListener('click', function (e) {
+      var b = e.target.closest('.ss-dc-opt'); if (!b) return;
+      whyStyle = b.getAttribute('data-v'); whyStyleLoaded = true; renderWhyStyle();
+    });
+  }
+
   /* ---------- สถิติหน้าแรก: สวิตช์ ตัวเลขจำลอง (เปิด = แก้เลขเองได้ / ปิด = ใช้เลขจริง) ---------- */
   var stDone = new Promise(function (res) { stDoneRes = res; });
   var stState = { enabled: false, real: { users: 0, products: 0, stock: 0, sold: 0 }, fake: { users: 0, products: 0, stock: 0, sold: 0 }, loaded: false };
@@ -309,11 +356,11 @@
   }
 
   /* ---------- ข้อความประกาศ + แถบความเร็ว (ปิกาจูเหมือนแถบโลโก้) ---------- */
-  var annPikaT = 0;
+  var annPikaT = 0, annPrevV = 0;
   function placeAnnPika() {
     var r = $('ssAnnRange'), pk = $('ssAnnPika'), w = $('ssAnnWrap'); if (!r || !pk || !w) return;
     var ratio = (r.value - r.min) / (r.max - r.min), W = w.clientWidth || w.getBoundingClientRect().width || 200;
-    pk.style.left = Math.max(0, ratio * (W - 44)) + 'px';
+    var px = Math.max(0, ratio * (W - 44)); pk.style.left = px + 'px'; r.style.setProperty('--fp', (px + 22) + 'px');
   }
   var annPrevKey = '';
   function buildAnnPrev() {
@@ -344,6 +391,7 @@
       pk.classList.remove('idle'); pk.classList.add('run'); clearTimeout(annPikaT);
       annPikaT = setTimeout(function () { pk.classList.remove('run'); pk.classList.add('idle'); }, 220);
       renderAnn();
+      sparkle($('ssAnnWrap'), pk, r, v < annPrevV); annPrevV = v;
     });
     $('ssWhyReset').addEventListener('click', function () { WHY_KEYS.forEach(function (k) { $('ssWhy-' + k).value = WHY_DEF[k]; }); toast('คืนข้อความเดิมแล้ว — กด "บันทึกการตั้งค่า" เพื่อใช้งาน'); });
     $('ssAnnSw').addEventListener('click', function () { annOn = !annOn; renderAnn(); });
@@ -385,6 +433,7 @@
       if (dcLoaded) { payload.discord_style = dcStyle; payload.discord_bottom = dcBottom; }
       if (stState.loaded) { payload.stats_fake_enabled = stState.enabled; payload.stats_fake = stState.fake; }
       if (bannerData) payload.banner_data = bannerData;
+      if (whyStyleLoaded) payload.why_style = whyStyle;
       if (whyLoaded) { payload.why = {}; WHY_KEYS.forEach(function (k) { var v = $('ssWhy-' + k).value.trim(); payload.why[k] = v === WHY_DEF[k] ? '' : v; }); }
       if (annLoaded) { payload.announcement_text = $('ssAnnText').value; payload.announcement_enabled = annOn; payload.announcement_speed = +$('ssAnnRange').value; }
       if (logoImg && logoDirty) {
@@ -411,7 +460,7 @@
     });
   }
 
-  initMenu(); initTabs(); initForm(); initLogo(); initDc(); initSt(); initAnn();
+  initMenu(); initTabs(); initForm(); initLogo(); initDc(); initWhyStyle(); initSt(); initAnn();
   // เรียกพร้อมกันเลย (เดิมรอ /api/me ก่อนแล้วค่อยเรียกทีละตัว = ช้า) — 2 endpoint นี้ตรวจสิทธิ์แอดมินที่ฝั่ง Worker เอง และเด้งออกถ้า 401/403
   load(); loadSt();
   setInterval(renderRental, 30000);
