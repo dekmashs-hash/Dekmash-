@@ -556,7 +556,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const descText = (product.description || '').trim();
       if (prodDescBox) {
-        prodDescBox.textContent = descText || 'ບໍ່ມີລາຍລະອຽດສິນຄ້າ';
+        if (/<[a-z][\s\S]*>/i.test(descText)) {
+          // คำอธิบายที่เขียนจากตัวแก้ไข HTML (shop-products) — ล้าง script/on*/javascript: ก่อนแสดง
+          const tpl = document.createElement('template'); tpl.innerHTML = descText;
+          tpl.content.querySelectorAll('script,style,iframe,object,embed,link,meta,form').forEach((n) => n.remove());
+          tpl.content.querySelectorAll('*').forEach((n) => [...n.attributes].forEach((a) => {
+            if (/^on/i.test(a.name) || /^\s*javascript:/i.test(a.value)) n.removeAttribute(a.name);
+          }));
+          prodDescBox.replaceChildren(tpl.content);
+        } else {
+          prodDescBox.textContent = descText || 'ບໍ່ມີລາຍລະອຽດສິນຄ້າ';
+        }
         prodDescBox.classList.toggle('is-empty', !descText);
       }
 

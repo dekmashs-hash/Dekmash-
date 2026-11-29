@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="theme-color" content="#000000"/>
+<meta name="robots" content="noindex, nofollow"/>
+<title>จัดการสินค้า &amp; หมวดหมู่</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link href="https://fonts.gstatic.com" rel="preconnect" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai+Looped:wght@400;500;600;700;800&amp;family=Noto+Sans+Lao:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="shop-panel.css" rel="stylesheet"/>
+<link href="header-style.css?v=1" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="shop-members.css" rel="stylesheet"/>
+<link href="shop-products.css" rel="stylesheet"/>
+</head>
+<body class="ss">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><linearGradient id="g3-red" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="24"><stop offset="0" stop-color="#ff7a66"/><stop offset=".5" stop-color="#d6301f"/><stop offset="1" stop-color="#7d130b"/></linearGradient><linearGradient id="g3-blue" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="24"><stop offset="0" stop-color="#9cc4ff"/><stop offset=".5" stop-color="#4a8ff7"/><stop offset="1" stop-color="#1f4fb0"/></linearGradient><linearGradient id="g3-purple" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="24"><stop offset="0" stop-color="#d6b8ff"/><stop offset=".5" stop-color="#a56cff"/><stop offset="1" stop-color="#5d2fb8"/></linearGradient><linearGradient id="g3-yellow" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="24"><stop offset="0" stop-color="#ffe08a"/><stop offset=".5" stop-color="#f5b324"/><stop offset="1" stop-color="#b36d06"/></linearGradient><linearGradient id="g3-amber" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="24"><stop offset="0" stop-color="#ffd08a"/><stop offset=".5" stop-color="#f59e0b"/><stop offset="1" stop-color="#a8560a"/></linearGradient><linearGradient id="g3-gray" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="24"><stop offset="0" stop-color="#f2f2f5"/><stop offset=".5" stop-color="#a9a9b0"/><stop offset="1" stop-color="#4c4c53"/></linearGradient><linearGradient id="g3-white" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="24"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#d8d8dd"/><stop offset="1" stop-color="#85858c"/></linearGradient></defs></svg>
+<div class="sp-top" id="spTop">
+<header class="sp-head">
+  <button class="sp-btn sp-burger" id="spBurger" type="button" aria-label="ເມນູ" aria-expanded="false" aria-controls="spSheet">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path class="bl t" d="M4 7h16"/><path class="bl m" d="M4 12h16"/><path class="bl b" d="M4 17h16"/></svg>
+  </button>
+  <div class="sp-brand">
+    <span class="sp-logo" id="spLogo"><span id="spLogoTxt">D</span></span>
+    <span class="sp-brand-txt">
+      <span class="sp-brand-name" id="spName">DEK MASH</span>
+      <span class="sp-brand-sub">แผงจัดการ V2</span>
+    </span>
+  </div>
+  <div class="sp-head-right">
+    <a class="sp-btn sp-v1" href="admin.html" aria-label="ກັບໄປແອດມິນ V1">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.500"/><path d="M12 4v16"/></svg>
+      <span>V1</span>
+    </a>
+    <div class="sp-user">
+      <span class="sp-avatar" id="spAvatar">A</span>
+      <a class="sp-logout" href="/auth/logout" aria-label="ອອກຈາກລະບົບ">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>
+      </a>
+    </div>
+  </div>
+</header>
+
+<nav class="sp-menu" id="spSheet" aria-label="เมนูแผงจัดการ" aria-hidden="true" inert>
+  <div class="sp-menu-clip"><div class="sp-menu-in">
+    <a class="mrow pill outline" href="index.html" style="--i:0"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></svg><span>หน้าเว็บ</span></a>
+    <a class="mrow pill" href="shop-panel.html" id="spMenuDash" style="--i:1"><svg class="mi" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.500a9.500 9.500 0 1 0 0 19c1.400 0 2.200-.9 2.200-2 0-.6-.3-1.100-.6-1.500-.4-.4-.6-.8-.6-1.300 0-1 .8-1.700 1.800-1.700H17a4.500 4.500 0 0 0 4.500-4.500C21.500 6 17.300 2.500 12 2.500zM7.200 11a1.300 1.300 0 1 1 0-2.600 1.300 1.300 0 0 1 0 2.600zm3.300-3.800a1.300 1.300 0 1 1 0-2.600 1.300 1.300 0 0 1 0 2.600zm5 0a1.300 1.300 0 1 1 0-2.600 1.300 1.300 0 0 1 0 2.600zM18.600 11a1.300 1.300 0 1 1 0-2.600 1.300 1.300 0 0 1 0 2.600z"/></svg><span>Dashboard</span></a>
+    <div class="grpw" style="--i:2">
+      <button class="mrow grp" type="button" aria-expanded="false" aria-controls="sub-prod"><svg class="mi" viewBox="0 0 24 24" fill="currentColor"><rect x="7.500" y="2.500" width="5" height="5.500" rx="1"/><rect x="2.500" y="10" width="5.500" height="5.500" rx="1"/><rect x="9.500" y="10" width="5.500" height="5.500" rx="1"/><rect x="16.500" y="10" width="5" height="5.500" rx="1"/><rect x="2.500" y="16.500" width="19" height="3.500" rx="1"/></svg><span>สินค้า &amp; หมวดหมู่</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+    <div class="sub" id="sub-prod"><div class="sub-clip"><div class="sub-pad"><ul class="sub-box">
+          <li><button class="srow" type="button" data-href="shop-products.html" style="--j:0"><svg class="si" viewBox="0 0 24 24" fill="currentColor"><path d="M3 8.500 4.500 4.800A2 2 0 0 1 6.400 3.500h11.200a2 2 0 0 1 1.900 1.300L21 8.500z"/><path d="M3.500 10h17v8.500a2.500 2.500 0 0 1-2.500 2.500H6a2.500 2.500 0 0 1-2.500-2.500z"/><rect x="9" y="12.500" width="6" height="2" rx="1" fill="#0a0a0a"/></svg><span>จัดการสินค้า &amp; หมวดหมู่</span></button></li>
+          <li><button class="srow" type="button" onclick="var t=document.createElement('div');t.textContent='ໜ້ານີ້ກຳລັງພັດທະນາ — ເຮັດໃນ V2 ໃນໄວໆນີ້';t.style.cssText='position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 18px;border-radius:99px;font:600 13px sans-serif;z-index:99999;border:1px solid rgba(255,255,255,.15)';document.body.appendChild(t);setTimeout(function(){t.remove()},1800)" style="--j:1"><svg class="si" viewBox="0 0 24 24" fill="currentColor"><path d="M3 7.500A2.500 2.500 0 0 1 5.500 5h13A2.500 2.500 0 0 1 21 7.500v2a2.500 2.500 0 0 0 0 5v2a2.500 2.500 0 0 1-2.500 2.500h-13A2.500 2.500 0 0 1 3 16.500v-2a2.500 2.500 0 0 0 0-5z"/><rect x="8" y="9" width="8" height="6" rx="1.200" fill="#0a0a0a"/></svg><span>คูปอง &amp; โค้ดฟรี</span></button></li>
+          <li><button class="srow" type="button" onclick="var t=document.createElement('div');t.textContent='ໜ້ານີ້ກຳລັງພັດທະນາ — ເຮັດໃນ V2 ໃນໄວໆນີ້';t.style.cssText='position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 18px;border-radius:99px;font:600 13px sans-serif;z-index:99999;border:1px solid rgba(255,255,255,.15)';document.body.appendChild(t);setTimeout(function(){t.remove()},1800)" style="--j:2"><svg class="si" viewBox="0 0 24 24" fill="currentColor"><path d="M13.500 2 5 13.500h6L9.800 22 19 10h-6.200z"/></svg><span>Flash Sale</span></button></li>
+          <li><button class="srow" type="button" onclick="var t=document.createElement('div');t.textContent='ໜ້ານີ້ກຳລັງພັດທະນາ — ເຮັດໃນ V2 ໃນໄວໆນີ້';t.style.cssText='position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 18px;border-radius:99px;font:600 13px sans-serif;z-index:99999;border:1px solid rgba(255,255,255,.15)';document.body.appendChild(t);setTimeout(function(){t.remove()},1800)" style="--j:3"><svg class="si" viewBox="0 0 24 24" fill="currentColor"><path d="M7 6.500h10a5 5 0 0 1 4.900 4.100l.9 5a3.200 3.200 0 0 1-5.600 2.500L15 16H9l-2.200 2.100a3.200 3.200 0 0 1-5.600-2.500l.9-5A5 5 0 0 1 7 6.500z"/><path d="M7.500 10v4M5.500 12h4" stroke="#0a0a0a" stroke-width="1.800" stroke-linecap="round"/><circle cx="15.500" cy="11" r="1.100" fill="#0a0a0a"/><circle cx="18" cy="13" r="1.100" fill="#0a0a0a"/></svg><span>มินิเกม</span></button></li>
+        </ul></div></div></div>
+    </div>
+    <div class="grpw" style="--i:3">
+      <button class="mrow grp" type="button" aria-expanded="false" aria-controls="sub-mem"><svg class="mi" viewBox="0 0 24 24" fill="currentColor"><circle cx="8" cy="8" r="3.200"/><circle cx="17" cy="9" r="2.600"/><path d="M1.800 19c0-3.400 2.600-5.600 6.200-5.600s6.200 2.200 6.200 5.600z"/><path d="M16 13.600c3.400 0 5.900 1.800 5.900 5.400h-5.200c0-2-.4-3.900-.9-5.400z"/></svg><span>สมาชิก &amp; รายการ</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+    <div class="sub" id="sub-mem"><div class="sub-clip"><div class="sub-pad"><ul class="sub-box">
+          <li><button class="srow" type="button" data-href="shop-members.html" style="--j:0"><svg class="si" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="7.500" r="3.800"/><path d="M2 20c0-3.800 3-6.500 7-6.500 1.100 0 2.100.2 3 .6l-.6 2.600-1.800 1 .2 2.300z"/><path d="M18.500 13.800l.5 1.200 1.300.3 1-.7 1.300 1.300-.7 1 .3 1.300 1.200.5v1.800l-1.200.5-.3 1.300.7 1-1.300 1.300-1-.7-1.300.3-.5 1.200h-1.800l-.5-1.200-1.300-.3-1 .7-1.300-1.300.7-1-.3-1.300-1.200-.5v-1.800l1.200-.5.300-1.300-.7-1 1.300-1.300 1 .7 1.300-.3.500-1.200zM19.400 21.200a1.800 1.800 0 1 0 0-3.600 1.800 1.800 0 0 0 0 3.600z" transform="translate(-3.500 -4.500) scale(1)" fill-rule="evenodd"/></svg><span>จัดการสมาชิก</span></button></li>
+          <li><button class="srow" type="button" data-href="shop-resellers.html" style="--j:1"><svg class="si" viewBox="0 0 24 24" fill="currentColor"><path d="M2 8.500h3.500v8H2zM18.500 8.500H22v8h-3.500z"/><path d="M6.500 9.500l4-2.200c.7-.4 1.500-.3 2.100.2l.9.8 2.200-1.600 1.800 6.600-3.700 3.800a1.600 1.600 0 0 1-2.300 0l-1-1-1.200 1.100a1.500 1.500 0 0 1-2.100-2.100L6.500 9.500z"/></svg><span>ตัวแทนจำหน่าย</span></button></li>
+        </ul></div></div></div>
+    </div>
+    <div class="grpw" style="--i:4">
+      <button class="mrow grp" type="button" aria-expanded="false" aria-controls="sub-pay"><svg class="mi" viewBox="0 0 24 24" fill="currentColor"><path d="M4 5.500A2.500 2.500 0 0 1 6.500 3H17v3H6.500z" opacity=".55"/><rect x="2.500" y="5.500" width="19" height="15" rx="3"/><circle cx="17" cy="13" r="1.400" fill="#0a0a0a"/></svg><span>ระบบชำระเงิน</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+    <div class="sub" id="sub-pay"><div class="sub-clip"><div class="sub-pad"><ul class="sub-box">
+          <li><button class="srow" type="button" data-href="shop-topup-history.html?tab=auto" style="--j:0"><svg class="si" viewBox="0 0 24 24" fill="currentColor"><rect x="3.5" y="8" width="17" height="12" rx="3.5"/><rect x="11" y="4" width="2" height="4"/><circle cx="12" cy="3.5" r="1.6"/><circle cx="8.8" cy="13.5" r="1.7" fill="#0a0a0a"/><circle cx="15.2" cy="13.5" r="1.7" fill="#0a0a0a"/><rect x="8.5" y="16.6" width="7" height="1.4" rx=".7" fill="#0a0a0a"/></svg><span>ประวัติเติมเงินออโต้</span></button></li>
+          <li><button class="srow" type="button" data-href="shop-topup-history.html?tab=confirm" style="--j:1"><svg class="si" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.3l3 3 6-6.3" stroke="#0a0a0a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg><span>ประวัติเติมเงินยืนยัน</span></button></li>
+        </ul></div></div></div>
+    </div>
+    <div class="grpw" style="--i:5">
+      <button class="mrow grp" type="button" aria-expanded="false" aria-controls="sub-api"><svg class="mi" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.500 2.500v5M15.500 2.500v5M6 7.500h12v3.500a6 6 0 0 1-12 0z"/><path d="M12 17v4.500"/></svg><span>เชื่อมต่อ API</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+    <div class="sub" id="sub-api"><div class="sub-clip"><div class="sub-pad"><ul class="sub-box">
+          <li><button class="srow" type="button" data-href="webhook-settings.html" style="--j:0"><svg class="si" viewBox="0 0 24 24" fill="currentColor"><path d="M19.300 5.400A16.500 16.500 0 0 0 15.200 4.100l-.5 1a15.300 15.300 0 0 0-5.400 0l-.5-1A16.500 16.500 0 0 0 4.700 5.400C2.100 9.300 1.400 13.100 1.700 16.800a16.600 16.600 0 0 0 5 2.500l1.100-1.800c-.6-.2-1.200-.5-1.700-.9l.4-.3a11.800 11.800 0 0 0 10.200 0l.4.3c-.5.400-1.100.7-1.700.9l1.100 1.800a16.600 16.600 0 0 0 5-2.500c.4-4.300-.7-8.100-3.200-11.400zM8.900 14.500c-1 0-1.800-.9-1.800-2s.8-2 1.800-2 1.800.9 1.800 2-.8 2-1.800 2zm6.200 0c-1 0-1.800-.9-1.800-2s.8-2 1.800-2 1.800.9 1.800 2-.8 2-1.800 2z"/></svg><span>Webhook Discord</span></button></li>
+        </ul></div></div></div>
+    </div>
+    <div class="grpw" style="--i:6">
+      <button class="mrow grp" type="button" aria-expanded="false" aria-controls="sub-set"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h9M17 6h4M3 12h3M11 12h10M3 18h11M19 18h2"/><circle cx="14.500" cy="6" r="2.300"/><circle cx="8.500" cy="12" r="2.300"/><circle cx="16.500" cy="18" r="2.300"/></svg><span>ตั้งค่าทั่วไป</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+    <div class="sub" id="sub-set"><div class="sub-clip"><div class="sub-pad"><ul class="sub-box">
+          <li><button class="srow" type="button" data-href="shop-settings.html" style="--j:0"><svg class="si" viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="3.500" width="20" height="13" rx="2.200"/><path d="M8.500 20.500h7M12 16.500v4" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" fill="none"/><rect x="4" y="5.500" width="16" height="9" rx="1" fill="#0a0a0a" opacity=".55"/></svg><span>ตั้งค่าเว็บไซต์</span></button></li>
+        </ul></div></div></div>
+    </div>
+  </div></div>
+</nav>
+</div>
+
+<main class="sp-main mb-main rs-main">
+  <section class="sp-card sp-status" id="spStatus">
+    <div class="sp-status-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 7v5.2l3.2 2"/></svg></div>
+    <div class="sp-status-body">
+      <span class="sp-pill" id="spPill"><i class="sp-dot"></i><span id="spPillTxt">WEBSITE STATUS: ...</span></span>
+      <h1 class="sp-status-title" id="spLeft">—</h1>
+      <p class="sp-status-sub" id="spLeftSub">&nbsp;</p>
+    </div>
+    <button class="sp-cta" id="spRenew" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>ต่ออายุเว็บไซต์</button>
+  </section>
+  <div class="sp-err" id="spErr" hidden></div>
+
+  <nav class="pm-tabs" role="tablist"><button class="pm-tab on" type="button" role="tab" data-tab="prod"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 8h18v3H3zM4 12h16v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM10 14.5h4v1.5h-4zM5 3h14l2 4H3z"/></svg><span>จัดการสินค้า</span></button><button class="pm-tab" type="button" role="tab" data-tab="cat"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2.6"/><circle cx="5" cy="18.5" r="2.6"/><circle cx="12" cy="18.5" r="2.6"/><circle cx="19" cy="18.5" r="2.6"/><path d="M11 7h2v3.5h6.5V16h-2v-3.5h-4.5V16h-2v-3.5h-4.5V16h-2v-5.5H11z"/></svg><span>จัดการหมวดหมู่</span></button></nav>
+
+  <div class="pm-pane" id="paneProd">
+    <label class="pm-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="pmQ" type="search" placeholder="ค้นหาชื่อสินค้า..." autocomplete="off"/></label>
+    <button class="mb-add" id="pmAdd" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>เพิ่มสินค้า</span></button>
+    <div class="pm-chips" id="pmChips"></div>
+    <div class="pm-grid" id="pmGrid"></div>
+  </div>
+
+  <div class="pm-pane" id="paneCat" hidden>
+    <section class="pm-cform">
+      <h2 id="cHead">เพิ่มหมวดหมู่ใหม่</h2>
+      <div class="pm-f"><label for="cName">ชื่อหมวดหมู่</label><input id="cName" class="pm-in" type="text" placeholder="เช่น Digital License Premium" autocomplete="off"/></div>
+      <div class="pm-f"><label for="cDesc">คำอธิบาย</label><textarea id="cDesc" rows="3" placeholder="เขียนรายละเอียดสั้นๆ..."></textarea></div>
+      <div class="pm-f"><label>รูปภาพหน้าปกหมวดหมู่</label><div class="pm-drop" id="cDrop"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.35 10.04A7.49 7.49 0 0 0 12 4C9.11 4 6.6 5.64 5.35 8.04A5.994 5.994 0 0 0 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"/></svg><span>คลิกเพื่ออัปโหลดรูปจากเครื่อง</span></div><button class="pm-up" id="cUp" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg>อัปโหลดจากเครื่อง</button><input id="cFile" type="file" accept="image/*" hidden/><input id="cUrl" class="pm-in pm-url" type="url" placeholder="หรือวางลิงก์ URL รูปภาพ" autocomplete="off"/><p class="pm-hint">รองรับ JPG / PNG / WEBP / GIF สูงสุด 10MB</p></div>
+      <p class="mb-msg" id="cMsg" hidden></p>
+      <button class="pm-red" id="cSave" type="button">+ บันทึกและสร้างหมวดหมู่</button>
+      <button class="pm-addopt" id="cCancel" type="button" style="margin-top:10px" hidden>ยกเลิกการแก้ไข</button>
+    </section>
+    <div class="pm-clist" id="cList"></div>
+  </div>
+</main>
+
+<div class="mb-modal pm-modal" id="mProd" hidden><div class="pm-dlg" role="dialog" aria-modal="true">
+  <div class="pm-dh"><svg class="ti" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.4 2.6a2 2 0 0 0-2.8 0L9 9.2l5.8 5.8 6.6-6.6a2 2 0 0 0 0-2.8zM7.6 10.8C5.4 11 4 12.600 4 14.600c0 1.200-.6 2.300-1.600 3 1.900.9 4.300 1 5.900-.4 1.400-1.200 1.800-3 1-4.400z"/></svg><h3 id="pTitle">เพิ่มสินค้า</h3><button class="pm-x" type="button" data-close aria-label="ปิด"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="pm-db">
+    <div class="pm-f"><label for="pName">ชื่อสินค้า <b>*</b></label><input id="pName" class="pm-in" type="text" placeholder="เช่น Proxy UID" autocomplete="off"/></div>
+    <div class="pm-f"><label for="pCat">หมวดหมู่</label><select id="pCat"></select></div>
+    <div class="pm-f"><label>รูปภาพสินค้า</label><div class="pm-drop" id="pDrop"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.35 10.04A7.49 7.49 0 0 0 12 4C9.11 4 6.6 5.64 5.35 8.04A5.994 5.994 0 0 0 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"/></svg><span>คลิกเพื่ออัปโหลดรูปจากเครื่อง</span></div><button class="pm-up" id="pUp" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg>อัปโหลดจากเครื่อง</button><input id="pFile" type="file" accept="image/*" hidden/><input id="pUrl" class="pm-in pm-url" type="url" placeholder="หรือวางลิงก์ URL รูปภาพ" autocomplete="off"/><p class="pm-hint">รองรับ JPG / PNG / WEBP / GIF สูงสุด 10MB</p></div>
+    <div class="pm-f"><label for="pWarn"><svg viewBox="0 0 24 24" fill="#f5b324" aria-hidden="true"><path d="M1 21h22L12 2zm12-3h-2v-2h2zm0-4h-2v-4h2z"/></svg>ข้อความแจ้งเตือน</label><input id="pWarn" class="pm-in" type="text" placeholder="โปรดอ่าน ..." autocomplete="off"/></div>
+    <div class="pm-f"><label for="pSort"><svg viewBox="0 0 24 24" fill="none" stroke="#4f8df0" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>ลำดับแสดง (sort)</label><input id="pSort" class="pm-in" type="number" inputmode="numeric" value="0"/></div>
+    <div class="pm-f"><div class="pm-dl"><span class="pm-lb"><svg viewBox="0 0 24 24" fill="#4f8df0" aria-hidden="true"><path d="M19.35 10.04A7.49 7.49 0 0 0 12 4C9.11 4 6.6 5.64 5.35 8.04A5.994 5.994 0 0 0 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM17 13l-5 5-5-5h3V9h4v4h3z"/></svg>ไฟล์ดาวน์โหลด</span><button class="pm-seg" type="button" data-dl="url"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>URL</button><button class="pm-seg on" type="button" data-dl="file"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v2H6.500L3 19zM6.700 11H23l-3.500 8H3z"/></svg>Upload (500MB)</button></div>
+      <input id="pDlUrl" class="pm-in" type="url" placeholder="วางลิงก์ไฟล์ดาวน์โหลด" autocomplete="off" hidden/>
+      <label class="pm-file" id="pDlBox" for="pDlFile"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.35 10.04A7.49 7.49 0 0 0 12 4C9.11 4 6.6 5.64 5.35 8.04A5.994 5.994 0 0 0 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"/></svg><span id="pDlTxt">คลิกเลือกไฟล์ (สูงสุด 500MB)</span></label><input id="pDlFile" type="file" hidden/></div>
+    <div class="pm-f"><label>รายละเอียดสินค้า (HTML รองรับ)</label><div class="pm-rte"><div class="pm-tb" id="pTb"></div><div class="pm-ed" id="pEd" contenteditable="true" data-ph="เขียนรายละเอียดสินค้า..."></div></div></div>
+    <div class="pm-f"><label for="pStatus">สถานะ</label><select id="pStatus"><option value="live">✓ เปิดใช้งาน</option><option value="paused">ปิดปรับปรุง</option><option value="hidden">ซ่อน</option></select></div>
+    <div class="pm-f"><label for="pFake">ยอดขายจำลอง</label><input id="pFake" class="pm-in" type="number" inputmode="numeric" min="0" value="0"/></div>
+    <div class="pm-f"><label>ราคา / ตัวเลือกสินค้า</label><div id="pOpts"></div><button class="pm-addopt" id="pAddOpt" type="button">+ เพิ่มตัวเลือก</button></div>
+    <p class="mb-msg" id="pMsg" hidden></p>
+  </div>
+  <div class="pm-df"><button class="pm-cancel" type="button" data-close>ยกเลิก</button><button class="pm-save" id="pSave" type="button">บันทึก</button></div>
+</div></div>
+
+<div class="mb-modal pm-modal" id="mStock" hidden><div class="pm-dlg" role="dialog" aria-modal="true">
+  <div class="pm-dh"><h3 id="sTitle">เพิ่มสต็อก</h3><button class="pm-close" type="button" data-close>ปิด</button></div>
+  <div class="pm-db">
+    <div class="pm-f"><label for="sOpt">ตัวเลือก</label><select id="sOpt"></select></div>
+    <div class="pm-f"><label for="sCodes">คีย์ / โค้ด (หนึ่งบรรทัดต่อ 1 ชิ้น)</label><textarea id="sCodes" rows="3" placeholder="KEY-001&#10;KEY-002"></textarea></div>
+    <p class="mb-msg" id="sMsg" hidden style="margin:-8px 0 14px"></p>
+    <button class="pm-red" id="sSave" type="button">+ บันทึกสต็อก</button>
+    <div class="pm-sh" id="sHead">สต็อกคงเหลือ (0)</div>
+    <div id="sList"></div>
+  </div>
+</div></div>
+
+<div class="mb-modal pm-modal" id="mOpts" hidden><div class="pm-dlg" role="dialog" aria-modal="true">
+  <div class="pm-dh"><h3 id="oTitle">ตัวเลือกสต็อก</h3><button class="pm-close" type="button" data-close>ปิด</button></div>
+  <div class="pm-db" id="oList"></div>
+</div></div>
+<div class="mb-toast" id="ssToast" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.3/dist/umd/supabase.js" crossorigin="anonymous"></script>
+<script src="admin-supabase-config.js"></script>
+<script src="header-style.js?v=1"></script>
+<script src="shop-products.js"></script>
+</body>
+</html>
