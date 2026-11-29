@@ -284,3 +284,11 @@ body.ss{ font-family:'Noto Sans Thai Looped','Noto Sans Lao',system-ui,sans-seri
 .ss-th-sel{ position:relative; }
 .ss-th-sel select{ -webkit-appearance:none; appearance:none; width:100%; height:44px; padding:0 44px 0 20px; font:inherit; font-size:17px; color:#fff; background:#0a0a0a; border:1px solid #2a2a2a; border-radius:14px; outline:none; }
 .ss-th-sel::after{ content:""; position:absolute; right:18px; top:50%; width:8px; height:8px; margin-top:-6px; border:solid #8a8a91; border-width:0 2px 2px 0; transform:rotate(45deg); pointer-events:none; }
+
+/* ตัวเลือกย่อยของแท็บ "ข้อมูลพื้นฐาน" */
+.ss-sub{ display:flex; gap:8px; margin:16px 0 14px; padding:2px 2px 4px; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none; }
+.ss-sub::-webkit-scrollbar{ display:none; }
+.ss-sub[hidden]{ display:none; }
+.ss-chip{ flex:0 0 auto; height:38px; padding:0 16px; font:inherit; font-size:14px; color:#b4b4bb; background:#0a0a0a; border:1px solid #232326; border-radius:999px; cursor:pointer; white-space:nowrap; -webkit-tap-highlight-color:transparent; transition:background .25s, color .25s, border-color .25s, box-shadow .25s, transform .12s; }
+.ss-chip:active{ transform:scale(.96); }
+.ss-chip.on{ color:#fff; background:linear-gradient(180deg,#c42d1e,#a82418); border-color:#e0392a; box-shadow:0 0 14px rgba(192,40,27,.4); }

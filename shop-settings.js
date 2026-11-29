@@ -122,16 +122,35 @@
   }
 
   /* ---------- แท็บ ---------- */
+  var SUBS = { shop: ['basic', 'basic2'], head: ['basic2h'], home: ['basic3', 'basic4'], content: ['basic6', 'basic7'] };
+  var curTab = 'basic', curSub = 'shop';
+  function showPanels() {
+    var vis = {};
+    if (curTab === 'basic') SUBS[curSub].forEach(function (id) { vis[id] = 1; });
+    else if (curTab === 'notice') vis.basic5 = 1;
+    else vis[curTab] = 1;
+    ['basic', 'basic2', 'basic2h', 'basic3', 'basic4', 'basic5', 'basic6', 'basic7', 'font', 'more'].forEach(function (k) { var el = $('ssPanel-' + k); if (el) el.hidden = !vis[k]; });
+    $('ssSub').hidden = curTab !== 'basic';
+    setTimeout(function () { placePika(); placeAnnPika(); placeRpPika(); annPrevKey = ''; buildAnnPrev(); }, 0);
+  }
   function initTabs() {
     var tabs = document.querySelectorAll('.ss-tab');
     tabs.forEach(function (t) {
       t.addEventListener('click', function () {
         tabs.forEach(function (x) { var on = x === t; x.classList.toggle('on', on); x.setAttribute('aria-selected', String(on)); });
-        ['basic', 'font', 'notice', 'more'].forEach(function (k) { $('ssPanel-' + k).hidden = k !== t.getAttribute('data-tab'); });
-        $('ssPanel-basic2').hidden = $('ssPanel-basic2h').hidden = $('ssPanel-basic3').hidden = $('ssPanel-basic4').hidden = $('ssPanel-basic5').hidden = $('ssPanel-basic6').hidden = $('ssPanel-basic7').hidden = t.getAttribute('data-tab') !== 'basic';
-        setTimeout(function () { placePika(); placeAnnPika(); placeRpPika(); annPrevKey = ''; buildAnnPrev(); }, 0); t.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+        curTab = t.getAttribute('data-tab'); showPanels();
+        t.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
       });
     });
+    var chips = document.querySelectorAll('.ss-chip');
+    chips.forEach(function (c) {
+      c.addEventListener('click', function () {
+        chips.forEach(function (x) { var on = x === c; x.classList.toggle('on', on); x.setAttribute('aria-selected', String(on)); });
+        curSub = c.getAttribute('data-sub'); showPanels();
+        c.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+      });
+    });
+    showPanels();
   }
 
   /* ---------- โลโก้: เลือกรูป + ปรับขนาด + พรีวิว ---------- */
