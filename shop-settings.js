@@ -60,6 +60,7 @@
         shopName = (j.shop && j.shop.name) || shopName;
         setTxt('spName', shopName || 'DEK MASH');
         if (document.activeElement !== $('ssName') && !$('ssName').dataset.dirty) $('ssName').value = shopName;
+        if (j.shop && document.activeElement !== $('ssTagline') && !$('ssTagline').dataset.dirty) $('ssTagline').value = j.shop.tagline || '';
         var logo = j.shop && j.shop.logo;
         if (logo && /^(https:|\/)/.test(logo)) {
           var box = $('spLogo'); box.textContent = ''; box.classList.add('has-img');
@@ -534,6 +535,7 @@
   /* ---------- ฟอร์ม ---------- */
   function initForm() {
     $('ssName').addEventListener('input', function () { this.dataset.dirty = '1'; });
+    $('ssTagline').addEventListener('input', function () { this.dataset.dirty = '1'; });
     $('ssUpload').addEventListener('click', function () { $('ssFile').click(); });
     $('ssDrop').addEventListener('click', function () { $('ssFile').click(); });
     $('ssFile').addEventListener('change', function () {
@@ -561,7 +563,7 @@
       var btn = this, name = $('ssName').value.trim();
       if (!name) { toast('กรุณากรอกชื่อเว็บไซต์'); $('ssName').focus(); return; }
       btn.disabled = true;
-      var payload = { store_name: name };
+      var payload = { store_name: name, tagline: $('ssTagline').value };
       if (dcLoaded) { payload.discord_style = dcStyle; payload.discord_bottom = dcBottom; }
       if (stState.loaded) { payload.stats_fake_enabled = stState.enabled; payload.stats_fake = stState.fake; }
       if (bannerData) payload.banner_data = bannerData;
@@ -581,7 +583,7 @@
           if (x.j.logo_url) { var keep = +$('ssLogoRange').value; logoSaved = x.j.logo_url; origDirty = false; if (logoImg) baseImg = logoImg; logoImg = null; logoDirty = false; $('ssLogoRange').value = keep; refreshLogo();
             var lb = $('spLogo'); lb.textContent = ''; lb.classList.add('has-img'); var li = new Image(); li.alt = ''; li.src = x.j.logo_url; lb.appendChild(li); }
           bannerData = null;
-          shopName = name; setTxt('spName', name); delete $('ssName').dataset.dirty; renderRental();
+          shopName = name; setTxt('spName', name); delete $('ssName').dataset.dirty; delete $('ssTagline').dataset.dirty; renderRental();
           toast(x.j.speed_missing ? 'บันทึกแล้ว แต่ยังเก็บความเร็วไม่ได้ — ต้องเพิ่มคอลัมน์ announcement_speed ใน Supabase ก่อน' : 'บันทึกการตั้งค่าแล้ว');
         })
         .catch(function (e) { toast(e.message || 'บันทึกไม่สำเร็จ'); })

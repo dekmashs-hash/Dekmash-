@@ -292,3 +292,6 @@ body.ss{ font-family:'Noto Sans Thai Looped','Noto Sans Lao',system-ui,sans-seri
 .ss-chip{ flex:0 0 auto; height:38px; padding:0 16px; font:inherit; font-size:14px; color:#b4b4bb; background:#0a0a0a; border:1px solid #232326; border-radius:999px; cursor:pointer; white-space:nowrap; -webkit-tap-highlight-color:transparent; transition:background .25s, color .25s, border-color .25s, box-shadow .25s, transform .12s; }
 .ss-chip:active{ transform:scale(.96); }
 .ss-chip.on{ color:#fff; background:linear-gradient(180deg,#c42d1e,#a82418); border-color:#e0392a; box-shadow:0 0 14px rgba(192,40,27,.4); }
+
+#ssTagline{ width:100%; box-sizing:border-box; padding:12px 16px; font:inherit; font-size:16px; line-height:1.5; color:#fff; background:#000; border:1px solid #2a2a2a; border-radius:16px; resize:vertical; outline:none; }
+#ssTagline:focus-visible{ outline:2px solid #ff7a66; outline-offset:2px; }
