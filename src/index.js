@@ -4143,6 +4143,7 @@ async function handleSiteSettings(request, env) {
       bgA: hx(h.bgA, '#eceef2'), bgB: hx(h.bgB, '#e4202f'),
       transparent: h.transparent === true,
       alpha: Math.min(90, Math.max(0, Math.round(Number(h.alpha)) || 0)),
+      font: /^[a-z0-9-]{1,24}$/.test(String(h.font)) ? String(h.font) : 'default',
     };
   }
   if (body && body.recent_speed !== undefined) {
