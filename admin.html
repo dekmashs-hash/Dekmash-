@@ -21,6 +21,7 @@
 <link href="weather-fx.css?v=20261011a" rel="stylesheet"/>
 <link href="admin-glass.css?v=20261024a" rel="stylesheet"/>
 <link href="admin-clean.css?v=20261028b" rel="stylesheet"/>
+<link href="topup-history-admin.css?v=1" rel="stylesheet"/>
 </head>
 <body>
 <div class="ambient-glow">
@@ -564,8 +565,13 @@ IJKL-9012"></textarea></div>
 </div>
 <div class="switch-body"><div class="switch-body-inner">
 <!-- ===== PANEL 4: ຄຳຂໍເຕີມເງິນ ===== -->
-<div class="panel-content" id="panelTopup">
-<div class="stat-panel">
+<div class="panel-content" id="panelTopup" data-th-now="pending">
+<div class="th-tabs" role="tablist" aria-label="ເມນູຍ່ອຍເຕີມເງິນ">
+<button type="button" class="th-tab on" role="tab" data-th="pending" aria-selected="true">ຄຳຂໍລໍຖ້າ</button>
+<button type="button" class="th-tab" role="tab" data-th="auto" aria-selected="false">ປະຫວັດເຕີມເງິນ<br>ອັດຕະໂນມັດ</button>
+<button type="button" class="th-tab" role="tab" data-th="confirm" aria-selected="false">ປະຫວັດເຕີມເງິນ<br>ຢືນຢັນ</button>
+</div>
+<div class="stat-panel" data-th="pending">
 <h3>
 <svg fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="10" rx="2" width="18" x="3" y="11"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
         ຄຳຂໍເຕີມເງິນ
@@ -575,6 +581,20 @@ IJKL-9012"></textarea></div>
 </h3>
 <p class="panel-sub">ກວດສະລິບໂອນເງິນຂອງລູກຄ້າ ແລ້ວກົດອະນຸມັດ ຫຼືປະຕິເສດ</p>
 <div id="topupList"><div class="empty-note">ກຳລັງໂຫຼດ...</div></div>
+</div>
+<div class="stat-panel" data-th="auto">
+<h3>ປະຫວັດເຕີມເງິນອັດຕະໂນມັດ</h3>
+<p class="panel-sub">ລາຍການທີ່ລະບົບກວດສະລິບແລ້ວເຕີມໃຫ້ເອງ (ສຳເລັດ/ຖືກປະຕິເສດ)</p>
+<div class="th-tools"><input id="thAutoSearch" type="search" placeholder="ຄົ້ນຫາອີເມວ / ເລກອ້າງອີງ / ຈຳນວນເງິນ"/><button type="button" id="thAutoRefresh" title="ໂຫຼດຄືນໃໝ່"><svg fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg></button></div>
+<div id="thAutoList"><div class="empty-note">ກຳລັງໂຫຼດ...</div></div>
+<button type="button" class="th-more" id="thAutoMore" style="display:none">ໂຫຼດເພີ່ມ</button>
+</div>
+<div class="stat-panel" data-th="confirm">
+<h3>ປະຫວັດເຕີມເງິນຢືນຢັນ</h3>
+<p class="panel-sub">ລາຍການທີ່ແອດມິນກົດຢືນຢັນ ຫຼື ປະຕິເສດເອງ</p>
+<div class="th-tools"><input id="thConfirmSearch" type="search" placeholder="ຄົ້ນຫາອີເມວ / ເລກອ້າງອີງ / ຈຳນວນເງິນ"/><button type="button" id="thConfirmRefresh" title="ໂຫຼດຄືນໃໝ່"><svg fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg></button></div>
+<div id="thConfirmList"><div class="empty-note">ກຳລັງໂຫຼດ...</div></div>
+<button type="button" class="th-more" id="thConfirmMore" style="display:none">ໂຫຼດເພີ່ມ</button>
 </div>
 </div>
 </div></div>
@@ -1403,6 +1423,7 @@ IJKL-9012"></textarea></div>
 <script src="topup-notify.js?v=20261023a"></script>
 <script src="weather-fx.js?v=20261018f" defer></script>
 <script src="admin-glass.js?v=20261111a" defer></script>
+<script src="topup-history-admin.js?v=1"></script>
 <script src="admin-clean.js?v=20261024a" defer></script>
 </body>
 </html>

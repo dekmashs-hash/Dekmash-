@@ -1,0 +1,49 @@
+/* topup-history-admin.css — แท็บย่อยในแผง "ຄຳຂໍເຕີມເງິນ" */
+#panelTopup .th-tabs{
+  position:sticky;top:0;z-index:6;
+  display:grid;grid-template-columns:repeat(3,1fr);gap:4px;
+  padding:4px;margin:0 0 16px;border-radius:14px;
+  background:#1b1317;border:1px solid rgba(255,255,255,.11);
+}
+#panelTopup .th-tab{
+  min-height:48px;padding:4px;border:0;border-radius:10px;
+  background:transparent;color:#a99fa5;
+  font:700 13px/1.25 'Noto Sans Lao','Chakra Petch',sans-serif;cursor:pointer;
+  transition:background .2s,color .2s;
+}
+#panelTopup .th-tab.on{background:#f5f0f2;color:#1a0f13}
+
+#panelTopup[data-th-now="pending"] .stat-panel:not([data-th="pending"]),
+#panelTopup[data-th-now="auto"] .stat-panel:not([data-th="auto"]),
+#panelTopup[data-th-now="confirm"] .stat-panel:not([data-th="confirm"]){display:none}
+
+#panelTopup .th-tools{display:flex;gap:8px;margin:0 0 12px}
+#panelTopup .th-tools input{
+  flex:1;min-width:0;height:44px;padding:0 12px;border-radius:12px;
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);
+  color:#f5f0f2;font:500 14px 'Noto Sans Lao',sans-serif;
+}
+#panelTopup .th-tools button{
+  width:44px;height:44px;border-radius:12px;cursor:pointer;
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:#a99fa5;
+  display:flex;align-items:center;justify-content:center;
+}
+#panelTopup .th-tools button svg{width:17px;height:17px;stroke:currentColor}
+
+#panelTopup .th-card{
+  border-radius:14px;padding:14px;margin-bottom:10px;
+  background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.11);
+}
+#panelTopup .th-row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
+#panelTopup .th-amount{font:700 19px 'Chakra Petch','Noto Sans Lao',sans-serif;color:#f5f0f2}
+#panelTopup .th-meta{font-size:12px;line-height:1.6;color:#a99fa5;word-break:break-all}
+#panelTopup .th-ref{color:#7f757b}
+#panelTopup .th-how{margin-top:8px;font-size:12px;color:#a99fa5}
+#panelTopup .th-tag{flex-shrink:0;font-size:11px;font-weight:700;padding:4px 11px;border-radius:20px;white-space:nowrap}
+#panelTopup .th-tag.ok{background:rgba(67,217,138,.14);color:#43d98a;border:1px solid rgba(67,217,138,.35)}
+#panelTopup .th-tag.bad{background:rgba(255,100,100,.14);color:#ff6464;border:1px solid rgba(255,100,100,.35)}
+#panelTopup .th-more{
+  width:100%;min-height:46px;border-radius:12px;cursor:pointer;margin-top:4px;
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);
+  color:#f5f0f2;font:600 14px 'Noto Sans Lao',sans-serif;
+}
