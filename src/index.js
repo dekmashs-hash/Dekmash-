@@ -2101,7 +2101,7 @@ async function handlePublicStorefront(request, env, opts) {
       ...Array.from({ length: CATEGORY_SLOT_COUNT }, (_, i) => `category_${i + 1}_enabled`),
     ];
 
-    const [settingsRows, products, durations, userCount, totalSold, soldCountsByName, promoData, speedRes] = await Promise.all([
+    const [settingsRows, products, durations, userCount, totalSold, soldCountsByName, promoData, speedRes, whyStyleRes] = await Promise.all([
       supabaseSelect(env, 'site_settings', {
         select: siteSettingsColumns.join(','),
         id: 'eq.1',
@@ -2124,6 +2124,7 @@ async function handlePublicStorefront(request, env, opts) {
       (opts && opts.raw) ? Promise.resolve({ list: [], byProduct: new Map() }) : getActivePromotions(env),
       // ความเร็วแถบประกาศ (คอลัมน์ announcement_speed) — แยกดึงแบบไม่ throw: ถ้ายังไม่ได้เพิ่มคอลัมน์ใน Supabase หน้าร้านต้องไม่พัง
       (opts && opts.raw) ? Promise.resolve(null) : sbRaw(env, 'GET', 'site_settings?id=eq.1&select=announcement_speed,announcement_enabled,discord_card_bottom,why_content&limit=1').catch(() => null),
+      (opts && opts.raw) ? Promise.resolve(null) : sbRaw(env, 'GET', 'site_settings?id=eq.1&select=why_card_style&limit=1').catch(() => null),
     ]);
 
     const settings = settingsRows[0] || {};
@@ -2228,6 +2229,7 @@ async function handlePublicStorefront(request, env, opts) {
         discordStyle: ['a', 'b'].includes(settings.discord_card_style) ? settings.discord_card_style : 'classic',
         // สวิตช์ "ย้ายการ์ด Discord ไปท้ายเว็บ" (คอลัมน์ discord_card_bottom — ดึงแบบไม่ throw)
         whyContent: (speedRes && speedRes.ok && Array.isArray(speedRes.data) && speedRes.data[0] && speedRes.data[0].why_content && typeof speedRes.data[0].why_content === 'object') ? speedRes.data[0].why_content : null,
+        whyStyle: (whyStyleRes && whyStyleRes.ok && Array.isArray(whyStyleRes.data) && whyStyleRes.data[0] && whyStyleRes.data[0].why_card_style === 'b') ? 'b' : 'classic',
         discordBottom: !!(speedRes && speedRes.ok && Array.isArray(speedRes.data) && speedRes.data[0] && speedRes.data[0].discord_card_bottom === true),
         qrLabel1: settings.qr_label || null,
         qrLabel2: settings.qr_label_2 || null,
@@ -4126,6 +4128,11 @@ async function handleSiteSettings(request, env) {
     }
     patch.why_content = Object.keys(out).length ? out : null;
   }
+  if (body && body.why_style !== undefined) {
+    const ws = String(body.why_style);
+    if (!['classic', 'b'].includes(ws)) return json({ error: 'รูปแบบส่วน "ทำไมต้องเลือก" ไม่ถูกต้อง' }, 400);
+    patch.why_card_style = ws;
+  }
   if (body && body.discord_bottom !== undefined) patch.discord_card_bottom = body.discord_bottom === true;
   if (body && body.announcement_enabled !== undefined) patch.announcement_enabled = body.announcement_enabled === true;
   if (body && body.announcement_speed !== undefined) {
@@ -4184,8 +4191,12 @@ async function handleSiteSettings(request, env) {
     let r = await sbRaw(env, 'PATCH', 'site_settings?id=eq.1', patch, { Prefer: 'return=minimal' });
     // ยังไม่ได้เพิ่มคอลัมน์ announcement_speed ใน Supabase -> บันทึกส่วนอื่นต่อให้ แล้วแจ้งกลับไปให้หน้าเว็บบอกผู้ใช้
     let speedMissing = false;
-    if (!r.ok && (patch.announcement_speed !== undefined || patch.announcement_enabled !== undefined || patch.discord_card_bottom !== undefined || patch.why_content !== undefined) && /announcement_(speed|enabled)|discord_card_bottom|why_content/.test(String(r.text || ''))) {
-      delete patch.announcement_speed; delete patch.announcement_enabled; delete patch.discord_card_bottom; delete patch.why_content; speedMissing = true;
+    if (!r.ok && patch.why_card_style !== undefined && /why_card_style/.test(String(r.text || ''))) {
+      delete patch.why_card_style; // ยังไม่มีคอลัมน์ why_card_style: ข้ามเฉพาะตัวนี้ ส่วนอื่นยังบันทึกตามปกติ
+      r = await sbRaw(env, 'PATCH', 'site_settings?id=eq.1', patch, { Prefer: 'return=minimal' });
+    }
+    if (!r.ok && (patch.announcement_speed !== undefined || patch.announcement_enabled !== undefined || patch.discord_card_bottom !== undefined || patch.why_content !== undefined || patch.why_card_style !== undefined) && /announcement_(speed|enabled)|discord_card_bottom|why_content|why_card_style/.test(String(r.text || ''))) {
+      delete patch.announcement_speed; delete patch.announcement_enabled; delete patch.discord_card_bottom; delete patch.why_content; delete patch.why_card_style; speedMissing = true;
       r = await sbRaw(env, 'PATCH', 'site_settings?id=eq.1', patch, { Prefer: 'return=minimal' });
     }
     if (!r.ok) { console.error('site-settings patch failed', r.status, r.text); return json({ error: 'บันทึกไม่สำเร็จ' }, 502); }
@@ -4268,10 +4279,11 @@ async function handleShopStats(request, env) {
   try {
     // ?lite=1 (หน้าตั้งค่าเว็บไซต์) ไม่ต้องใช้ตัวเลขสถิติ -> ข้าม RPC admin_shop_stats ที่หนัก
     const lite = new URL(request.url).searchParams.get('lite') === '1';
-    const [st, set, spd] = await Promise.all([
+    const [st, set, spd, wsr] = await Promise.all([
       lite ? Promise.resolve({ ok: true, data: null }) : sbRaw(env, 'POST', 'rpc/admin_shop_stats', {}),
       sbRaw(env, 'GET', 'site_settings?id=eq.1&select=store_name,logo_url,discord_card_style,hero_image,announcement_text&limit=1'),
       sbRaw(env, 'GET', 'site_settings?id=eq.1&select=announcement_speed,announcement_enabled,discord_card_bottom,why_content&limit=1').catch(() => null),
+      sbRaw(env, 'GET', 'site_settings?id=eq.1&select=why_card_style&limit=1').catch(() => null),
     ]);
     if (!st.ok) { console.error('admin_shop_stats failed', st.status, st.text); return json({ error: 'ດຶງສະຖິຕິບໍ່ສຳເລັດ' }, 502); }
     const s0 = set.ok && Array.isArray(set.data) && set.data[0] ? set.data[0] : {};
@@ -4280,7 +4292,7 @@ async function handleShopStats(request, env) {
     return json({
       ok: true,
       stats: st.data,
-      shop: { name: s0.store_name || 'DEK MASH', logo: s0.logo_url || null, banner: s0.hero_image || null, announcement: s0.announcement_text || '', why: (spd && spd.ok && Array.isArray(spd.data) && spd.data[0] && spd.data[0].why_content) || null, discord_bottom: !!(spd && spd.ok && Array.isArray(spd.data) && spd.data[0] && spd.data[0].discord_card_bottom === true), announcement_enabled: !(spd && spd.ok && Array.isArray(spd.data) && spd.data[0] && spd.data[0].announcement_enabled === false), announcement_speed: (spd && spd.ok && Array.isArray(spd.data) && spd.data[0] && Number(spd.data[0].announcement_speed)) || null, discord_style: ['a', 'b'].includes(s0.discord_card_style) ? s0.discord_card_style : 'classic' },
+      shop: { name: s0.store_name || 'DEK MASH', logo: s0.logo_url || null, banner: s0.hero_image || null, announcement: s0.announcement_text || '', why: (spd && spd.ok && Array.isArray(spd.data) && spd.data[0] && spd.data[0].why_content) || null, discord_bottom: !!(spd && spd.ok && Array.isArray(spd.data) && spd.data[0] && spd.data[0].discord_card_bottom === true), announcement_enabled: !(spd && spd.ok && Array.isArray(spd.data) && spd.data[0] && spd.data[0].announcement_enabled === false), announcement_speed: (spd && spd.ok && Array.isArray(spd.data) && spd.data[0] && Number(spd.data[0].announcement_speed)) || null, discord_style: ['a', 'b'].includes(s0.discord_card_style) ? s0.discord_card_style : 'classic', why_style: (wsr && wsr.ok && Array.isArray(wsr.data) && wsr.data[0] && wsr.data[0].why_card_style === 'b') ? 'b' : 'classic' },
       rental: { expires_at: Number.isFinite(exp) ? new Date(exp).toISOString() : null, renew_url: renew },
       admin: { name: String(admin.username || admin.email || 'A') },
     });
