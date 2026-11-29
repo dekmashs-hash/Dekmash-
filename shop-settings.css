@@ -202,3 +202,20 @@ body.ss{ font-family:'Noto Sans Thai Looped','Noto Sans Lao',system-ui,sans-seri
   animation:ss-spark .6s ease-out forwards; }
 @keyframes ss-spark{ 0%{ transform:translate(0,0) scale(1.2); opacity:1; } 100%{ transform:translate(var(--dx,-16px),var(--dy,-14px)) scale(.2); opacity:0; } }
 @media (prefers-reduced-motion:reduce){ .ss-spark{ display:none; } .ss-range-wrap.hot .ss-range{ box-shadow:none; } }
+
+/* แถบสินค้าที่ซื้อล่าสุด (ภาพจำลอง) */
+.ss-rp-body{ padding-top:0; }
+.ss-rp-prev{ padding:12px 0 8px; }
+.ss-rp-prev .ss-prev-cap{ margin-left:14px; }
+.ssrp-win{ overflow:hidden; -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 24px,#000 calc(100% - 24px),transparent 100%); mask-image:linear-gradient(90deg,transparent 0,#000 24px,#000 calc(100% - 24px),transparent 100%); }
+.ssrp-track{ display:flex; gap:12px; width:max-content; animation:ssrpScroll var(--rp-dur,10s) linear infinite; }
+@keyframes ssrpScroll{ to{ transform:translate3d(calc(-100% / 3),0,0); } }
+.ssrp-card{ flex:0 0 auto; width:196px; display:flex; align-items:center; gap:10px; padding:9px 11px; box-sizing:border-box; border-radius:14px; border:1px solid #1f1f22; background:linear-gradient(155deg,rgba(255,255,255,.05),rgba(255,255,255,.008) 55%),#0b0b0c; }
+.ssrp-thumb{ position:relative; flex:0 0 42px; height:42px; border-radius:10px; background:#151515; display:flex; align-items:center; justify-content:center; color:#777; }
+.ssrp-thumb svg{ width:18px; height:18px; }
+.ssrp-thumb i{ position:absolute; right:-3px; bottom:-3px; width:16px; height:16px; border-radius:50%; background:#ff1a1b; box-shadow:0 0 0 2.5px #0b0b0c; }
+.ssrp-info{ min-width:0; }
+.ssrp-name{ font-size:12px; font-weight:700; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.ssrp-buyer{ font-size:10.5px; color:#9a9aa2; margin-top:3px; }
+.ssrp-time{ font-size:9.5px; color:#ff4d4e; margin-top:3px; }
+@media (prefers-reduced-motion:reduce){ .ssrp-track{ animation:none; } }

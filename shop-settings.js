@@ -78,6 +78,7 @@
           whyLoaded = true; var wy = (j.shop && j.shop.why) || {};
           WHY_KEYS.forEach(function (k) { $('ssWhy-' + k).value = (typeof wy[k] === 'string' && wy[k]) ? wy[k] : WHY_DEF[k]; });
         }
+        if (!rpLoaded) { rpLoaded = true; $('ssRpRange').value = Math.min(300, Math.max(20, +(j.shop && j.shop.recent_speed) || 90)); renderRp(); }
         rental = j.rental || rental;
         renderRental();
       })
@@ -125,8 +126,8 @@
       t.addEventListener('click', function () {
         tabs.forEach(function (x) { var on = x === t; x.classList.toggle('on', on); x.setAttribute('aria-selected', String(on)); });
         ['basic', 'font', 'notice', 'more'].forEach(function (k) { $('ssPanel-' + k).hidden = k !== t.getAttribute('data-tab'); });
-        $('ssPanel-basic2').hidden = $('ssPanel-basic3').hidden = $('ssPanel-basic4').hidden = $('ssPanel-basic5').hidden = $('ssPanel-basic6').hidden = t.getAttribute('data-tab') !== 'basic';
-        setTimeout(function () { placePika(); placeAnnPika(); annPrevKey = ''; buildAnnPrev(); }, 0); t.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+        $('ssPanel-basic2').hidden = $('ssPanel-basic3').hidden = $('ssPanel-basic4').hidden = $('ssPanel-basic5').hidden = $('ssPanel-basic6').hidden = $('ssPanel-basic7').hidden = t.getAttribute('data-tab') !== 'basic';
+        setTimeout(function () { placePika(); placeAnnPika(); placeRpPika(); annPrevKey = ''; buildAnnPrev(); }, 0); t.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
       });
     });
   }
@@ -400,6 +401,37 @@
     placeAnnPika(); renderAnn(); window.addEventListener('resize', function () { placeAnnPika(); annPrevKey = ''; buildAnnPrev(); });
   }
 
+  /* ---------- แถบสินค้าที่ซื้อล่าสุด: ความเร็ว + ภาพจำลอง ---------- */
+  var rpLoaded = false, rpLast = 90, rpPrevV = 90, rpPikaT = 0;
+  function placeRpPika() {
+    var r = $('ssRpRange'), pk = $('ssRpPika'), w = $('ssRpWrap'); if (!r || !pk || !w) return;
+    var ratio = (r.value - r.min) / (r.max - r.min), W = w.clientWidth || w.getBoundingClientRect().width || 200;
+    var px = Math.max(0, ratio * (W - 44)); pk.style.left = px + 'px'; r.style.setProperty('--fp', (px + 22) + 'px');
+  }
+  function buildRpPrev() {
+    var track = $('ssRpTrack'); if (!track) return;
+    if (!track.firstChild) {
+      var names = ['ສິນຄ້າຕົວຢ່າງ 1', 'ສິນຄ້າຕົວຢ່າງ 2', 'ສິນຄ້າຕົວຢ່າງ 3', 'ສິນຄ້າຕົວຢ່າງ 4'], html = '';
+      for (var c = 0; c < 3; c++) names.forEach(function (n) {
+        html += '<div class="ssrp-card"><div class="ssrp-thumb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7 12 3 4 7l8 4 8-4Z"/><path d="M4 7v10l8 4 8-4V7"/></svg><i></i></div><div class="ssrp-info"><div class="ssrp-name">' + n + '</div><div class="ssrp-buyer">aka***</div><div class="ssrp-time">5 ນາທີກ່ອນ</div></div></div>';
+      });
+      track.innerHTML = html;
+    }
+    // 1 รอบ = 4 การ์ด × (196+12) px — สูตรเดียวกับหน้าแรก (recent-purchases.js)
+    track.style.setProperty('--rp-dur', Math.max(1, (4 * 208) / (+$('ssRpRange').value || 90)).toFixed(2) + 's');
+  }
+  function renderRp() { $('ssRpSpd').textContent = $('ssRpRange').value; placeRpPika(); buildRpPrev(); }
+  function initRp() {
+    var r = $('ssRpRange'), pk = $('ssRpPika'); pk.classList.add('idle');
+    r.addEventListener('input', function () {
+      var v = +this.value; if (v !== rpLast) pk.classList.toggle('flip', v < rpLast); rpLast = v;
+      pk.classList.remove('idle'); pk.classList.add('run'); clearTimeout(rpPikaT);
+      rpPikaT = setTimeout(function () { pk.classList.remove('run'); pk.classList.add('idle'); }, 220);
+      renderRp(); sparkle($('ssRpWrap'), pk, r, v < rpPrevV); rpPrevV = v;
+    });
+    placeRpPika(); renderRp(); window.addEventListener('resize', placeRpPika);
+  }
+
   /* ---------- ฟอร์ม ---------- */
   function initForm() {
     $('ssName').addEventListener('input', function () { this.dataset.dirty = '1'; });
@@ -436,6 +468,7 @@
       if (bannerData) payload.banner_data = bannerData;
       if (whyStyleLoaded) payload.why_style = whyStyle;
       if (whyLoaded) { payload.why = {}; WHY_KEYS.forEach(function (k) { var v = $('ssWhy-' + k).value.trim(); payload.why[k] = v === WHY_DEF[k] ? '' : v; }); }
+      if (rpLoaded) payload.recent_speed = +$('ssRpRange').value;
       if (annLoaded) { payload.announcement_text = $('ssAnnText').value; payload.announcement_enabled = annOn; payload.announcement_speed = +$('ssAnnRange').value; }
       if (logoImg && logoDirty) {
         payload.logo_data = drawLogo(+$('ssLogoRange').value); payload.logo_scale = +$('ssLogoRange').value;
@@ -461,7 +494,7 @@
     });
   }
 
-  initMenu(); initTabs(); initForm(); initLogo(); initDc(); initWhyStyle(); initSt(); initAnn();
+  initMenu(); initTabs(); initForm(); initLogo(); initDc(); initWhyStyle(); initSt(); initAnn(); initRp();
   // เรียกพร้อมกันเลย (เดิมรอ /api/me ก่อนแล้วค่อยเรียกทีละตัว = ช้า) — 2 endpoint นี้ตรวจสิทธิ์แอดมินที่ฝั่ง Worker เอง และเด้งออกถ้า 401/403
   load(); loadSt();
   setInterval(renderRental, 30000);

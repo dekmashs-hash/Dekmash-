@@ -76,7 +76,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   }
 
-  function initCarousel(items) {
+  function initCarousel(items, speed) {
     // ຊ້ຳຫຼາຍຊຸດຕໍ່ກັນເປັນແຖບຍາວ -> ໄຫຼວົນແບບບໍ່ມີຮອຍຕໍ່ (ບໍ່ຕ້ອງ "ກະໂດດ" ກັບຈຸດເລີ່ມຕົ້ນ)
     // ຢ່າງໜ້ອຍ 2 ຊຸດສະເໝີ, ໃຊ້ 4 ຊຸດຖ້າລາຍການໜ້ອຍ ເພາະ viewport ອາດກວ້າງກວ່າ 1 ຊຸດ
     const cycles = items.length < 6 ? 4 : 3;
@@ -95,9 +95,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     // ມີວຽກອື່ນ (fetch, ຮູບກຳລັງໂຫລດ, scroll ໜ້າ) ແລະ ບໍ່ຕ້ອງວັດຂະໜາດດ້ວຍ JS ເລີຍ ເພາະການ໌ດ
     // ແຕ່ລະໃບກຳນົດຄວາມກວ້າງໄວ້ຄົງທີ່ໃນ CSS ແລ້ວ (.rp-card{width:196px}) — ໃຊ້ %/var() ແທນ px ຈຶ່ງ
     // ບໍ່ຂຶ້ນກັບການວັດ offsetLeft ທີ່ອາດຄາດເຄື່ອນຕອນຮູບຍັງບໍ່ທັນໂຫລດແລ້ວເຮັດໃຫ້ layout ສັ່ນ
-    const CARD_W = 196, GAP = 12, SPEED_PX_PER_SEC = 90;
+    const CARD_W = 196, GAP = 12;
+    const SPEED_PX_PER_SEC = Math.min(300, Math.max(20, Number(speed) || 90)); // แอดมินปรับได้ในหน้าตั้งค่าเว็บไซต์ (px/วินาที)
     const secondsPerCard = (CARD_W + GAP) / SPEED_PX_PER_SEC;
-    const duration = Math.max(10, items.length * secondsPerCard);
+    const duration = Math.max(1, items.length * secondsPerCard);
     track.style.setProperty('--rp-cycles', String(cycles));
     track.style.setProperty('--rp-duration', `${duration.toFixed(2)}s`);
 
@@ -119,7 +120,15 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (section) section.style.display = 'none'; // ບໍ່ມີການສັ່ງຊື້ຈິງເລີຍ -> ເຊື່ອງ section ນີ້ໄປ
       return;
     }
-    initCarousel(items);
+    // ความเร็วที่แอดมินตั้ง (store.recentSpeed จาก storefront ที่หน้านี้โหลดอยู่แล้ว) — ไม่ได้/ช้า = ใช้ค่าเดิม 90
+    let speed = 90;
+    try {
+      if (window.StorefrontData && typeof window.StorefrontData.fetchData === 'function') {
+        const sd = await Promise.race([window.StorefrontData.fetchData(), new Promise((r) => setTimeout(() => r(null), 2500))]);
+        if (sd && sd.store && sd.store.recentSpeed) speed = sd.store.recentSpeed;
+      }
+    } catch (e) { /* ใช้ค่าเดิม */ }
+    initCarousel(items, speed);
   } catch (err) {
     console.error('recent-purchases: fetch failed', err);
     if (section) section.style.display = 'none'; // ດຶງບໍ່ສຳເລັດ -> ເຊື່ອງໄວ້ ບໍ່ໂຊວ໌ carousel ພັງ/ຫວ່າງ
