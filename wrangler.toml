@@ -52,3 +52,7 @@ GOOGLE_CLIENT_ID = "1036820411886-uhinuuq1aae4sf2fjdfm4b8uric57p56.apps.googleus
 #   DISCORD_EDGE_URL = "https://spqeulxwiednpjrmqulb.supabase.co/functions/v1/discord-topup"
 # ⚠️ BOT_API_SECRET ห้ามใส่ในไฟล์นี้ ตั้งด้วย:  wrangler secret put BOT_API_SECRET
 #    (ค่าเดียวกันต้องตั้งเป็น BOT_API_SECRET ใน Supabase Edge Function secrets ด้วย)
+
+# รันทุกชั่วโมง: ส่งสรุปยอดรายวัน + ตรวจสต็อกสินค้าใกล้หมด (หน้า Webhook Discord)
+[triggers]
+crons = ["0 * * * *"]
