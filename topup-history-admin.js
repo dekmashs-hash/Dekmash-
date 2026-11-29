@@ -13,8 +13,8 @@
   var PAGE = 30;
   var tabs = Array.prototype.slice.call(bar.querySelectorAll('[data-th]'));
   var state = {
-    auto:    { rows: [], from: 0, done: false, loading: false, loaded: false, q: '' },
-    confirm: { rows: [], from: 0, done: false, loading: false, loaded: false, q: '' }
+    auto:    { rows: [], from: 0, done: false, loading: false, loaded: false, q: '', f: 'all' },
+    confirm: { rows: [], from: 0, done: false, loading: false, loaded: false, q: '', f: 'all' }
   };
 
   function esc(s) {
@@ -73,31 +73,110 @@
     st.done = data.length < PAGE;
     st.loaded = true;
     render(name);
+    await loadProfiles(data);
+    render(name);
+  }
+
+  /* ---------- ไอคอน SVG (แทนอิโมจิ) ---------- */
+  var IC = {
+    ok:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 12.5 10 17.5 19 7.5"/></svg>',
+    bad:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+    shield:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>',
+    bot:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="11" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01"/></svg>',
+    admin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>'
+  };
+
+  /* ---------- โปรไฟล์ลูกค้า (user_profiles) — ไม่ select avatar_b64 เพราะไฟล์ใหญ่ ---------- */
+  var profiles = {};   // user_id -> { username, src } | null
+  async function loadProfiles(rows) {
+    var ids = [];
+    rows.forEach(function (r) {
+      var id = r.user_id ? String(r.user_id) : '';
+      if (id && !(id in profiles) && ids.indexOf(id) < 0) ids.push(id);
+    });
+    if (!ids.length) return;
+    try {
+      for (var i = 0; i < ids.length; i += 100) {
+        var chunk = ids.slice(i, i + 100);
+        var res = await supabaseClient.from('user_profiles')
+          .select('user_id,username,avatar_hash,avatar_version').in('user_id', chunk);
+        var got = {};
+        (res.data || []).forEach(function (p) {
+          got[String(p.user_id)] = {
+            username: p.username || '',
+            src: p.avatar_hash && /^[0-9a-f]{24}$/.test(p.avatar_hash)
+              ? '/api/public/avatar/' + p.avatar_hash + '?v=' + (Number(p.avatar_version) || 0) : ''
+          };
+        });
+        chunk.forEach(function (id) { profiles[id] = got[id] || null; });
+      }
+    } catch (e) { console.error('topup history profiles:', e); }
+  }
+  function initials(s) { s = String(s || '?').trim(); return esc(s.charAt(0).toUpperCase() || '?'); }
+
+  function head(name) {
+    var id = 'thxHead-' + name, el = document.getElementById(id);
+    if (!el) {
+      el = document.createElement('div'); el.id = id; el.className = 'thx-head';
+      var b = box(name); b.parentNode.insertBefore(el, b);
+      el.addEventListener('click', function (e) {
+        var c = e.target.closest('[data-f]'); if (!c) return;
+        state[name].f = c.getAttribute('data-f'); render(name);
+      });
+    }
+    return el;
   }
 
   function render(name) {
     var st = state[name];
+    var all = st.rows, nOk = 0, nBad = 0;
+    all.forEach(function (r) { if (r.status === 'approved') nOk++; else nBad++; });
+    var rate = all.length ? Math.round(nOk * 100 / all.length) : 0;
+    var h = head(name);
+    var chip = function (f, t, n) { return '<button type="button" class="thx-chip' + (st.f === f ? ' on' : '') + '" data-f="' + f + '">' + t + '<em>' + n + '</em></button>'; };
+    h.innerHTML =
+      '<div class="thx-hero"><div class="thx-hl"><small>ລາຍການທີ່ໂຫຼດແລ້ວ</small><b>' + all.length + '</b>' +
+      '<span class="thx-rate">ອັດຕາສຳເລັດ ' + rate + '%</span></div>' +
+      '<div class="thx-ring" style="--p:' + rate + '"><span>' + IC.shield + '</span></div></div>' +
+      '<div class="thx-stats"><div class="thx-st ok"><i>' + IC.ok + '</i><b>' + nOk + '</b><span>ສຳເລັດ</span></div>' +
+      '<div class="thx-st bad"><i>' + IC.bad + '</i><b>' + nBad + '</b><span>ປະຕິເສດ</span></div></div>' +
+      '<div class="thx-chips">' + chip('all', 'ທັງໝົດ', all.length) + chip('approved', 'ສຳເລັດ', nOk) + chip('rejected', 'ປະຕິເສດ', nBad) + '</div>';
+
     var term = (st.q || '').trim().toLowerCase();
-    var rows = !term ? st.rows : st.rows.filter(function (r) {
-      var hay = [r.user_email, r.email, r.ref_no, r.slip_ref, r.amount].join(' ').toLowerCase();
-      return hay.indexOf(term) >= 0;
+    var rows = all.filter(function (r) {
+      if (st.f === 'approved' && r.status !== 'approved') return false;
+      if (st.f === 'rejected' && r.status === 'approved') return false;
+      if (!term) return true;
+      var p = profiles[String(r.user_id)] || {};
+      return [r.user_email, r.email, p.username, r.ref_no, r.slip_ref, r.amount].join(' ').toLowerCase().indexOf(term) >= 0;
     });
     var el = box(name);
     if (!rows.length) {
       el.innerHTML = '<div class="empty-note">' + (term ? 'ບໍ່ພົບລາຍການທີ່ຄົ້ນຫາ' : 'ຍັງບໍ່ມີປະຫວັດ') + '</div>';
     } else {
+      var lastDay = '';
       el.innerHTML = rows.map(function (r) {
         var ok = r.status === 'approved';
-        var tag = ok ? '<span class="th-tag ok">ສຳເລັດ</span>'
-                     : '<span class="th-tag bad">' + (r.status === 'rejected' ? 'ປະຕິເສດ' : esc(r.status || '-')) + '</span>';
-        var who = r.user_email || r.email || 'ບໍ່ມີອີເມວ';
+        var cls = ok ? 'ok' : 'bad';
+        var tag = '<span class="thx-tag ' + cls + '">' + (ok ? 'ສຳເລັດ' : (r.status === 'rejected' ? 'ປະຕິເສດ' : esc(r.status || '-'))) + '</span>';
+        var p = profiles[String(r.user_id)] || null;
+        var email = r.user_email || r.email || '';
+        var who = (p && p.username) || email || 'ບໍ່ມີຂໍ້ມູນ';
+        var av = (p && p.src)
+          ? '<img src="' + esc(p.src) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement(\'b\'),{textContent:\'' + initials(who) + '\'}))">'
+          : '<b>' + initials(who) + '</b>';
         var ref = (name === 'auto' ? (r.slip_ref || r.ref_no) : r.ref_no) || '';
-        var when = r.created_at ? new Date(r.created_at).toLocaleString('lo-LA') : '-';
-        return '<div class="th-card">' +
-          '<div class="th-row"><div class="th-amount">' + kip(r.amount) + '</div>' + tag + '</div>' +
-          '<div class="th-meta">' + esc(who) + '<br><span class="th-ref">' + esc(when) + (ref ? ' • ' + esc(ref) : '') + '</span></div>' +
-          '<div class="th-how">' + (name === 'auto' ? '🤖 ເຕີມອັດຕະໂນມັດ' : '👤 ແອດມິນຢືນຢັນ') + '</div>' +
-          '</div>';
+        var d = r.created_at ? new Date(r.created_at) : null;
+        var day = d ? d.toLocaleDateString('lo-LA', { day: '2-digit', month: 'long', year: 'numeric' }) : '-';
+        var time = d ? d.toLocaleTimeString('lo-LA', { hour: '2-digit', minute: '2-digit' }) : '';
+        var sep = day !== lastDay ? '<div class="thx-day">' + esc(day) + '</div>' : '';
+        lastDay = day;
+        return sep + '<div class="thx-item ' + cls + '">' +
+          '<div class="thx-av">' + av + '<span class="thx-badge ' + cls + '">' + (ok ? IC.ok : IC.bad) + '</span></div>' +
+          '<div class="thx-mid"><b>' + esc(who) + '</b>' +
+          '<small>' + (email && email !== who ? esc(email) + ' · ' : '') + esc(time) + (ref ? ' · ' + esc(ref) : '') + '</small>' +
+          '<span class="thx-how">' + (name === 'auto' ? IC.bot + 'ເຕີມອັດຕະໂນມັດ' : IC.admin + 'ແອດມິນຢືນຢັນ') + '</span></div>' +
+          '<div class="thx-rt"><div class="thx-amt">' + kip(r.amount) + '</div>' + tag + '</div></div>';
       }).join('');
     }
     var mb = more(name);

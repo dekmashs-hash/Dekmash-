@@ -47,3 +47,48 @@
   background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);
   color:#f5f0f2;font:600 14px 'Noto Sans Lao',sans-serif;
 }
+
+/* ===== ประวัติเติมเงิน (ดีไซน์ใหม่) ===== */
+#panelTopup .thx-hero{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;padding:20px;margin-bottom:12px;border-radius:22px;border:1px solid rgba(255,70,70,.4);background:radial-gradient(240px 150px at 100% 0,rgba(255,40,40,.36),transparent 70%),linear-gradient(160deg,#2a0b0e,#120708);box-shadow:0 14px 40px rgba(255,0,1,.16),inset 0 1px 0 rgba(255,255,255,.12)}
+#panelTopup .thx-hero::after{content:'';position:absolute;inset:0;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.08) 50%,transparent 60%);transform:translateX(-100%);animation:thxsh 4.5s infinite}
+@keyframes thxsh{to{transform:translateX(100%)}}
+#panelTopup .thx-hl{position:relative;z-index:1}
+#panelTopup .thx-hl small{display:block;font-size:12px;color:#a99fa5;margin-bottom:4px}
+#panelTopup .thx-hl b{display:block;font:700 44px/1 'Chakra Petch',sans-serif;background:linear-gradient(180deg,#fff,#ffc9c9);-webkit-background-clip:text;background-clip:text;color:transparent}
+#panelTopup .thx-rate{display:inline-block;margin-top:10px;padding:5px 12px;border-radius:99px;font-size:12px;font-weight:700;color:#43d98a;background:rgba(67,217,138,.14);border:1px solid rgba(67,217,138,.35)}
+#panelTopup .thx-ring{position:relative;z-index:1;width:88px;height:88px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#43d98a calc(var(--p)*1%),rgba(255,255,255,.1) 0);box-shadow:0 0 24px rgba(67,217,138,.22)}
+#panelTopup .thx-ring::before{content:'';position:absolute;inset:8px;border-radius:50%;background:#190a0c}
+#panelTopup .thx-ring span{position:relative;width:34px;height:34px;color:#ff4a4a;filter:drop-shadow(0 0 8px rgba(255,42,42,.8))}
+#panelTopup .thx-ring svg{width:100%;height:100%}
+#panelTopup .thx-stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+#panelTopup .thx-st{position:relative;overflow:hidden;padding:14px 8px 16px;text-align:center;border-radius:18px;background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.11)}
+#panelTopup .thx-st.ok{color:#43d98a}#panelTopup .thx-st.bad{color:#ff6464}
+#panelTopup .thx-st::after{content:'';position:absolute;left:28%;right:28%;bottom:0;height:3px;border-radius:3px;background:currentColor;box-shadow:0 0 14px currentColor}
+#panelTopup .thx-st i{display:grid;place-items:center;width:30px;height:30px;margin:0 auto 8px;border-radius:10px;background:rgba(255,255,255,.07)}
+#panelTopup .thx-st i svg{width:15px;height:15px}
+#panelTopup .thx-st b{display:block;font:700 24px 'Chakra Petch',sans-serif}
+#panelTopup .thx-st span{font-size:11px;color:#a99fa5}
+#panelTopup .thx-chips{display:flex;gap:4px;padding:5px;margin-bottom:6px;border-radius:99px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.11)}
+#panelTopup .thx-chip{flex:1;padding:10px 8px;border:0;border-radius:99px;background:none;color:#a99fa5;font:600 13px 'Noto Sans Lao',sans-serif;white-space:nowrap;cursor:pointer}
+#panelTopup .thx-chip em{font-style:normal;font-size:11px;opacity:.7;margin-left:4px}
+#panelTopup .thx-chip.on{color:#fff;background:linear-gradient(135deg,#ff4a4a,#d90000);box-shadow:0 6px 18px rgba(255,0,1,.45)}
+#panelTopup .thx-day{font-size:12px;color:#a99fa5;margin:16px 4px 8px}
+#panelTopup .thx-item{display:flex;align-items:center;gap:12px;padding:13px;margin-bottom:10px;border-radius:16px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.11);transition:.25s}
+#panelTopup .thx-item:hover{border-color:rgba(255,42,42,.5);transform:translateY(-2px)}
+#panelTopup .thx-av{position:relative;flex:none;width:48px;height:48px}
+#panelTopup .thx-av img,#panelTopup .thx-av>b{width:48px;height:48px;border-radius:50%;object-fit:cover;display:grid;place-items:center;font:700 18px 'Chakra Petch',sans-serif;color:#fff;background:linear-gradient(135deg,#ff4a4a,#7a0d12);border:2px solid rgba(255,255,255,.14)}
+#panelTopup .thx-item.ok .thx-av img,#panelTopup .thx-item.ok .thx-av>b{border-color:rgba(67,217,138,.55)}
+#panelTopup .thx-item.bad .thx-av img,#panelTopup .thx-item.bad .thx-av>b{border-color:rgba(255,100,100,.55)}
+#panelTopup .thx-badge{position:absolute;right:-3px;bottom:-3px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;color:#06130c;border:2px solid #120a0c}
+#panelTopup .thx-badge svg{width:11px;height:11px}
+#panelTopup .thx-badge.ok{background:#43d98a}#panelTopup .thx-badge.bad{background:#ff6464;color:#2a0606}
+#panelTopup .thx-mid{flex:1;min-width:0}
+#panelTopup .thx-mid b{display:block;font-size:14px;color:#f5f0f2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#panelTopup .thx-mid small{display:block;font-size:11px;color:#a99fa5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#panelTopup .thx-how{display:inline-flex;align-items:center;gap:5px;margin-top:4px;font-size:11px;color:#7f757b}
+#panelTopup .thx-how svg{width:12px;height:12px}
+#panelTopup .thx-rt{text-align:right;flex:none}
+#panelTopup .thx-amt{font:700 14px 'Chakra Petch','Noto Sans Lao',sans-serif;color:#f5f0f2}
+#panelTopup .thx-tag{display:inline-block;margin-top:4px;font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:99px}
+#panelTopup .thx-tag.ok{color:#43d98a;background:rgba(67,217,138,.16)}
+#panelTopup .thx-tag.bad{color:#ff6464;background:rgba(255,100,100,.16)}
