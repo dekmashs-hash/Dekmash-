@@ -3631,7 +3631,7 @@ async function handleResellerStatusGet(request, env) {
 
   try {
     const rows = await supabaseSelect(env, 'reseller_status', {
-      select: 'is_reseller,duration_type,period_start,period_end,quota_target,discount_percent,display_name',
+      select: 'is_reseller,duration_type,period_start,period_end,quota_target,discount_percent,display_name,use_shared_price',
       user_id: `eq.${user.id}`,
       limit: '1',
     });
