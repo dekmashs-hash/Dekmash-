@@ -211,6 +211,9 @@ async function route(request, env, ctx) {
     if (url.pathname.startsWith('/api/admin/customers')) {
       return handleAdminCustomers(request, env, url);
     }
+    if (url.pathname === '/api/admin/members') {
+      return handleAdminMembers(request, env, url);
+    }
     if (url.pathname === '/api/topup-links') {
       return handleTopupLinks(request, env);
     }
@@ -2850,6 +2853,114 @@ async function handleAdminCustomers(request, env, url) {
     return json({ error: 'Not found' }, 404);
   } catch (err) {
     console.error('handleAdminCustomers failed:', err);
+    return json({ error: 'ເກີດຂໍ້ຜິດພາດ, ລອງໃໝ່ອີກຄັ້ງ' }, 502);
+  }
+}
+
+/* ---------- หน้า \"จัดการสมาชิก\" V2 (shop-members.html) — เฉพาะแอดมิน ----------
+   GET  /api/admin/members?q=   -> รายชื่อ + สถิติ + วันที่สมัคร
+   POST /api/admin/members      { action:'create', username, email, password, balance }
+                                { action:'update', user_id, username, password, balance }
+   ลบผู้ใช้ใช้ /api/admin/customers/delete เดิม */
+async function handleAdminMembers(request, env, url) {
+  const admin = await getSessionUser(request, env);
+  if (!admin || !admin.isAdmin) return json({ error: 'ບໍ່ມີສິດເຂົ້າເຖິງ — ຕ້ອງລ໋ອກອິນເປັນແອດມິນກ່ອນ' }, 403);
+  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) return json({ error: 'Worker ຍັງບໍ່ໄດ້ຕັ້ງຄ່າ SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY' }, 500);
+  const adminName = String(admin.email || admin.username || admin.id || 'admin');
+  const authHdr = { 'Content-Type': 'application/json', apikey: env.SUPABASE_SERVICE_ROLE_KEY, Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}` };
+  const setBalance = async (uid, email, target) => {
+    const w = await sbRaw(env, 'GET', `wallets?select=balance&user_id=eq.${encodeURIComponent(uid)}&limit=1`);
+    const cur = w.ok && Array.isArray(w.data) && w.data[0] ? Number(w.data[0].balance) || 0 : 0;
+    const delta = target - cur;
+    if (!delta) return true;
+    const r = await sbRaw(env, 'POST', 'rpc/admin_adjust_balance', { p_user_id: uid, p_delta: delta, p_reason: 'ແກ້ໄຂຈາກໜ້າຈັດການສະມາຊິກ', p_admin: adminName, p_email: email || null });
+    return r.ok;
+  };
+  try {
+    if (request.method === 'GET') {
+      const q = (url.searchParams.get('q') || '').trim().slice(0, 100);
+      const [r, wl, au] = await Promise.all([
+        sbRaw(env, 'POST', 'rpc/admin_customers', { p_q: q || null, p_limit: 200, p_offset: 0 }),
+        supabaseSelect(env, 'wallets', { select: 'balance', limit: '10000' }, { timeoutMs: 8000 }).catch(() => []),
+        fetch(`${env.SUPABASE_URL.replace(/\/$/, '')}/auth/v1/admin/users?per_page=1000`, { headers: authHdr, signal: AbortSignal.timeout(8000) }).then((x) => x.json()).catch(() => null),
+      ]);
+      if (!r.ok) { console.error('members list failed', r.status, r.text); return json({ error: 'ດຶງລາຍຊື່ບໍ່ສຳເລັດ' }, 502); }
+      const created = {};
+      for (const u of (au && au.users) || []) created[u.id] = { at: u.created_at, email: u.email };
+      const rows = Array.isArray(r.data) ? r.data : [];
+      const items = rows.map((x) => ({
+        user_id: x.user_id, username: x.username, email: x.email || (created[x.user_id] && created[x.user_id].email) || null,
+        balance: Number(x.balance) || 0, total_topup: Number(x.total_topup) || 0,
+        created_at: created[x.user_id] ? created[x.user_id].at : null,
+        is_admin: !!(x.email && ADMIN_EMAILS.includes(String(x.email).toLowerCase())),
+      }));
+      return json({
+        ok: true, items,
+        stats: {
+          total: rows.length ? Number(rows[0].total_count) : 0,
+          admins: items.filter((i) => i.is_admin).length,
+          balance: (wl || []).reduce((a, b) => a + (Number(b.balance) || 0), 0),
+        },
+      });
+    }
+    if (request.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
+    let body = {};
+    try { body = await request.json(); } catch { return json({ error: 'ຂໍ້ມູນທີ່ສົ່ງມາບໍ່ຖືກຕ້ອງ' }, 400); }
+    const username = String(body.username || '').trim();
+    const password = String(body.password || '');
+    const email = String(body.email || '').trim().toLowerCase();
+    const hasBal = body.balance !== undefined && body.balance !== null && body.balance !== '';
+    const balance = hasBal ? Number(body.balance) : null;
+    if (hasBal && (!Number.isFinite(balance) || balance < 0 || balance > 1e12)) return json({ error: 'ຍອດເງິນບໍ່ຖືກຕ້ອງ' }, 400);
+    if (!/^[A-Za-z0-9._-]{3,24}$/.test(username) && (body.action === 'create' || username)) return json({ error: 'Username must be 3-24 characters: English letters, numbers, . _ - only' }, 400);
+
+    if (body.action === 'create') {
+      if (email && (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || isPlaceholderEmail(email))) return json({ error: 'ອີເມວບໍ່ຖືກຕ້ອງ' }, 400);
+      if (password.length < 4) return json({ error: 'ລະຫັດຜ່ານຕ້ອງມີຢ່າງໜ້ອຍ 4 ໂຕ' }, 400);
+      if (RESERVED_USERNAMES.has(username.toLowerCase())) return json({ error: 'ຊື່ຜູ້ໃຊ້ນີ້ຖືກຈອງໄວ້' }, 400);
+      if (await isUsernameTaken(env, username)) return json({ error: 'ຊື່ຜູ້ໃຊ້ນີ້ມີຄົນໃຊ້ແລ້ວ' }, 400);
+      const cr = await fetch(`${env.SUPABASE_URL.replace(/\/$/, '')}/auth/v1/admin/users`, {
+        method: 'POST', headers: authHdr, signal: AbortSignal.timeout(10000),
+        body: JSON.stringify({ email: email || (username.toLowerCase() + PLACEHOLDER_EMAIL_DOMAIN), password, email_confirm: true, user_metadata: { username } }),
+      });
+      const cd = await cr.json().catch(() => ({}));
+      if (!cr.ok) {
+        const msg = (cd && (cd.msg || cd.message || cd.error_description)) || '';
+        if (cd.error_code === 'email_exists' || /already/i.test(msg)) return json({ error: 'ອີເມວນີ້ຖືກໃຊ້ແລ້ວ' }, 400);
+        if (cd.error_code === 'weak_password') return json({ error: 'ລະຫັດຜ່ານບໍ່ປອດໄພພໍ (ຢ່າງໜ້ອຍ 6 ໂຕ)' }, 400);
+        console.error('members create failed', cr.status, JSON.stringify(cd));
+        return json({ error: 'ເພີ່ມຜູ້ໃຊ້ບໍ່ສຳເລັດ' + (msg ? ': ' + msg : '') }, 502);
+      }
+      await supabaseUpsert(env, 'user_profiles', 'user_id', { user_id: String(cd.id), username, updated_at: new Date().toISOString() });
+      if (balance) await setBalance(String(cd.id), cd.email, balance);
+      return json({ ok: true, user_id: cd.id });
+    }
+
+    if (body.action === 'update') {
+      const uid = String(body.user_id || '');
+      if (!CUSTOMER_ID_RE.test(uid)) return json({ error: 'user_id ບໍ່ຖືກຕ້ອງ' }, 400);
+      if (username) {
+        const cur = await sbRaw(env, 'GET', `user_profiles?select=username&user_id=eq.${encodeURIComponent(uid)}&limit=1`);
+        const old = cur.ok && Array.isArray(cur.data) && cur.data[0] ? cur.data[0].username : null;
+        if (old !== username) {
+          if (RESERVED_USERNAMES.has(username.toLowerCase())) return json({ error: 'ຊື່ຜູ້ໃຊ້ນີ້ຖືກຈອງໄວ້' }, 400);
+          if (await isUsernameTaken(env, username)) return json({ error: 'ຊື່ຜູ້ໃຊ້ນີ້ມີຄົນໃຊ້ແລ້ວ' }, 400);
+          await supabaseUpsert(env, 'user_profiles', 'user_id', { user_id: uid, username, updated_at: new Date().toISOString() });
+        }
+      }
+      if (password) {
+        if (password.length < 4) return json({ error: 'ລະຫັດຜ່ານຕ້ອງມີຢ່າງໜ້ອຍ 4 ໂຕ' }, 400);
+        const pr = await fetch(`${env.SUPABASE_URL.replace(/\/$/, '')}/auth/v1/admin/users/${encodeURIComponent(uid)}`, {
+          method: 'PUT', headers: authHdr, body: JSON.stringify({ password }), signal: AbortSignal.timeout(10000),
+        });
+        if (!pr.ok) return json({ error: 'ປ່ຽນລະຫັດຜ່ານບໍ່ໄດ້ (ບັນຊີນີ້ອາດລ໋ອກອິນດ້ວຍ Discord/Google)' }, 400);
+      }
+      if (balance !== null && !(await setBalance(uid, body.email || null, balance))) return json({ error: 'ປັບຍອດເງິນບໍ່ສຳເລັດ' }, 502);
+      return json({ ok: true });
+    }
+    return json({ error: 'Not found' }, 404);
+  } catch (err) {
+    console.error('handleAdminMembers failed:', err);
     return json({ error: 'ເກີດຂໍ້ຜິດພາດ, ລອງໃໝ່ອີກຄັ້ງ' }, 502);
   }
 }
