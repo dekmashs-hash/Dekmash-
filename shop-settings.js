@@ -268,7 +268,15 @@
     ['ssHdPrev0', 'ssHdPrevA', 'ssHdPrevB'].forEach(function (id) { $(id).innerHTML = inner; });
     hdPaintAll();
     document.querySelectorAll('[data-hd]').forEach(function (b) { var on = b.getAttribute('data-hd') === hdCfg.style; b.setAttribute('aria-checked', String(on)); var o = b.closest('.ss-hd-opt'); if (o) o.classList.toggle('on', on); });
-    var on = hdCfg.style !== 'classic'; $('ssHdOpts').hidden = !on;
+    var on = hdCfg.style !== 'classic';
+    var slots = document.querySelectorAll('.ss-hd-slot'), opts = $('ssHdOpts'), tgt = null;
+    if (on) { var card = document.querySelector('.ss-hd-opt[data-opt="' + hdCfg.style + '"]'); tgt = card && card.querySelector('.ss-hd-slot'); }
+    slots.forEach(function (s) { if (s !== tgt) s.classList.remove('open'); });
+    if (tgt) {
+      var inn = tgt.firstElementChild;
+      if (opts.parentNode !== inn) { inn.appendChild(opts); void tgt.offsetHeight; }
+      requestAnimationFrame(function () { tgt.classList.add('open'); });
+    }
     $('ssHdBg').value = hdCfg.style === 'b' ? hdCfg.bgB : hdCfg.bgA;
     $('ssHdBgHint').textContent = hdCfg.style === 'b' ? 'สีของแบบ B (แต่ละแบบจำสีของตัวเองไว้)' : 'สีของแบบ A (แต่ละแบบจำสีของตัวเองไว้)';
     $('ssHdTr').setAttribute('aria-checked', String(hdCfg.transparent));

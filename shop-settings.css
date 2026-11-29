@@ -243,3 +243,10 @@ body.ss{ font-family:'Noto Sans Thai Looped','Noto Sans Lao',system-ui,sans-seri
 .ss-slider::-moz-range-progress{ height:8px; border-radius:8px; background:#ff1a1b; }
 .ss-slider::-moz-range-thumb{ width:20px; height:20px; border-radius:50%; background:#fff; border:3px solid #e0392a; box-shadow:0 2px 8px rgba(0,0,0,.6); }
 .ss-slider:active::-webkit-slider-thumb{ transform:scale(1.12); }
+
+/* การ์ดตั้งค่าเลื่อนลงใต้ภาพจำลองของแบบที่เลือก */
+.ss-hd-slot{ display:grid; grid-template-rows:0fr; opacity:0; transition:grid-template-rows .5s cubic-bezier(.22,1,.36,1), opacity .35s ease; }
+.ss-hd-slot.open{ grid-template-rows:1fr; opacity:1; }
+.ss-hd-slot-in{ overflow:hidden; min-height:0; }
+.ss-hd-slot .ss-hd-opts{ margin-top:10px; padding-top:4px; }
+@media (prefers-reduced-motion:reduce){ .ss-hd-slot{ transition:none; } }
