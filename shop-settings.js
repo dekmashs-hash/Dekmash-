@@ -151,20 +151,9 @@
       w.appendChild(s);
     }
   }
-  function placePika() {
-    var r = $('ssLogoRange'), pk = $('ssPika'), w = $('ssRangeWrap');
-    var ratio = (r.value - r.min) / (r.max - r.min);
-    var W = w.clientWidth || w.getBoundingClientRect().width || 200; var px = Math.max(0, ratio * (W - 44)); pk.style.left = px + 'px'; r.style.setProperty('--fp', (px + 22) + 'px');
-  }
-  function pikaRun(pct) {
-    var pk = $('ssPika');
-    if (pct !== lastPct) pk.classList.toggle('flip', pct < lastPct);
-    sparkle($('ssRangeWrap'), pk, $('ssLogoRange'), pct < lastPct);
-    lastPct = pct;
-    pk.classList.remove('idle'); pk.classList.add('run');
-    clearTimeout(pikaT);
-    pikaT = setTimeout(function () { pk.classList.remove('run'); pk.classList.add('idle'); }, 220);
-  }
+  function fillSl(r) { if (!r) return; r.style.setProperty('--p', ((r.value - r.min) / (r.max - r.min) * 100) + '%'); }
+  function placePika() { fillSl($('ssLogoRange')); }
+  function pikaRun(pct) { lastPct = pct; }
   var baseImg = null, origDirty = false, baseWait = false;
   function loadBlobImg(url, ok, bad) {
     fetch(url, { credentials: 'same-origin', cache: 'no-store' }).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (bl) {
@@ -232,7 +221,7 @@
       else if (!logoImg && logoSaved) { baseWait = true; }  // ต้นฉบับยังโหลดไม่เสร็จ — พอเสร็จจะใช้ค่าแถบเลื่อนตอนนั้นทันที
       logoDirty = !!logoImg; refreshLogo();
     });
-    $('ssPika').classList.add('idle'); placePika(); window.addEventListener('resize', placePika);
+    placePika(); window.addEventListener('resize', placePika);
     $('ssName').addEventListener('input', refreshLogo);
     $('ssLogoFile').addEventListener('change', function () {
       var f = this.files && this.files[0]; this.value = '';
@@ -413,11 +402,7 @@
 
   /* ---------- ข้อความประกาศ + แถบความเร็ว (ปิกาจูเหมือนแถบโลโก้) ---------- */
   var annPikaT = 0, annPrevV = 0;
-  function placeAnnPika() {
-    var r = $('ssAnnRange'), pk = $('ssAnnPika'), w = $('ssAnnWrap'); if (!r || !pk || !w) return;
-    var ratio = (r.value - r.min) / (r.max - r.min), W = w.clientWidth || w.getBoundingClientRect().width || 200;
-    var px = Math.max(0, ratio * (W - 44)); pk.style.left = px + 'px'; r.style.setProperty('--fp', (px + 22) + 'px');
-  }
+  function placeAnnPika() { fillSl($('ssAnnRange')); }
   var annPrevKey = '';
   function buildAnnPrev() {
     var win = $('ssAnnBar').querySelector('.hc-ann-win'), track = $('ssAnnTrack');
@@ -440,14 +425,9 @@
     buildAnnPrev();
   }
   function initAnn() {
-    var r = $('ssAnnRange'), pk = $('ssAnnPika');
-    pk.classList.add('idle');
+    var r = $('ssAnnRange');
     r.addEventListener('input', function () {
-      var v = +this.value; if (v !== annLast) pk.classList.toggle('flip', v < annLast); annLast = v;
-      pk.classList.remove('idle'); pk.classList.add('run'); clearTimeout(annPikaT);
-      annPikaT = setTimeout(function () { pk.classList.remove('run'); pk.classList.add('idle'); }, 220);
-      renderAnn();
-      sparkle($('ssAnnWrap'), pk, r, v < annPrevV); annPrevV = v;
+      var v = +this.value; annLast = v; renderAnn(); placeAnnPika();
     });
     $('ssWhyReset').addEventListener('click', function () { WHY_KEYS.forEach(function (k) { $('ssWhy-' + k).value = WHY_DEF[k]; }); toast('คืนข้อความเดิมแล้ว — กด "บันทึกการตั้งค่า" เพื่อใช้งาน'); });
     $('ssAnnSw').addEventListener('click', function () { annOn = !annOn; renderAnn(); });
@@ -457,11 +437,7 @@
 
   /* ---------- แถบสินค้าที่ซื้อล่าสุด: ความเร็ว + ภาพจำลอง ---------- */
   var rpLoaded = false, rpLast = 90, rpPrevV = 90, rpPikaT = 0;
-  function placeRpPika() {
-    var r = $('ssRpRange'), pk = $('ssRpPika'), w = $('ssRpWrap'); if (!r || !pk || !w) return;
-    var ratio = (r.value - r.min) / (r.max - r.min), W = w.clientWidth || w.getBoundingClientRect().width || 200;
-    var px = Math.max(0, ratio * (W - 44)); pk.style.left = px + 'px'; r.style.setProperty('--fp', (px + 22) + 'px');
-  }
+  function placeRpPika() { fillSl($('ssRpRange')); }
   function buildRpPrev() {
     var track = $('ssRpTrack'); if (!track) return;
     if (!track.firstChild) {
@@ -476,12 +452,9 @@
   }
   function renderRp() { $('ssRpSpd').textContent = $('ssRpRange').value; placeRpPika(); buildRpPrev(); }
   function initRp() {
-    var r = $('ssRpRange'), pk = $('ssRpPika'); pk.classList.add('idle');
+    var r = $('ssRpRange');
     r.addEventListener('input', function () {
-      var v = +this.value; if (v !== rpLast) pk.classList.toggle('flip', v < rpLast); rpLast = v;
-      pk.classList.remove('idle'); pk.classList.add('run'); clearTimeout(rpPikaT);
-      rpPikaT = setTimeout(function () { pk.classList.remove('run'); pk.classList.add('idle'); }, 220);
-      renderRp(); sparkle($('ssRpWrap'), pk, r, v < rpPrevV); rpPrevV = v;
+      rpLast = +this.value; renderRp();
     });
     placeRpPika(); renderRp(); window.addEventListener('resize', placeRpPika);
   }
