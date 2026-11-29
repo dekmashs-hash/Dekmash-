@@ -272,7 +272,7 @@
       tg.onclick = flip; if (many) cv.onclick = flip;
       tb.appendChild(tr);
       if (many && open) p.durations.forEach(function (d) {
-        var r = el('tr', 'sub'), a = el('td'), o = el('div', 'rs-opt'); o.innerHTML = I_CUBE; o.appendChild(el('span', null, d.label)); a.appendChild(o); r.appendChild(a);
+        var r = el('tr', 'rs-subrow'), a = el('td'), o = el('div', 'rs-opt'); o.innerHTML = I_CUBE; o.appendChild(el('span', null, d.label)); a.appendChild(o); r.appendChild(a);
         r.appendChild(el('td')).appendChild(el('span', 'rs-quota', money(d.price)));
         r.appendChild(el('td')).appendChild(priceInput('product_durations', d)); r.appendChild(el('td')); tb.appendChild(r);
       });

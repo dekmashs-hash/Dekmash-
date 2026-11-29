@@ -36,7 +36,8 @@
 .rs-ptable{ min-width:760px; }
 .rs-ptable td{ height:100px; vertical-align:middle; }
 .rs-ptable th:first-child,.rs-ptable td:first-child{ text-align:left; }
-.rs-ptable tr.sub td{ height:75px; background:#070707; }
+.rs-ptable tr.rs-subrow{ display:table-row; }
+.rs-ptable tr.rs-subrow td{ height:75px; background:#070707; }
 .rs-pn{ display:flex; align-items:center; gap:14px; min-width:250px; }
 .rs-chev{ width:32px; height:32px; display:grid; place-items:center; flex-shrink:0; border-radius:9px; border:1px solid #1f1f1f; background:#0d0d0d; color:#9a9a9f; cursor:pointer; padding:0; }
 .rs-chev svg{ width:16px; height:16px; transition:transform .2s; }
