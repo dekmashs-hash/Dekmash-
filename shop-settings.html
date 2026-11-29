@@ -289,6 +289,13 @@
 
   <section class="ss-card" id="ssPanel-font" role="tabpanel" hidden>
     <div class="ss-card-head"><span class="ss-card-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20 12 4l8 16M7.500 14h9"/></svg></span><h3>ฟอนต์เว็บไซต์</h3></div>
+    <div class="ss-card-body ss-font-body">
+      <div class="ss-field">
+        <label id="ssFontLbl">เลือกฟอนต์ที่ใช้กับทั้งเว็บไซต์</label>
+        <div class="ss-font-grid" id="ssFontGrid" role="radiogroup" aria-labelledby="ssFontLbl"></div>
+        <p class="ss-font-note" id="ssFontNote">แตะเลือกแบบที่ชอบ แล้วกด "บันทึกการตั้งค่า" — ฟอนต์จะเปลี่ยนทุกหน้าของหน้าร้านทันที</p>
+      </div>
+    </div>
   </section>
   <section class="ss-card" id="ssPanel-notice" role="tabpanel" hidden>
     <div class="ss-card-head"><span class="ss-card-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11v3a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.500 9a4 4 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11"/></svg></span><h3>จัดการประกาศ</h3></div>
@@ -300,6 +307,7 @@
 
 <div class="ss-savebar"><button class="ss-save" id="ssSave" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h11l4 4v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v5h8V3M7 21v-7h10v7"/></svg><span>บันทึกการตั้งค่า</span></button></div>
 <div class="ss-toast" id="ssToast" role="status" aria-live="polite"></div>
+<script src="site-font.js?v=1" data-noauto></script>
 <script src="header-style.js?v=1"></script>
 <script src="shop-settings.js"></script>
 </body>

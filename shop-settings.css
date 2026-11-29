@@ -252,3 +252,18 @@ body.ss{ font-family:'Noto Sans Thai Looped','Noto Sans Lao',system-ui,sans-seri
 @media (prefers-reduced-motion:reduce){ .ss-hd-slot{ transition:none; } }
 
 .ss-slider:disabled{ opacity:.45; }
+
+/* ฟอนต์เว็บไซต์ */
+.ss-font-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.ss-fcard{ display:flex; flex-direction:column; align-items:flex-start; gap:3px; min-width:0; padding:12px 12px 13px; text-align:left; color:#e9e9ec; background:#0a0a0a; border:1px solid #1f1f22; border-radius:16px; cursor:pointer; -webkit-tap-highlight-color:transparent; transition:border-color .25s, box-shadow .25s, transform .12s; }
+.ss-fcard:active{ transform:scale(.98); }
+.ss-fcard.on{ border-color:#c42d1e; box-shadow:0 0 14px rgba(192,40,27,.35); background:linear-gradient(180deg,#14090a,#0a0a0a); }
+.ss-fcard-top{ display:flex; align-items:center; justify-content:space-between; gap:6px; width:100%; }
+.ss-fn{ font-size:13px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.ss-fck{ flex:0 0 auto; width:18px; height:18px; border-radius:50%; border:2px solid #3a3a3f; position:relative; transition:background .25s, border-color .25s; }
+.ss-fcard.on .ss-fck{ background:#e0392a; border-color:#e0392a; }
+.ss-fcard.on .ss-fck::after{ content:""; position:absolute; left:4px; top:1px; width:4px; height:8px; border:solid #fff; border-width:0 2px 2px 0; transform:rotate(45deg); }
+.ss-ftag{ font-size:11px; color:#7d7d84; margin-bottom:6px; }
+.ss-fs1{ font-size:18px; line-height:1.35; font-weight:600; color:#fff; max-width:100%; overflow-wrap:anywhere; }
+.ss-fs2{ font-size:14px; line-height:1.4; color:#b4b4bb; }
+.ss-font-note{ margin:14px 2px 0; font-size:12.5px; color:#7d7d84; }

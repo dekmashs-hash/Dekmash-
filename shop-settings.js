@@ -68,6 +68,7 @@
         if (!logoDirty) { logoSaved = (logo && /^(https:|\/)/.test(logo)) ? logo : ''; refreshLogo(); var sv = logoSaved; stDone.then(function () { if (logoSaved === sv && !logoDirty) preloadSaved(sv); }); }
         setTxt('spAvatar', String((j.admin && j.admin.name) || 'A').charAt(0).toUpperCase());
         if (!hdLoaded) { hdCfg = HeaderStyle.norm(j.shop && j.shop.header_cfg); hdLoaded = true; renderHd(); }
+        hdFromServer = true; renderFont();
         if (!dcLoaded) { dcStyle = (j.shop && j.shop.discord_style) || 'classic'; dcBottom = !!(j.shop && j.shop.discord_bottom); dcLoaded = true; renderDc(); renderDcPos(); }
         if (!bannerData) { var bn = j.shop && j.shop.banner; var bp = $('ssPreview'); if (bn && /^(https:|\/)/.test(bn)) { bp.src = bn; bp.hidden = false; $('ssDrop').classList.add('has'); } }
         if (!annLoaded) {
@@ -285,6 +286,41 @@
     $('ssHdTr').addEventListener('click', function () { hdCfg.transparent = !hdCfg.transparent; hdLoaded = true; renderHd(); });
     $('ssHdAlpha').addEventListener('input', function () { hdCfg.alpha = +this.value; $('ssHdAlphaPct').textContent = this.value + '%'; hdLoaded = true; hdFill(); hdPaintAll(); });
     renderHd();
+  }
+
+  /* ---------- ฟอนต์เว็บไซต์: เลือก 1 ใน 12 แบบ (เก็บใน header_cfg.font) ---------- */
+  var hdFromServer = false, fontCssOn = false;
+  var FONT_SAMPLE1 = 'ຍິນດີຕ້ອນຮັບ DEKMASH', FONT_SAMPLE2 = 'สวัสดี 1,250 ₭';
+  function loadFontCss() {
+    if (fontCssOn || !window.SiteFont) return; fontCssOn = true;
+    var u = SiteFont.cssUrl(SiteFont.LIST); if (!u) return;
+    var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = u; document.head.appendChild(l);
+  }
+  function renderFont() {
+    var g = $('ssFontGrid'); if (!g || !window.SiteFont) return;
+    if (!g.firstChild) {
+      g.innerHTML = SiteFont.LIST.map(function (f) {
+        var st = SiteFont.stack(f);
+        return '<button type="button" class="ss-fcard" role="radio" aria-checked="false" data-f="' + f.k + '">' +
+          '<span class="ss-fcard-top"><b class="ss-fn">' + f.n + '</b><i class="ss-fck" aria-hidden="true"></i></span>' +
+          '<span class="ss-ftag">' + f.tag + '</span>' +
+          '<span class="ss-fs1" style="font-family:' + st + '">' + FONT_SAMPLE1 + '</span>' +
+          '<span class="ss-fs2" style="font-family:' + st + '">' + FONT_SAMPLE2 + '</span></button>';
+      }).join('');
+    }
+    var cur = SiteFont.find(hdCfg.font) ? hdCfg.font : 'default';
+    g.querySelectorAll('.ss-fcard').forEach(function (b) { var on = b.getAttribute('data-f') === cur; b.setAttribute('aria-checked', String(on)); b.classList.toggle('on', on); });
+  }
+  function initFont() {
+    var g = $('ssFontGrid'); if (!g || !window.SiteFont) return;
+    renderFont();
+    var tab = document.querySelector('[data-tab="font"]'); if (tab) tab.addEventListener('click', loadFontCss);
+    if ('requestIdleCallback' in window) requestIdleCallback(loadFontCss, { timeout: 4000 }); else setTimeout(loadFontCss, 2500);
+    g.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('.ss-fcard') : null; if (!b) return;
+      if (!hdFromServer) { toast('ยังโหลดค่าปัจจุบันไม่เสร็จ รอสักครู่แล้วลองใหม่'); return; }
+      hdCfg.font = b.getAttribute('data-f'); hdLoaded = true; renderFont();
+    });
   }
 
   /* ---------- ดีไซน์การ์ด Discord หน้าแรก (ติ๊กเลือก 1 แบบ) ---------- */
@@ -522,7 +558,7 @@
     });
   }
 
-  initMenu(); initTabs(); initForm(); initLogo(); initHd(); initDc(); initWhyStyle(); initSt(); initAnn(); initRp();
+  initMenu(); initTabs(); initForm(); initLogo(); initHd(); initFont(); initDc(); initWhyStyle(); initSt(); initAnn(); initRp();
   // เรียกพร้อมกันเลย (เดิมรอ /api/me ก่อนแล้วค่อยเรียกทีละตัว = ช้า) — 2 endpoint นี้ตรวจสิทธิ์แอดมินที่ฝั่ง Worker เอง และเด้งออกถ้า 401/403
   load(); loadSt();
   setInterval(renderRental, 30000);
