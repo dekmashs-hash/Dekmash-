@@ -303,6 +303,7 @@
     }).join('');
   }
   function initWhyStyle() {
+    if (!$('ssWhyOpts')) return; // ยังไม่มีการ์ดตัวเลือกในหน้า HTML -> ข้าม (ห้ามให้พังจนหน้าไม่โหลดข้อมูล)
     renderWhyStyle();
     $('ssWhyOpts').addEventListener('keydown', function (e) {
       if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('ss-dc-opt')) { e.preventDefault(); e.target.click(); }
