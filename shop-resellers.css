@@ -1,0 +1,78 @@
+/* shop-resellers.css — หน้า "ตัวแทนจำหน่าย" (ต่อจาก shop-panel.css + shop-members.css) */
+.rs-main .mb-add svg{ width:22px; height:22px; }
+.rs-card{ margin-top:22px; }
+.rs-tabs{ display:flex; align-items:stretch; gap:0; padding:0 18px; height:66px; border-bottom:1px solid #1a1a1a; overflow-x:auto; scrollbar-width:none; }
+.rs-tabs::-webkit-scrollbar{ display:none; }
+.rs-tab{ position:relative; display:inline-flex; align-items:center; gap:9px; flex:1 0 auto; justify-content:center; padding:0 18px; border:0; background:transparent; color:#8a8a91; font:inherit; font-size:17px; font-weight:700; cursor:pointer; white-space:nowrap; }
+.rs-tab svg{ width:20px; height:20px; }
+.rs-tab em{ display:inline-grid; place-items:center; min-width:28px; height:28px; padding:0 9px; border-radius:99px; background:#121212; color:#9a9a9f; font-style:normal; font-size:14px; font-weight:700; }
+.rs-tab.on{ color:#c0281b; }
+.rs-tab.on em{ background:#1c0806; color:#c0281b; }
+.rs-tab.on::after{ content:""; position:absolute; left:0; right:0; bottom:0; height:2px; background:#c0281b; }
+.rs-table{ min-width:1040px; }
+.rs-table th{ height:49px; letter-spacing:.3px; font-weight:700; }
+.rs-table td{ height:100px; }
+.rs-table th:first-child,.rs-table td:first-child{ padding-left:20px; }
+.rs-table td:nth-child(2){ color:#c8c8cc; font-size:17px; }
+.rs-key{ display:inline-block; max-width:152px; padding:3px 8px; border-radius:9px; border:1px solid #1a1a1a; background:#0b0b0b; color:#fff; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:16px; line-height:1.5; font-weight:500; text-align:left; white-space:normal; word-break:break-all; cursor:pointer; }
+.rs-pct{ color:#c0281b; font-size:18px; font-weight:600; }
+.rs-quota{ color:#9a9a9f; font-size:17px; }
+.rs-st{ display:inline-flex; align-items:center; gap:8px; max-width:112px; min-height:50px; padding:6px 14px; border-radius:99px; border:1px solid #1c4a2e; background:#0d2016; color:#4ade80; font-size:15px; font-weight:600; white-space:normal; text-align:left; }
+.rs-st svg{ width:20px; height:20px; flex-shrink:0; }
+.rs-st.used{ border-color:#1c3466; background:#0b1426; color:#5b9cf6; }
+.rs-st.off{ border-color:#4a1414; background:#1a0808; color:#ef6a6a; }
+.rs-dim{ color:#6f6f75; font-size:17px; }
+.rs-date{ display:inline-block; max-width:130px; color:#77777c; font-size:16px; white-space:normal; text-align:left; }
+.mb-act{ flex-wrap:nowrap; }
+.mb-act button{ height:34px; padding:0 14px; border-radius:10px; font-size:15px; font-weight:600; white-space:nowrap; }
+.mb-act .pr{ color:#5b9cf6; background:#0b1426; border:1px solid #1c3466; }
+.mb-act .ed{ color:#5b9cf6; background:#0b1426; border:1px solid #1c3466; }
+.mb-act .cl{ color:#f59e0b; background:#1a1206; border:1px solid #4a3410; }
+.mb-act .rm{ padding:0 14px; }
+.mb-act .rm svg{ width:16px; height:16px; }
+.mb-act .cl svg{ width:11px; height:11px; }
+
+/* tab ราคาสินค้าตัวแทน */
+.rs-ptable{ min-width:760px; }
+.rs-ptable td{ height:100px; vertical-align:middle; }
+.rs-ptable th:first-child,.rs-ptable td:first-child{ text-align:left; }
+.rs-ptable tr.sub td{ height:75px; background:#070707; }
+.rs-pn{ display:flex; align-items:center; gap:14px; min-width:250px; }
+.rs-chev{ width:32px; height:32px; display:grid; place-items:center; flex-shrink:0; border-radius:9px; border:1px solid #1f1f1f; background:#0d0d0d; color:#9a9a9f; cursor:pointer; padding:0; }
+.rs-chev svg{ width:16px; height:16px; transition:transform .2s; }
+.rs-chev.on svg{ transform:rotate(90deg); }
+.rs-chev.sp{ visibility:hidden; }
+.rs-pic{ width:42px; height:42px; border-radius:12px; display:grid; place-items:center; flex-shrink:0; border:1px solid #1f1f1f; background:#0d0d0d; color:#8a8a91; overflow:hidden; }
+.rs-pic svg{ width:20px; height:20px; }
+.rs-pic img{ width:100%; height:100%; object-fit:cover; }
+.rs-pt{ display:flex; flex-direction:column; min-width:0; text-align:left; }
+.rs-pt b{ font-size:17px; font-weight:700; white-space:normal; }
+.rs-pt small{ margin-top:2px; color:#c0281b; font-size:14px; font-weight:500; }
+.rs-opt{ display:flex; align-items:center; gap:10px; padding-left:46px; color:#a0a0a5; font-size:16px; text-align:left; }
+.rs-opt svg{ width:16px; height:16px; color:#77777c; flex-shrink:0; }
+.rs-hint{ display:inline-block; max-width:260px; color:#6f6f75; font-size:16px; white-space:normal; }
+.rs-hint.ok{ color:#4ade80; }
+.rs-in{ width:172px; max-width:100%; height:40px; padding:0 14px; border-radius:14px; border:1px solid #1f1f1f; background:#000; color:#fff; font:inherit; font-size:15px; outline:0; -webkit-appearance:none; appearance:none; }
+.rs-in::placeholder{ color:#55555a; }
+.rs-in:focus{ border-color:#4a1510; }
+.rs-tg{ display:inline-flex; align-items:center; justify-content:center; min-width:60px; height:36px; padding:0 14px; border-radius:10px; border:1px solid #1c3466; background:#0b1426; color:#5b9cf6; font:inherit; font-size:15px; font-weight:600; cursor:pointer; white-space:nowrap; }
+
+/* modal */
+.rs-red{ color:#c0281b !important; font-weight:600; }
+.rs-submit{ display:block; width:100%; height:47px; margin-top:8px; border:0; border-radius:14px; cursor:pointer; color:#fff; font:inherit; font-size:16px; font-weight:600; background:#b81200; box-shadow:0 8px 28px rgba(190,20,0,.32); }
+.rs-submit:active{ transform:scale(.985); filter:brightness(.92); }
+.rs-submit:disabled{ opacity:.6; }
+.rs-code{ margin:0 0 20px; color:#8a8a91; font-size:16px; word-break:break-all; }
+.rs-sub{ margin:0 0 20px; color:#77777c; font-size:15px; }
+.rs-sw{ display:flex !important; align-items:center; justify-content:space-between; gap:14px; margin:0 0 20px !important; cursor:pointer; }
+.rs-sw input{ position:absolute; opacity:0; width:0; height:0; margin:0 !important; }
+.rs-sw i{ position:relative; width:44px; height:26px; flex-shrink:0; border-radius:99px; background:#1c1c1c; border:1px solid #2a2a2a; transition:.2s; }
+.rs-sw i::after{ content:""; position:absolute; top:2px; left:2px; width:20px; height:20px; border-radius:50%; background:#8a8a91; transition:.2s; }
+.rs-sw input:checked + i{ background:#3a0f0a; border-color:#7a1a10; }
+.rs-sw input:checked + i::after{ left:20px; background:#c0281b; }
+.rs-pg{ margin:0 0 6px; }
+.rs-pg > b{ display:block; margin:6px 0 12px; font-size:17px; font-weight:700; }
+.rs-pg label{ margin:0 0 6px 14px !important; font-size:13px !important; color:#77777c !important; }
+.rs-pg input{ width:calc(100% - 14px) !important; margin:0 0 12px 14px !important; background:#000 !important; border-radius:14px; height:50px !important; }
+.rs-empty{ padding:30px 0; color:#6f6f75; text-align:center; }
+@media (min-width:640px){ .rs-table{ min-width:1040px; } .rs-ptable{ min-width:760px; } }

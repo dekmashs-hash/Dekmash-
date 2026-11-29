@@ -114,7 +114,7 @@
                 customPrices[r.scope_key] = Number(r.price);
               }
             });
-            return { isReseller: true, group2: !!status.group2, discountPercent: Number(status.discount_percent) || 0, customPrices };
+            return { isReseller: true, group2: !!status.group2, noShared: status.use_shared_price === false, discountPercent: Number(status.discount_percent) || 0, customPrices };
           }
           return { isReseller: false, discountPercent: 0, customPrices: {} };
         })
@@ -136,6 +136,7 @@
     }
     // ตัวแทน 2 (ตั้งชื่อแล้ว): ใช้ resellerPrice2 ถ้ามี ก่อนราคาตัวแทนปกติ (ตรงกับ get_effective_price)
     const p2 = ids && ids.resellerPrice2;
+    if (resellerInfo.noShared) return Math.round(base * (1 - (resellerInfo.discountPercent || 0) / 100)); // ปิดใช้ราคากลาง
     if (resellerInfo.group2 && p2 !== null && p2 !== undefined && p2 !== '') {
       return Number(p2);
     }
