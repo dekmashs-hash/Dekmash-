@@ -47,7 +47,7 @@ footer.sf #admin-link{ display:block; text-align:center; margin-top:14px; }
 .dcw-av{ position:relative; width:28px; height:28px; flex-shrink:0; }
 .dcw-av img{ width:100%; height:100%; border-radius:50%; object-fit:cover; background:#222; display:block; }
 .dcw-av em{ position:absolute; right:-3px; bottom:-3px; width:11px; height:11px; border-radius:50%; box-shadow:0 0 0 2.5px #0a0a0a; }
-.dcw-av .online{ background:#3ba55d; } .dcw-av .idle{ background:#e5b53c; } .dcw-av .dnd{ background:#e5484d; }
+.dcw-av .online{ background:#3ba55d; } .dcw-av .idle{ background:#e5b53c; } .dcw-av .dnd{ background:var(--t-red,#e5484d); }
 .dcw-name{ font-size:15px; color:#f2f2f2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .dcw-join{ display:flex; align-items:center; justify-content:center; gap:8px; height:36px; margin:13px 13px 12px; border-radius:12px; background:#5865f2; color:#fff; font-weight:500; font-size:15px; transition:filter .15s, transform .15s; }
 .dcw-join:hover{ filter:brightness(1.1); } .dcw-join:active{ transform:scale(.98); }

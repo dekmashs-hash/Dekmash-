@@ -10,8 +10,8 @@
   --sm-text:#f5f5f7;
   --sm-dim:#7b7b82;
   --sm-icon:#8e8e93;
-  --sm-blue:#ff0001;
-  --sm-red:#ff453a;
+  --sm-blue:var(--t-red,#ff0001);
+  --sm-red:var(--t-red,#ff453a);
   position:fixed; inset:0; z-index:9000; pointer-events:none;
   font-family:'Noto Sans Lao','Rajdhani',-apple-system,system-ui,sans-serif;
   -webkit-tap-highlight-color:transparent;
@@ -72,7 +72,7 @@
   display:inline-flex; align-items:center; justify-content:center; gap:7px;
   height:38px; padding:0 15px; border-radius:9px; flex-shrink:0;
   background:var(--sm-blue); color:#fff; font-size:15px; font-weight:500; text-decoration:none;
-  box-shadow:0 8px 22px -10px rgba(255,0,1,.85);
+  box-shadow:0 8px 22px -10px rgba(var(--t-rgb,255,0,1),.85);
   transition:transform .15s ease, filter .2s;
 }
 .sm-topup:active{ transform:scale(.95); filter:brightness(1.1); }
@@ -113,7 +113,7 @@
   box-shadow:0 0 0 1px #3a1618 inset, 0 8px 22px -14px rgba(0,0,0,.9);
 }
 .sm-item.is-active .sm-ico{ color:var(--sm-blue); }
-.sm-dot{ width:6px; height:6px; margin-right:1px; border-radius:50%; background:var(--sm-blue); box-shadow:0 0 8px rgba(255,0,1,.85); flex-shrink:0; }
+.sm-dot{ width:6px; height:6px; margin-right:1px; border-radius:50%; background:var(--sm-blue); box-shadow:0 0 8px rgba(var(--t-rgb,255,0,1),.85); flex-shrink:0; }
 
 /* แถวที่ขยายได้ (เติมเงิน) */
 .sm-item.is-expanded .sm-chev{ transform:rotate(180deg); }
@@ -167,10 +167,10 @@ header.trial-hdr .login-btn.hdr-icon.is-authed.sm-burger{
 }
 header .login-btn.sm-burger svg{ width:20px; height:20px; display:block; }
 header .login-btn.sm-burger:active{ transform:scale(.93); }
-header .login-btn.sm-burger[aria-expanded="true"]{ background:#2a1214; color:#ff4d4f; }
+header .login-btn.sm-burger[aria-expanded="true"]{ background:#2a1214; color:var(--t-red,#ff4d4f); }
 :root[data-theme="light"] header .login-btn.sm-burger,
 :root[data-theme="light"] header.trial-hdr .login-btn.hdr-icon.is-authed.sm-burger{ background:#efeff3; color:#25252b; }
-:root[data-theme="light"] header .login-btn.sm-burger[aria-expanded="true"]{ background:#ffe9ea; color:#e00001; }
+:root[data-theme="light"] header .login-btn.sm-burger[aria-expanded="true"]{ background:#ffe9ea; color:var(--t-red,#e00001); }
 
 /* ไอคอน 3D (สีในตัว ไม่ใช้ currentColor) */
 .sm-ico.sm-3d{ width:27px; height:27px; margin:-2px -1px; filter:drop-shadow(0 3px 4px rgba(255,122,24,.35)); transition:transform .25s cubic-bezier(.3,1.4,.5,1), filter .25s; }

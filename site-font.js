@@ -1,4 +1,4 @@
-/* site-font.js — ฟอนต์เว็บไซต์ที่แอดมินเลือก (ตั้งค่าเว็บไซต์ > ฟอนต์เว็บไซต์)
+/* site-font.js — ฟอนต์ + ธีมสีเว็บไซต์ที่แอดมินเลือก (ตั้งค่าเว็บไซต์ > ฟอนต์เว็บไซต์ / ปรับแต่งธีม & สี)
    - เก็บค่าใน header_cfg.font (ไม่ต้องแก้ฐานข้อมูล) และจำไว้ใน localStorage กันฟอนต์กระพริบตอนเปิดหน้า
    - ฟอนต์ภาษาไทย/อังกฤษ/ตัวเลข ถ้าฟอนต์นั้นไม่มีตัวอักษรลาว จะใช้ Noto Sans Lao แทนเฉพาะตัวลาวอัตโนมัติ */
 (function () {
@@ -44,15 +44,38 @@
   }
   window.SiteFont = { LIST: LIST, find: find, stack: stack, cssUrl: cssUrl, apply: apply };
 
+
+  /* ---------- ธีมสี (สีหลัก / สีพื้นหลัง / โหมด) — ใช้ตัวแปร --red --bg ของเว็บ ---------- */
+  var TKEY = 'dm_site_theme', TDEF = { main: '#ff0001', bg: '#000000', mode: 'solid' };
+  var hx = function (v, d) { return /^#[0-9a-fA-F]{6}$/.test(String(v)) ? String(v).toLowerCase() : d; };
+  function rgb(h) { return [1, 3, 5].map(function (i) { return parseInt(h.substr(i, 2), 16); }); }
+  function mixc(a, b, k) { var x = rgb(a), y = rgb(b); return '#' + x.map(function (v, i) { var n = Math.round(v + (y[i] - v) * k); return (n < 16 ? '0' : '') + n.toString(16); }).join(''); }
+  function normTheme(t) { t = t && typeof t === 'object' ? t : {}; return { main: hx(t.main, TDEF.main), bg: hx(t.bg, TDEF.bg), mode: t.mode === 'gradient' ? 'gradient' : 'solid' }; }
+  function applyTheme(t, noSave) {
+    t = normTheme(t);
+    var old = document.getElementById('dm-site-theme');
+    var isDef = t.main === TDEF.main && t.bg === TDEF.bg && t.mode === 'solid';
+    if (!noSave) { try { if (isDef) localStorage.removeItem(TKEY); else localStorage.setItem(TKEY, JSON.stringify(t)); } catch (e) {} }
+    if (isDef) { if (old && old.parentNode) old.parentNode.removeChild(old); return; }
+    var m = t.main, b = t.bg;
+    var dp = mixc(m, '#000000', 0.45), rc = function (h) { return rgb(h).join(','); };
+    var css = ':root{--t-red:' + m + ';--t-red-deep:' + dp + ';--t-red-light:' + mixc(m, '#ffffff', 0.35) + ';--t-rgb:' + rc(m) + ';--t-deep-rgb:' + rc(dp) + ';--red:' + m + ';--red-glow:' + m + ';--red-deep:' + dp + ';--bg:' + b + ';--bg-raise:' + mixc(b, '#ffffff', 0.04) + ';--card:' + mixc(b, '#ffffff', 0.04) + ';--card-border:' + mixc(b, '#ffffff', 0.118) + '}' +
+      (t.mode === 'gradient' ? 'html body{background:linear-gradient(180deg,' + b + ' 0%,' + mixc(b, m, 0.22) + ' 100%) fixed !important}' : '');
+    if (!old) { old = document.createElement('style'); old.id = 'dm-site-theme'; (document.head || document.documentElement).appendChild(old); }
+    if (old.textContent !== css) old.textContent = css;
+  }
+  window.SiteTheme = { DEF: TDEF, norm: normTheme, apply: applyTheme };
+
   var cs = document.currentScript;
   if (cs && cs.hasAttribute('data-noauto')) return;   // หน้าแอดมิน: ใช้แค่รายการฟอนต์ ไม่เปลี่ยนฟอนต์ของหน้าแอดมินเอง
   try { var saved = localStorage.getItem(KEY); if (saved) apply(saved, true); } catch (e) {}
+  try { var ts = localStorage.getItem(TKEY); if (ts) applyTheme(JSON.parse(ts), true); } catch (e) {}
   function sync() {
     if (!window.StorefrontData || typeof window.StorefrontData.fetchData !== 'function') return;
     window.StorefrontData.fetchData().then(function (d) {
       var s = d && d.store; if (!s) return;
       var c = s.headerCfg, k = c && typeof c === 'object' && /^[a-z0-9-]{1,24}$/.test(String(c.font)) ? c.font : 'default';
-      apply(k);
+      apply(k); applyTheme(c && typeof c === 'object' ? c.theme : null);
     }).catch(function () {});
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', sync); else sync();

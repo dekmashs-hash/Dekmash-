@@ -36,7 +36,7 @@
   border-right:1px solid var(--hc-div);
   font-size:15px; font-weight:500; line-height:1; color:var(--hc-tx); white-space:nowrap;
 }
-.hc-ann-lab svg{ width:20px; height:20px; flex-shrink:0; color:var(--red,#ff0001); }
+.hc-ann-lab svg{ width:20px; height:20px; flex-shrink:0; color:var(--red,var(--t-red,#ff0001)); }
 .hc-ann-win{
   flex:1; min-width:0; overflow:hidden; display:flex; align-items:center;
   /* ขอบซ้าย/ขวาเบลอจางหาย — ข้อความไม่โดนตัดขาดตรงเส้นกั้นหลังคำว่า "ປະກາດ" */
@@ -140,7 +140,7 @@
   box-shadow:0 0 0 2.5px var(--hc-bg); background:#3ba55d;
 }
 .hc-dc-av em.idle{ background:#e5b53c; }
-.hc-dc-av em.dnd{ background:#e5484d; }
+.hc-dc-av em.dnd{ background:var(--t-red,#e5484d); }
 .hc-dc-mname{ font-size:15px; color:var(--hc-tx); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .hc-dc-empty{ padding:14px 0 6px; text-align:center; font-size:13px; color:var(--hc-sub); }
 

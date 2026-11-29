@@ -1,12 +1,12 @@
 /* category-hero.css — หน้าหมวดหมู่: รูปปกเต็มขอบ + ชื่อหมวด + จำนวนรายการ + แถบหมวดหมู่ */
 .cat-hero{ position:relative; height:248px; margin-top:6px; overflow:hidden; isolation:isolate;
-  border-top:2px solid var(--red); box-shadow:0 -6px 22px -8px rgba(255,0,1,.7); }
+  border-top:2px solid var(--red); box-shadow:0 -6px 22px -8px rgba(var(--t-rgb,255,0,1),.7); }
 .cat-hero-art{ position:absolute; inset:0; z-index:-1;
   -webkit-mask-image:linear-gradient(#000 55%,transparent 100%); mask-image:linear-gradient(#000 55%,transparent 100%);
   background:
-    radial-gradient(ellipse 55% 70% at 50% 62%,rgba(255,0,1,.55),transparent 70%),
-    radial-gradient(ellipse 40% 60% at 12% 40%,rgba(255,70,50,.35),transparent 70%),
-    radial-gradient(ellipse 40% 60% at 90% 35%,rgba(160,0,0,.5),transparent 70%),
+    radial-gradient(ellipse 55% 70% at 50% 62%,rgba(var(--t-rgb,255,0,1),.55),transparent 70%),
+    radial-gradient(ellipse 40% 60% at 12% 40%,rgba(var(--t-rgb,255,70,50),.35),transparent 70%),
+    radial-gradient(ellipse 40% 60% at 90% 35%,rgba(var(--t-deep-rgb,160,0,0),.5),transparent 70%),
     linear-gradient(180deg,#2a0306,#120102); }
 .cat-hero-art img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; }
 .cat-hero-art img[hidden]{ display:none; }
@@ -21,7 +21,7 @@
 .cat-chips::-webkit-scrollbar{ display:none; }
 .cat-chip{ flex:none; padding:8px 18px; border-radius:12px; border:1px solid var(--card-border,#1e1e1e);
   background:var(--card,#111); color:var(--text,#f1f1f1); font-size:15px; font-weight:600; text-decoration:none; white-space:nowrap; }
-.cat-chip.on{ background:var(--red,#ff0001); border-color:var(--red,#ff0001); color:#fff; box-shadow:0 0 18px -4px rgba(255,0,1,.8); }
+.cat-chip.on{ background:var(--red,var(--t-red,#ff0001)); border-color:var(--red,var(--t-red,#ff0001)); color:#fff; box-shadow:0 0 18px -4px rgba(var(--t-rgb,255,0,1),.8); }
 .cat-chip:focus-visible{ outline:2px solid #fff; outline-offset:3px; }
 
 /* ---- v2: ไม่แสดงชื่อ/จำนวนรายการบนรูปปก + รูปพอดีความกว้างจอ (ไม่ครอป ไม่ล้นจอ) ---- */
@@ -40,7 +40,7 @@
           mask-image:linear-gradient(180deg,transparent 0,#000 16%,#000 78%,transparent 100%); }
 .cat-hero-art img{ width:var(--hero-zoom); max-width:none; margin-left:var(--hero-shift); }
 .cat-hero::before{ content:""; position:absolute; left:0; right:0; top:0; height:46px; z-index:1; pointer-events:none;
-  background:radial-gradient(ellipse 70% 100% at 50% 0,rgba(255,0,1,.30),transparent 75%); filter:blur(8px); }
+  background:radial-gradient(ellipse 70% 100% at 50% 0,rgba(var(--t-rgb,255,0,1),.30),transparent 75%); filter:blur(8px); }
 /* เส้นใต้แถบหมวดหมู่: จางมาก และจางหายทั้งสองข้าง */
 .cat-chips{ border-bottom:1px solid transparent; padding-bottom:16px;
   border-image:linear-gradient(90deg,transparent,rgba(255,255,255,.07),transparent) 1; }

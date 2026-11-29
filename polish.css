@@ -9,27 +9,27 @@
   gap:11px;
   font-size:21px; font-weight:800; line-height:1.25; letter-spacing:.2px;
   color:#fff;
-  text-shadow:0 2px 14px rgba(255,0,1,.18);
+  text-shadow:0 2px 14px rgba(var(--t-rgb,255,0,1),.18);
 }
 /* ไอคอน → ป้ายแก้วเรืองแสงสีแดง */
 .section-title > svg{
   box-sizing:content-box; flex:none;
   width:17px; height:17px; padding:8px;
   border-radius:13px;
-  color:#ff5648;
+  color:var(--t-red,#ff5648);
   background:
-    radial-gradient(120% 120% at 25% 15%, rgba(255,90,70,.38), rgba(255,0,1,.10) 60%),
+    radial-gradient(120% 120% at 25% 15%, rgba(var(--t-rgb,255,90,70),.38), rgba(var(--t-rgb,255,0,1),.10) 60%),
     linear-gradient(145deg, rgba(40,6,6,.9), rgba(14,3,3,.9));
-  border:1px solid rgba(255,70,55,.5);
-  box-shadow:0 0 0 3px rgba(255,0,1,.06), 0 4px 16px rgba(255,0,1,.35), inset 0 1px 0 rgba(255,255,255,.18);
-  filter:drop-shadow(0 0 4px rgba(255,60,50,.55));
+  border:1px solid rgba(var(--t-rgb,255,70,55),.5);
+  box-shadow:0 0 0 3px rgba(var(--t-rgb,255,0,1),.06), 0 4px 16px rgba(var(--t-rgb,255,0,1),.35), inset 0 1px 0 rgba(255,255,255,.18);
+  filter:drop-shadow(0 0 4px rgba(var(--t-rgb,255,60,50),.55));
 }
 /* เส้นแสงไล่เฉดต่อท้ายหัวข้อ */
 .section-title::after{
   content:""; flex:1 1 auto; min-width:18px; height:2px; margin-left:2px;
   border-radius:2px;
-  background:linear-gradient(90deg, rgba(255,50,40,.75), rgba(255,50,40,.18) 55%, transparent);
-  box-shadow:0 0 10px rgba(255,40,30,.35);
+  background:linear-gradient(90deg, rgba(var(--t-rgb,255,50,40),.75), rgba(var(--t-rgb,255,50,40),.18) 55%, transparent);
+  box-shadow:0 0 10px rgba(var(--t-rgb,255,40,30),.35);
 }
 /* คำบรรยายอังกฤษใต้หัวข้อ */
 .section-title + .u-caption-faint,
@@ -47,18 +47,18 @@
 }
 .ap-cat-name::before{
   width:5px; height:20px; border-radius:3px;
-  background:linear-gradient(180deg,#ff5a4d,#c40000);
-  box-shadow:0 0 12px rgba(255,40,30,.65);
+  background:linear-gradient(180deg,var(--t-red,#ff5a4d),var(--t-red-deep,#c40000));
+  box-shadow:0 0 12px rgba(var(--t-rgb,255,40,30),.65);
   -webkit-text-fill-color:initial;
 }
 .ap-more{
   display:inline-flex; align-items:center; gap:2px;
   padding:5px 12px; border-radius:999px;
-  font-size:12px; font-weight:700; color:#ff6a5e;
-  background:rgba(255,40,30,.09); border:1px solid rgba(255,70,55,.32);
+  font-size:12px; font-weight:700; color:var(--t-red-light,#ff6a5e);
+  background:rgba(var(--t-rgb,255,40,30),.09); border:1px solid rgba(var(--t-rgb,255,70,55),.32);
   transition:background .2s ease, transform .2s ease;
 }
-.ap-more:active{ transform:scale(.96); background:rgba(255,40,30,.18); }
+.ap-more:active{ transform:scale(.96); background:rgba(var(--t-rgb,255,40,30),.18); }
 
 /* ---------- 2) โลโก้ — เล็กลงทุกจุด ---------- */
 header .logo,

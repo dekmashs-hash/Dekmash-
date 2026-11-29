@@ -68,7 +68,7 @@
         if (!logoDirty) { logoSaved = (logo && /^(https:|\/)/.test(logo)) ? logo : ''; refreshLogo(); var sv = logoSaved; stDone.then(function () { if (logoSaved === sv && !logoDirty) preloadSaved(sv); }); }
         setTxt('spAvatar', String((j.admin && j.admin.name) || 'A').charAt(0).toUpperCase());
         if (!hdLoaded) { hdCfg = HeaderStyle.norm(j.shop && j.shop.header_cfg); hdLoaded = true; renderHd(); }
-        hdFromServer = true; renderFont();
+        hdFromServer = true; renderFont(); renderTheme();
         if (!dcLoaded) { dcStyle = (j.shop && j.shop.discord_style) || 'classic'; dcBottom = !!(j.shop && j.shop.discord_bottom); dcLoaded = true; renderDc(); renderDcPos(); }
         if (!bannerData) { var bn = j.shop && j.shop.banner; var bp = $('ssPreview'); if (bn && /^(https:|\/)/.test(bn)) { bp.src = bn; bp.hidden = false; $('ssDrop').classList.add('has'); } }
         if (!annLoaded) {
@@ -323,6 +323,32 @@
     });
   }
 
+  /* ---------- ปรับแต่งธีม & สี: สีหลัก / สีพื้นหลัง / โหมด (เก็บใน header_cfg.theme) ---------- */
+  var TH_HEX = /^#[0-9a-fA-F]{6}$/;
+  function renderTheme() {
+    var t = hdCfg.theme; if (!t || !$('ssThMain')) return;
+    [['Main', 'main'], ['Bg', 'bg']].forEach(function (p) {
+      $('ssTh' + p[0]).value = t[p[1]]; $('ssTh' + p[0] + 'Dot').style.background = t[p[1]];
+      var tx = $('ssTh' + p[0] + 'Tx'); if (document.activeElement !== tx) tx.value = t[p[1]];
+    });
+    $('ssThMode').value = t.mode;
+  }
+  function setTheme(k, v) {
+    if (!hdFromServer) { toast('ยังโหลดค่าปัจจุบันไม่เสร็จ รอสักครู่แล้วลองใหม่'); renderTheme(); return; }
+    hdCfg.theme[k] = v; hdLoaded = true; renderTheme();
+  }
+  function initTheme() {
+    if (!$('ssThMain')) return;
+    [['Main', 'main'], ['Bg', 'bg']].forEach(function (p) {
+      $('ssTh' + p[0]).addEventListener('input', function () { setTheme(p[1], this.value.toLowerCase()); });
+      var tx = $('ssTh' + p[0] + 'Tx');
+      tx.addEventListener('input', function () { var v = this.value.trim(); if (v.charAt(0) !== '#') v = '#' + v; if (TH_HEX.test(v)) setTheme(p[1], v.toLowerCase()); });
+      tx.addEventListener('blur', renderTheme);
+    });
+    $('ssThMode').addEventListener('change', function () { setTheme('mode', this.value === 'gradient' ? 'gradient' : 'solid'); });
+    renderTheme();
+  }
+
   /* ---------- ดีไซน์การ์ด Discord หน้าแรก (ติ๊กเลือก 1 แบบ) ---------- */
   var DC_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg>';
   var dcStyle = 'classic', dcLoaded = false;
@@ -558,7 +584,7 @@
     });
   }
 
-  initMenu(); initTabs(); initForm(); initLogo(); initHd(); initFont(); initDc(); initWhyStyle(); initSt(); initAnn(); initRp();
+  initMenu(); initTabs(); initForm(); initLogo(); initHd(); initFont(); initTheme(); initDc(); initWhyStyle(); initSt(); initAnn(); initRp();
   // เรียกพร้อมกันเลย (เดิมรอ /api/me ก่อนแล้วค่อยเรียกทีละตัว = ช้า) — 2 endpoint นี้ตรวจสิทธิ์แอดมินที่ฝั่ง Worker เอง และเด้งออกถ้า 401/403
   load(); loadSt();
   setInterval(renderRental, 30000);

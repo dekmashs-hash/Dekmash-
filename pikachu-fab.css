@@ -35,7 +35,7 @@
 .pika-links a{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:0 4px 12px rgba(0,0,0,.55),0 0 0 2px rgba(255,255,255,.14);opacity:0;transform:translateX(var(--from,-80px)) scale(.4);transition:transform .34s cubic-bezier(.3,1.5,.5,1),opacity .16s linear;transition-delay:var(--d,0s);-webkit-tap-highlight-color:transparent}
 .pika-links a svg{width:20px;height:20px}
 .pika-links.show a{opacity:1;transform:none;pointer-events:auto}
-.pika-empty{padding:8px 12px;border-radius:12px;background:#1a0a0a;border:1px solid rgba(255,0,1,.4);color:#ffd9d4;font:600 12px/1.3 'Noto Sans Lao',system-ui,sans-serif;white-space:nowrap;opacity:0;transition:opacity .2s}
+.pika-empty{padding:8px 12px;border-radius:12px;background:#1a0a0a;border:1px solid rgba(var(--t-rgb,255,0,1),.4);color:#ffd9d4;font:600 12px/1.3 'Noto Sans Lao',system-ui,sans-serif;white-space:nowrap;opacity:0;transition:opacity .2s}
 .pika-links.show .pika-empty{opacity:1}
 /* สายฟ้า */
 .bolt{position:fixed;width:0;height:0;z-index:400;pointer-events:none}

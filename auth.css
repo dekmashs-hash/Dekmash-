@@ -3,7 +3,7 @@
    ໃຊ້ຮ່ວມກັນລະຫວ່າງ login.html ແລະ signup.html
    ໂຕນສີ/ຕົວແປອ້າງອີງຈາກ style.css ຂອງໜ້າຫຼັກ ເພື່ອໃຫ້ກົງກັນ
    ອັບເດດ: ເອົາເອຟເຟັກ 3D ທັງໝົດອອກ (tilt/perspective/preserve-3d/
-   translateZ/glossy sheen) — ໃຊ້ flat design ລ້ວນໆ, ໂຕນສີແດງ #FF0001
+   translateZ/glossy sheen) — ໃຊ້ flat design ລ້ວນໆ, ໂຕນສີແດງ var(--t-red,#ff0001)
    ========================================================= */
 
 :root{
@@ -135,7 +135,7 @@ button, input{ font-family:inherit; }
 }
 .field-input:focus-within{
   border-color:var(--red);
-  box-shadow:0 0 0 3px rgba(255,0,1,.15);
+  box-shadow:0 0 0 3px rgba(var(--t-rgb,255,0,1),.15);
 }
 .field-input svg{ width:17px; height:17px; color:var(--text-faint); flex-shrink:0; }
 .field-input input{
@@ -234,7 +234,7 @@ button, input{ font-family:inherit; }
   z-index:50; max-width:88vw;
 }
 .toast.show{ opacity:1; transform:translate(-50%, 0); }
-.toast.error{ border-color:rgba(255,0,1,.5); }
+.toast.error{ border-color:rgba(var(--t-rgb,255,0,1),.5); }
 .toast svg{ width:16px; height:16px; color:var(--gold); flex-shrink:0; }
 .toast.error svg{ color:var(--red-glow); }
 

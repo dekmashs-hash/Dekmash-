@@ -31,14 +31,14 @@ body.product-page{ padding-bottom:24px; }
 
 /* ໂໝດຕົວແທນ — glow ແດງຄ້າງໄວ້ຮອບຮູບ (ໃຊ້ໂຕນສີເດີມ, ບໍ່ໃສ່ສີໃໝ່) */
 .prod-hero.is-reseller{
-  border-color:rgba(255,0,1,.5);
-  box-shadow:0 0 0 1px rgba(255,0,1,.2), 0 16px 32px -16px rgba(255,0,1,.55);
+  border-color:rgba(var(--t-rgb,255,0,1),.5);
+  box-shadow:0 0 0 1px rgba(var(--t-rgb,255,0,1),.2), 0 16px 32px -16px rgba(var(--t-rgb,255,0,1),.55);
   animation:reseller-pulse 2.6s ease-in-out infinite;
 }
 @media (prefers-reduced-motion: reduce){
   .prod-hero.is-reseller{ animation:none; }
 }
-.price-value.is-reseller-glow{ filter:drop-shadow(0 0 9px rgba(255,0,1,.6)); }
+.price-value.is-reseller-glow{ filter:drop-shadow(0 0 9px rgba(var(--t-rgb,255,0,1),.6)); }
 .hud-corner{ position:absolute; width:14px; height:14px; z-index:2; pointer-events:none; opacity:.8; }
 .hud-corner.tl{ top:10px; left:10px; border-top:2px solid var(--red); border-left:2px solid var(--red); border-radius:3px 0 0 0; filter:none; }
 .hud-corner.br{ bottom:10px; right:10px; border-bottom:2px solid var(--red); border-right:2px solid var(--red); border-radius:0 0 3px 0; filter:none; }
@@ -115,7 +115,7 @@ body.product-page{ padding-bottom:24px; }
   font-size:14.5px; font-weight:800; color:var(--text-dim); white-space:nowrap; padding:8px;
   transition:color .15s, background .15s;
 }
-.opt-card.selected .opt-price{ color:var(--red); background:rgba(255,0,1,.08); }
+.opt-card.selected .opt-price{ color:var(--red); background:rgba(var(--t-rgb,255,0,1),.08); }
 
 hr.div{ border:none; border-top:1px solid var(--card-border); margin:20px 16px 0; }
 
@@ -145,7 +145,7 @@ hr.div{ border:none; border-top:1px solid var(--card-border); margin:20px 16px 0
   background:var(--bg-raise); border:1px solid var(--card-border); border-radius:10px;
   transition:border-color .2s, box-shadow .2s;
 }
-.coupon-field:focus-within{ border-color:var(--red); box-shadow:0 0 0 3px rgba(255,0,1,.12); }
+.coupon-field:focus-within{ border-color:var(--red); box-shadow:0 0 0 3px rgba(var(--t-rgb,255,0,1),.12); }
 .coupon-field.is-error{ border-color:var(--red); animation:couponShake .35s; }
 .coupon-field.is-ok{ border-color:#2ecc71; box-shadow:0 0 0 3px rgba(46,204,113,.12); }
 .coupon-ico{ width:16px; height:16px; margin-left:11px; flex-shrink:0; color:var(--red); }
@@ -274,7 +274,7 @@ hr.div{ border:none; border-top:1px solid var(--card-border); margin:20px 16px 0
 }
 .cs-stub-item:last-child{ border-bottom:none; }
 .cs-stub-idx{
-  width:22px; height:22px; border-radius:50%; background:rgba(255,0,1,.12); color:var(--red);
+  width:22px; height:22px; border-radius:50%; background:rgba(var(--t-rgb,255,0,1),.12); color:var(--red);
   font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:center; flex:none;
 }
 .cs-stub-code{ flex:1; font-family:'Rajdhani',monospace; font-size:15px; font-weight:700; letter-spacing:.5px; word-break:break-all; }
@@ -319,8 +319,8 @@ hr.div{ border:none; border-top:1px solid var(--card-border); margin:20px 16px 0
 
 .cs-err-ring{
   width:58px; height:58px; border-radius:50%;
-  background:radial-gradient(circle at 50% 40%, rgba(255,0,1,.18), rgba(255,0,1,0) 70%);
-  border:1.5px solid rgba(255,0,1,.4);
+  background:radial-gradient(circle at 50% 40%, rgba(var(--t-rgb,255,0,1),.18), rgba(var(--t-rgb,255,0,1),0) 70%);
+  border:1.5px solid rgba(var(--t-rgb,255,0,1),.4);
   display:flex; align-items:center; justify-content:center; margin-bottom:14px;
 }
 .cs-err-ring svg{ width:24px; height:24px; stroke:var(--red); }

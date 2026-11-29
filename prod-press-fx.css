@@ -33,7 +33,7 @@
 .ppx-tint{
   position:absolute; inset:0; opacity:var(--ppx-tint);
   background:
-    radial-gradient(circle at 50% 46%, rgba(255,25,20,.34) 0%, rgba(190,0,8,.20) 34%, rgba(60,0,4,.26) 72%, rgba(8,0,2,.50) 100%),
+    radial-gradient(circle at 50% 46%, rgba(var(--t-rgb,255,25,20),.34) 0%, rgba(var(--t-deep-rgb,190,0,8),.20) 34%, rgba(60,0,4,.26) 72%, rgba(8,0,2,.50) 100%),
     linear-gradient(180deg, rgba(0,0,0,.30), transparent 38%, transparent 62%, rgba(0,0,0,.42));
   box-shadow:inset 0 0 var(--ppx-vig) calc(var(--ppx-vig) / 5) rgba(0,0,0,.6);
 }
@@ -41,7 +41,7 @@
 .ppx::before{
   content:""; position:absolute; left:50%; top:50%; width:46%; aspect-ratio:1; border-radius:50%;
   translate:-50% -50%; opacity:var(--ppx-halo);
-  background:radial-gradient(circle, rgba(255,90,60,.55) 0%, rgba(255,30,40,.25) 45%, transparent 70%);
+  background:radial-gradient(circle, rgba(var(--t-rgb,255,90,60),.55) 0%, rgba(var(--t-rgb,255,30,40),.25) 45%, transparent 70%);
   filter:hue-rotate(var(--ppx-hue)); 
   animation:ppx-halo 1.6s ease-in-out infinite; animation-play-state:paused;
 }
@@ -55,7 +55,7 @@
    (เส้นวงฝั่งใกล้พาดผ่านหน้าโลโก้ ฝั่งไกลอ้อมหลังโลโก้) */
 .ppx-fx{
   position:absolute; inset:0; perspective:520px;
-  filter:drop-shadow(0 0 2px rgba(255,30,20,.95)) drop-shadow(0 0 var(--ppx-glow) rgba(255,10,10,.65))
+  filter:drop-shadow(0 0 2px rgba(var(--t-rgb,255,30,20),.95)) drop-shadow(0 0 var(--ppx-glow) rgba(var(--t-rgb,255,10,10),.65))
          hue-rotate(var(--ppx-hue)) saturate(var(--ppx-sat));
 }
 .ppx-atom{ position:absolute; inset:0; transform-style:preserve-3d; }
@@ -76,7 +76,7 @@
 }
 .ppx-orbit::before{                       /* เส้นวงฐาน */
   content:""; position:absolute; inset:0; border-radius:50%;
-  border:var(--ppx-base) solid var(--line, rgba(255,70,55,.9));
+  border:var(--ppx-base) solid var(--line, rgba(var(--t-rgb,255,70,55),.9));
   opacity:var(--ppx-baseop);
 }
 .ppx-orbit::after{                        /* ลำแสงวิ่งตามวง: conic หมุนในระนาบวง ตัดเหลือเส้นขอบด้วย mask */
@@ -100,7 +100,7 @@
 .ppx-logo{
   position:absolute; left:50%; top:50%; width:var(--ppx-logo); height:auto; max-height:40%; object-fit:contain;
   translate:-50% -50%; scale:.3; opacity:0;
-  filter:drop-shadow(0 0 4px rgba(255,20,10,.9));
+  filter:drop-shadow(0 0 4px rgba(var(--t-rgb,255,20,10),.9));
 }
 .prod-card.ppx-on .ppx-logo{ animation:ppx-logo-in .4s cubic-bezier(.2,1.1,.3,1.25) forwards, ppx-pulse 1.3s ease-in-out .4s infinite, ppx-unsway 4.2s ease-in-out infinite alternate; }
 @keyframes ppx-logo-in{ to{ scale:1; opacity:1; } }
@@ -108,8 +108,8 @@
 
 /* ขอบการ์ดเรืองแดงตอนกด (ไม่ย่อ/ขยายการ์ด) */
 .prod-card.ppx-on{
-  border-color:rgba(255,40,30,.55) !important;
-  box-shadow:0 0 0 1px rgba(255,40,30,.28), 0 0 22px -4px rgba(255,10,10,.45), 0 10px 26px -12px rgba(0,0,0,.9) !important;
+  border-color:rgba(var(--t-rgb,255,40,30),.55) !important;
+  box-shadow:0 0 0 1px rgba(var(--t-rgb,255,40,30),.28), 0 0 22px -4px rgba(var(--t-rgb,255,10,10),.45), 0 10px 26px -12px rgba(0,0,0,.9) !important;
 }
 
 
@@ -128,7 +128,7 @@
   transition:color .18s ease;
 }
 .prod-card.ppx-on .prod-name, .prod-card.ppx-on .prod-title, .prod-card.ppx-on h3{
-  color:#ff1a1a !important; -webkit-text-fill-color:#ff1a1a !important;
+  color:var(--t-red,#ff1a1a) !important; -webkit-text-fill-color:var(--t-red,#ff1a1a) !important;
   animation:ppx-glitch 1.1s steps(1,end) infinite;
 }
 .prod-card.ppx-on .prod-price, .prod-card.ppx-on .price{
@@ -136,11 +136,11 @@
 }
 @keyframes ppx-glitch{
   0%,100%{ transform:none; text-shadow:none; }
-  8%  { transform:translateX(-1px); text-shadow:1.5px 0 rgba(255,0,0,.7); }
+  8%  { transform:translateX(-1px); text-shadow:1.5px 0 rgba(var(--t-rgb,255,0,0),.7); }
   14% { transform:none; text-shadow:none; }
-  42% { transform:translateX(1px);  text-shadow:-1.5px 0 rgba(255,0,0,.65); }
-  48% { transform:none; text-shadow:0 0 5px rgba(255,20,20,.55); }
-  73% { transform:translateX(-.8px); text-shadow:1.5px 0 rgba(255,0,0,.6); }
+  42% { transform:translateX(1px);  text-shadow:-1.5px 0 rgba(var(--t-rgb,255,0,0),.65); }
+  48% { transform:none; text-shadow:0 0 5px rgba(var(--t-rgb,255,20,20),.55); }
+  73% { transform:translateX(-.8px); text-shadow:1.5px 0 rgba(var(--t-rgb,255,0,0),.6); }
   79% { transform:none; text-shadow:none; }
 }
 @media (prefers-reduced-motion: reduce){

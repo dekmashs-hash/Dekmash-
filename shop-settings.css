@@ -267,3 +267,20 @@ body.ss{ font-family:'Noto Sans Thai Looped','Noto Sans Lao',system-ui,sans-seri
 .ss-fs1{ font-size:18px; line-height:1.35; font-weight:600; color:#fff; max-width:100%; overflow-wrap:anywhere; }
 .ss-fs2{ font-size:14px; line-height:1.4; color:#b4b4bb; }
 .ss-font-note{ margin:14px 2px 0; font-size:12.5px; color:#7d7d84; }
+
+/* ปรับแต่งธีม & สี */
+.ss-th-body{ padding:6px 18px 22px; }
+.ss-th-field{ padding:20px 0 22px; border-top:1px solid #151515; }
+.ss-th-field:first-child{ border-top:0; }
+.ss-th-field > label{ display:block; margin-bottom:12px; font-size:15px; color:#d6d6da; }
+.ss-th-row{ display:flex; gap:12px; align-items:stretch; }
+.ss-th-sw{ position:relative; flex:0 0 auto; width:44px; height:44px; margin:0 !important; display:grid !important; place-items:center; border:1px solid #2a2a2a; border-radius:14px; background:#0a0a0a; cursor:pointer; box-sizing:content-box; padding:0 22px; }
+.ss-th-sw input{ position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; border:0; padding:0; }
+.ss-th-sw span{ display:block; width:100%; height:100%; border-radius:12px; background:#ff0001; pointer-events:none; }
+.ss-th-sw{ padding:0; width:88px; height:44px; }
+.ss-th-sw span{ width:64px; height:30px; }
+.ss-th-tx{ flex:1 1 auto; min-width:0; height:44px; padding:0 20px; box-sizing:border-box; font:inherit; font-size:17px; color:#fff; background:#0a0a0a; border:1px solid #2a2a2a; border-radius:14px; outline:none; transition:border-color .2s; }
+.ss-th-tx:focus{ border-color:#c42d1e; }
+.ss-th-sel{ position:relative; }
+.ss-th-sel select{ -webkit-appearance:none; appearance:none; width:100%; height:44px; padding:0 44px 0 20px; font:inherit; font-size:17px; color:#fff; background:#0a0a0a; border:1px solid #2a2a2a; border-radius:14px; outline:none; }
+.ss-th-sel::after{ content:""; position:absolute; right:18px; top:50%; width:8px; height:8px; margin-top:-6px; border:solid #8a8a91; border-width:0 2px 2px 0; transform:rotate(45deg); pointer-events:none; }
