@@ -4144,6 +4144,7 @@ async function handleSiteSettings(request, env) {
       transparent: h.transparent === true,
       alpha: Math.min(90, Math.max(0, Math.round(Number(h.alpha)) || 0)),
       font: /^[a-z0-9-]{1,24}$/.test(String(h.font)) ? String(h.font) : 'default',
+      theme: { main: hx(h.theme && h.theme.main, '#ff0001'), bg: hx(h.theme && h.theme.bg, '#000000'), mode: (h.theme && h.theme.mode === 'gradient') ? 'gradient' : 'solid' },
     };
   }
   if (body && body.recent_speed !== undefined) {
