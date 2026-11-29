@@ -69,23 +69,24 @@
     return pg(0);
   }
   function load() {
-    var c = db();
+    var c = db(), bad = [];
+    function sf(name, pr, dflt) { return Promise.resolve(pr).then(function (r) { if (Array.isArray(r)) return r; if (r && r.error) throw r.error; return r; }).catch(function (e) { console.error(name, e); bad.push(name + ': ' + (e && e.message || e)); return dflt; }); }
     return Promise.all([
-      all(function () { return c.from('products').select('*').order('created_at', { ascending: false }); }),
-      all(function () { return c.from('product_durations').select('*').order('sort_order', { ascending: true }); }),
-      all(function () { return c.from('product_codes').select('id,product_id,duration_id,code,is_used').order('id', { ascending: true }); }),
-      all(function () { return c.from('product_links').select('*').order('sort_order', { ascending: true }); }),
-      c.from('site_settings').select('*').eq('id', 1).limit(1)
+      sf('products', all(function () { return c.from('products').select('*').order('created_at', { ascending: false }); }), []),
+      sf('product_durations', all(function () { return c.from('product_durations').select('*').order('sort_order', { ascending: true }); }), []),
+      sf('product_codes', all(function () { return c.from('product_codes').select('id,product_id,duration_id,code,is_used').order('id', { ascending: true }); }), []),
+      sf('product_links', all(function () { return c.from('product_links').select('*').order('sort_order', { ascending: true }); }), []),
+      sf('site_settings', c.from('site_settings').select('*').eq('id', 1).limit(1), { data: [] })
     ]).then(function (r) {
       products = r[0]; durs = r[1]; codes = r[2]; links = r[3];
-      var s = (ck(r[4]).data || [])[0] || {};
+      var s = (r[4].data || [])[0] || {};
       cats = [1, 2, 3, 4].map(function (i) { return { i: i, name: String(s['category_' + i + '_name'] || '').trim(), desc: s['category_' + i + '_desc'] || '', img: s['category_' + i + '_image'] || '', on: s['category_' + i + '_enabled'] !== false }; });
       stk = {};
       codes.forEach(function (k) {
         var a = stk[k.product_id] || (stk[k.product_id] = { free: 0, used: 0, d: {} }), d = a.d[k.duration_id] || (a.d[k.duration_id] = { free: 0, used: 0 });
         if (k.is_used) { a.used++; d.used++; } else { a.free++; d.free++; }
       });
-      $('spErr').hidden = true;
+      var eb = $('spErr'); eb.textContent = bad.length ? 'โหลดข้อมูลไม่สำเร็จ — ' + bad.join(' | ') : ''; eb.hidden = !bad.length;
       renderProds(); renderCats();
     }).catch(showErr);
   }
@@ -394,6 +395,7 @@
     document.querySelectorAll('[data-close]').forEach(function (b) { b.addEventListener('click', closeM); });
     document.querySelectorAll('.mb-modal').forEach(function (m) { m.addEventListener('mousedown', function (e) { if (e.target === m) closeM(); }); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeM(); });
+    $('pmGrid').appendChild(el('div', 'pm-empty', 'กำลังโหลดข้อมูล...')); $('cList').appendChild(el('div', 'pm-empty', 'กำลังโหลดข้อมูล...'));
     api('/api/me').then(function (j) {
       if (!j || !j.loggedIn || !j.user || !j.user.isAdmin) { location.replace('index.html'); return; }
       loadShop(); load();
