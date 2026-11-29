@@ -156,22 +156,28 @@
     <div class="ss-card-body ss-hd-body">
       <div class="ss-field">
         <label id="ssHdLbl">แถบเมนูหัวเว็บ</label>
-        <div class="ss-sw-row ss-hd-row">
-          <div class="ss-sw-tx"><label id="ssHdL0">แบบเดิม</label><small>แถบดำเดิมของเว็บ</small></div>
-          <button class="ss-sw" type="button" role="switch" data-hd="classic" aria-checked="true" aria-labelledby="ssHdL0"><i></i></button>
+        <div class="ss-hd-opt" data-opt="classic">
+          <div class="ss-sw-row ss-hd-row">
+            <div class="ss-sw-tx"><label id="ssHdL0">แบบเดิม</label><small>แถบดำเดิมของเว็บ</small></div>
+            <button class="ss-sw" type="button" role="switch" data-hd="classic" aria-checked="false" aria-labelledby="ssHdL0"><i></i></button>
+          </div>
+          <div class="ss-hd-stage"><div class="hsp" id="ssHdPrev0"></div></div>
         </div>
-        <div class="ss-sw-row ss-hd-row">
-          <div class="ss-sw-tx"><label id="ssHdL1">แบบ A · เซรามิกขาว</label><small>ปุ่มนูน ช่องยอดเงินเว้า</small></div>
-          <button class="ss-sw" type="button" role="switch" data-hd="a" aria-checked="false" aria-labelledby="ssHdL1"><i></i></button>
+        <div class="ss-hd-opt" data-opt="a">
+          <div class="ss-sw-row ss-hd-row">
+            <div class="ss-sw-tx"><label id="ssHdL1">แบบ A · เซรามิกขาว</label><small>ปุ่มนูน ช่องยอดเงินเว้า</small></div>
+            <button class="ss-sw" type="button" role="switch" data-hd="a" aria-checked="false" aria-labelledby="ssHdL1"><i></i></button>
+          </div>
+          <div class="ss-hd-stage"><div class="hsp" id="ssHdPrevA"></div></div>
         </div>
-        <div class="ss-sw-row ss-hd-row">
-          <div class="ss-sw-tx"><label id="ssHdL2">แบบ B · แผ่นหนา</label><small>โลโก้สติกเกอร์ทะลุขอบ ปุ่มคีย์แคป</small></div>
-          <button class="ss-sw" type="button" role="switch" data-hd="b" aria-checked="false" aria-labelledby="ssHdL2"><i></i></button>
+        <div class="ss-hd-opt" data-opt="b">
+          <div class="ss-sw-row ss-hd-row">
+            <div class="ss-sw-tx"><label id="ssHdL2">แบบ B · แผ่นหนา</label><small>โลโก้สติกเกอร์ทะลุขอบ ปุ่มคีย์แคป</small></div>
+            <button class="ss-sw" type="button" role="switch" data-hd="b" aria-checked="false" aria-labelledby="ssHdL2"><i></i></button>
+          </div>
+          <div class="ss-hd-stage"><div class="hsp" id="ssHdPrevB"></div></div>
         </div>
-        <div class="ss-prev ss-hd-prev" aria-label="ตัวอย่างแถบเมนู">
-          <div class="ss-hd-stage"><div class="hsp" id="ssHdPrev"></div></div>
-          <span class="ss-prev-cap">ภาพจำลองบนหัวเว็บ</span>
-        </div>
+        <span class="ss-prev-cap ss-hd-cap">ภาพจำลองบนหัวเว็บ · แตะสวิตช์เพื่อเลือกแบบ</span>
         <div class="ss-hd-opts" id="ssHdOpts" hidden>
           <div class="ss-sw-row ss-hd-row">
             <div class="ss-sw-tx"><label for="ssHdBg">สีพื้นหลังแถบ</label><small id="ssHdBgHint">แตะวงสีเพื่อเลือก</small></div>
@@ -183,7 +189,7 @@
           </div>
           <div id="ssHdAlphaBox" hidden>
             <div class="ss-range-top"><span>ความโปร่งใส <small class="ss-ann-hint">(ทึบ ← → ใส)</small></span><b id="ssHdAlphaPct">35%</b></div>
-            <div class="ss-range-wrap"><input id="ssHdAlpha" class="ss-range" type="range" min="0" max="90" step="1" value="35" aria-label="ปรับความโปร่งใสพื้นหลังแถบ"/></div>
+            <div class="ss-hd-slide"><input id="ssHdAlpha" class="ss-slider" type="range" min="0" max="90" step="1" value="35" aria-label="ปรับความโปร่งใสพื้นหลังแถบ"/></div>
           </div>
         </div>
       </div>

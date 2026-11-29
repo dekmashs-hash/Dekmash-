@@ -252,32 +252,41 @@
     s: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#e6e6e8" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
     m: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#e6e6e8" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>'
   };
+  function hdPaintAll() {
+    [['ssHdPrev0', 'classic'], ['ssHdPrevA', 'a'], ['ssHdPrevB', 'b']].forEach(function (p) {
+      var el = $(p[0]); if (!el) return;
+      var c = {}; for (var k in hdCfg) c[k] = hdCfg[k]; c.style = p[1];
+      HeaderStyle.paint(el, c);
+    });
+  }
+  function hdFill() { var r = $('ssHdAlpha'); r.style.setProperty('--p', (r.value / 90 * 100) + '%'); }
   function renderHd() {
-    var prev = $('ssHdPrev'); if (!prev) return;
+    if (!$('ssHdPrevA')) return;
     var im = document.querySelector('#spLogo img'), nm = (shopName || 'DEK MASH').replace(/[<>&"]/g, '');
-    prev.innerHTML = '<div class="brand"><div class="logo">' + (im ? '<img alt="" src="' + im.getAttribute('src') + '">' : '<b>' + nm.charAt(0).toUpperCase() + '</b>') + '</div><span class="brand-name">' + nm + '</span></div>' +
+    var inner = '<div class="brand"><div class="logo">' + (im ? '<img alt="" src="' + im.getAttribute('src') + '">' : '<b>' + nm.charAt(0).toUpperCase() + '</b>') + '</div><span class="brand-name">' + nm + '</span></div>' +
       '<div class="hdr-actions"><span class="hdr-btn hdr-bal">' + HD_SVG.w + '<span>17K</span></span><span class="hdr-btn hdr-icon">' + HD_SVG.s + '</span><span class="hdr-btn hdr-icon login-btn">' + HD_SVG.m + '</span></div>';
-    HeaderStyle.paint(prev, hdCfg);
-    document.querySelectorAll('[data-hd]').forEach(function (b) { b.setAttribute('aria-checked', String(b.getAttribute('data-hd') === hdCfg.style)); });
+    ['ssHdPrev0', 'ssHdPrevA', 'ssHdPrevB'].forEach(function (id) { $(id).innerHTML = inner; });
+    hdPaintAll();
+    document.querySelectorAll('[data-hd]').forEach(function (b) { var on = b.getAttribute('data-hd') === hdCfg.style; b.setAttribute('aria-checked', String(on)); var o = b.closest('.ss-hd-opt'); if (o) o.classList.toggle('on', on); });
     var on = hdCfg.style !== 'classic'; $('ssHdOpts').hidden = !on;
     $('ssHdBg').value = hdCfg.style === 'b' ? hdCfg.bgB : hdCfg.bgA;
     $('ssHdBgHint').textContent = hdCfg.style === 'b' ? 'สีของแบบ B (แต่ละแบบจำสีของตัวเองไว้)' : 'สีของแบบ A (แต่ละแบบจำสีของตัวเองไว้)';
     $('ssHdTr').setAttribute('aria-checked', String(hdCfg.transparent));
     $('ssHdAlphaBox').hidden = !hdCfg.transparent;
-    $('ssHdAlpha').value = hdCfg.alpha; $('ssHdAlphaPct').textContent = hdCfg.alpha + '%';
+    $('ssHdAlpha').value = hdCfg.alpha; $('ssHdAlphaPct').textContent = hdCfg.alpha + '%'; hdFill();
   }
   function initHd() {
-    if (!$('ssHdPrev')) return;
+    if (!$('ssHdPrevA')) return;
     document.querySelectorAll('[data-hd]').forEach(function (b) {
       b.addEventListener('click', function () {
         var v = b.getAttribute('data-hd');
         hdCfg.style = (v === hdCfg.style) ? 'classic' : v; hdLoaded = true; renderHd();
       });
     });
-    $('ssHdBg').addEventListener('input', function () { hdCfg[hdCfg.style === 'b' ? 'bgB' : 'bgA'] = this.value; hdLoaded = true; HeaderStyle.paint($('ssHdPrev'), hdCfg); });
+    $('ssHdBg').addEventListener('input', function () { hdCfg[hdCfg.style === 'b' ? 'bgB' : 'bgA'] = this.value; hdLoaded = true; hdPaintAll(); });
     $('ssHdReset').addEventListener('click', function () { var k = hdCfg.style === 'b' ? 'bgB' : 'bgA'; hdCfg[k] = HeaderStyle.DEF[k]; hdLoaded = true; renderHd(); });
     $('ssHdTr').addEventListener('click', function () { hdCfg.transparent = !hdCfg.transparent; hdLoaded = true; renderHd(); });
-    $('ssHdAlpha').addEventListener('input', function () { hdCfg.alpha = +this.value; $('ssHdAlphaPct').textContent = this.value + '%'; hdLoaded = true; HeaderStyle.paint($('ssHdPrev'), hdCfg); });
+    $('ssHdAlpha').addEventListener('input', function () { hdCfg.alpha = +this.value; $('ssHdAlphaPct').textContent = this.value + '%'; hdLoaded = true; hdFill(); hdPaintAll(); });
     renderHd();
   }
 

@@ -227,3 +227,19 @@ body.ss{ font-family:'Noto Sans Thai Looped','Noto Sans Lao',system-ui,sans-seri
 .ss-hd-color{ display:flex; align-items:center; gap:10px; }
 .ss-hd-color input[type="color"]{ width:46px; height:36px; padding:2px; border:1px solid #2c2c2c; border-radius:10px; background:#141416; cursor:pointer; }
 .ss-hd-reset{ width:auto !important; padding:0 12px !important; height:36px; font-size:13px; }
+
+/* ตัวเลือกแถบเมนู: การ์ดละแบบ มีภาพจำลองของตัวเอง */
+.ss-hd-opt{ margin-top:12px; padding:2px 12px 12px; border:1px solid #1f1f22; border-radius:16px; background:#0a0a0a; transition:border-color .25s, box-shadow .25s; }
+.ss-hd-opt.on{ border-color:#c42d1e; box-shadow:0 0 14px rgba(192,40,27,.3); }
+.ss-hd-opt .ss-hd-row{ margin-top:10px; margin-bottom:10px; }
+.ss-hd-opt .ss-hd-stage{ padding:12px 12px 18px; overflow:visible; }
+.ss-hd-cap{ margin-left:4px; }
+/* แถบเลื่อนความโปร่งใส (ใหม่ — มีปุ่มลากให้เห็น แถบสีขึ้นตามค่า) */
+.ss-hd-slide{ padding:6px 0 4px; }
+.ss-slider{ -webkit-appearance:none; appearance:none; display:block; width:100%; height:32px; margin:0; background:transparent; outline:none; touch-action:pan-y; --p:35%; }
+.ss-slider::-webkit-slider-runnable-track{ height:8px; border-radius:8px; background:linear-gradient(90deg,#8f1a10,#ff1a1b var(--p),#222 var(--p)); }
+.ss-slider::-webkit-slider-thumb{ -webkit-appearance:none; width:26px; height:26px; margin-top:-9px; border-radius:50%; background:#fff; border:3px solid #e0392a; box-shadow:0 2px 8px rgba(0,0,0,.6); }
+.ss-slider::-moz-range-track{ height:8px; border-radius:8px; background:#222; }
+.ss-slider::-moz-range-progress{ height:8px; border-radius:8px; background:#ff1a1b; }
+.ss-slider::-moz-range-thumb{ width:20px; height:20px; border-radius:50%; background:#fff; border:3px solid #e0392a; box-shadow:0 2px 8px rgba(0,0,0,.6); }
+.ss-slider:active::-webkit-slider-thumb{ transform:scale(1.12); }
