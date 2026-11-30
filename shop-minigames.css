@@ -10,10 +10,8 @@ body{margin:0;background:var(--bg);color:#fff;font:15px 'IBM Plex Sans Thai','No
 .mg-back svg{width:20px;height:20px}
 .mg-err{margin-bottom:14px;padding:12px 14px;border-radius:14px;border:1px solid #5a1410;background:#1a0503;color:#ff8a78;font-size:14px}
 .mg-list{display:grid;gap:10px}
-.mg-row{position:relative;display:flex;align-items:center;gap:13px;padding:14px;border-radius:18px;border:1px solid var(--line);background:var(--card);cursor:pointer;transition:border-color .25s,background .25s}
+.mg-row{position:relative;display:block;overflow:hidden;padding:0;border-radius:20px;border:1px solid var(--line);background:var(--card);cursor:pointer;transition:border-color .25s,background .25s}
 .mg-row.on{border-color:#3a0f0a;background:linear-gradient(180deg,#140403,#0a0a0a)}
-.mg-ic{width:46px;height:46px;border-radius:14px;background:#141414;display:grid;place-items:center;font-size:23px;flex:none;transition:filter .25s,opacity .25s}
-.mg-row:not(.on) .mg-ic{filter:grayscale(1);opacity:.55}
 .mg-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .mg-tx b{font-size:16px;font-weight:600}
 .mg-tx small{color:var(--dim);font-size:13px}
@@ -30,3 +28,19 @@ body{margin:0;background:var(--bg);color:#fff;font:15px 'IBM Plex Sans Thai','No
 .mg-toast{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translate(-50%,20px);padding:11px 18px;border-radius:99px;background:#1b1b1d;border:1px solid #2c2c30;font-size:14px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
 .mg-toast.on{opacity:1;transform:translate(-50%,0)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* การ์ดตัวเลือก: ภาพจำลองเกมด้านบน + ไอคอน/ชื่อ/สวิตช์ด้านล่าง */
+.mg-prev{--k:.7667;display:block;aspect-ratio:auto;height:230px;border-radius:0;border:0;border-bottom:1px solid #1f1f1f;box-shadow:none;transition:filter .35s}
+.mg-prev:active{transform:none}
+.mg-prev .mgh-stage{left:50%;margin-left:-150px;transform-origin:50% 0}
+.mg-prev::after{z-index:-1}
+.mg-row:not(.on) .mg-prev{filter:grayscale(1) brightness(.45)}
+.mg-row:not(.on) .mg-prev *,.mg-row:not(.on) .mg-prev::before,.mg-row:not(.on) .mg-prev::after{animation-play-state:paused!important}
+.mg-prev::before{will-change:transform}
+.mg-st{position:absolute;right:10px;top:10px;z-index:3}
+.mg-row::after{content:"ปิดอยู่";position:absolute;right:12px;top:12px;z-index:3;padding:4px 11px;border-radius:99px;background:rgba(0,0,0,.7);border:1px solid #3a3a3e;color:#b4b4b9;font-size:12px;font-weight:600;letter-spacing:.2px}
+.mg-row.on::after{content:"เปิดอยู่";background:rgba(20,4,3,.78);border-color:#7a1b12;color:#ff8a78}
+.mg-bar{display:flex;align-items:center;gap:13px;padding:14px}
+.mg-ic{width:46px;height:46px;border-radius:14px;background:#141414;border:1px solid #232326;display:grid;place-items:center;flex:none;color:#6a6a70;transition:color .25s,background .25s,border-color .25s,box-shadow .25s}
+.mg-ic svg{width:25px;height:25px;display:block}
+.mg-row.on .mg-ic{color:#ff6a55;background:#1a0504;border-color:#4a120c;box-shadow:0 0 16px -4px rgba(255,59,36,.45)}
