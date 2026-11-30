@@ -132,6 +132,9 @@ async function route(request, env, ctx) {
     if (url.pathname === '/api/public/minigames' || url.pathname === '/api/admin/minigames') {
       return handleMinigames(request, env, url);
     }
+    if (url.pathname === '/api/public/wheel' || url.pathname === '/api/admin/wheel') {
+      return handleWheel(request, env, url);
+    }
     if (url.pathname === '/api/admin/home-stats') {
       return handleHomeStats(request, env);
     }
@@ -574,6 +577,129 @@ async function handleMinigames(request, env, url) {
     const cur = (await readMinigames(env)).games;
     for (const k of MG_KEYS) if (typeof body[k] === 'boolean') cur[k] = body[k];
     const out = await writeMinigames(env, cur, user.username || user.email || null);
+    if (!out) return json({ error: 'ບັນທຶກບໍ່ໄດ້ ກະລຸນາລອງໃໝ່ອີກຄັ້ງ' }, 502);
+    return noStore(json(out));
+  }
+  return json({ error: 'Method not allowed' }, 405);
+}
+
+/* ---------- วงล้อนำโชค: ตั้งค่ารางวัล 8 ช่อง (รูป/ข้อความ/% โอกาส) + ความเร็วหมุน ----------
+   เก็บใน site_settings (key = 'wheel_config') + KV (SESSIONS 'wheel:cfg') เป็นตัวสำรอง — แยกจากสวิตช์เปิด/ปิดเกม
+   - GET  /api/public/wheel -> { wheel: { prizes: [8 ช่อง], speed } | null }   (หน้า minigame.html ใช้)
+   - GET  /api/admin/wheel  -> { wheel, consistency }                          (เฉพาะแอดมิน)
+   - POST /api/admin/wheel  -> body { prizes: [{ name, s, w, img }] x8, speed }   (เฉพาะแอดมิน)
+   img = data URL (png/jpeg/webp) หรือ '' = ไม่ใส่รูป · w = เปอร์เซ็นต์ 0-100 · speed = 1-10 */
+const WH_DB_KEY = 'wheel_config';
+const WH_KV_KEY = 'wheel:cfg';
+const WH_SLOTS = 8;
+const WH_IMG_MAX = 140000;
+const WH_IMG_RE = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/;
+
+/* คืน config ที่สะอาดแล้ว หรือ null ถ้าข้อมูลไม่ถูกต้อง */
+function whNormalize(v) {
+  if (!v || typeof v !== 'object' || !Array.isArray(v.prizes) || v.prizes.length !== WH_SLOTS) return null;
+  const prizes = [];
+  let sum = 0;
+  for (const p of v.prizes) {
+    if (!p || typeof p !== 'object') return null;
+    const w = Number(p.w);
+    if (!Number.isFinite(w) || w < 0 || w > 100) return null;
+    const img = typeof p.img === 'string' ? p.img : '';
+    if (img && (img.length > WH_IMG_MAX || !WH_IMG_RE.test(img))) return null;
+    const wr = Math.round(w * 100) / 100;
+    sum += wr;
+    prizes.push({
+      name: String(p.name == null ? '' : p.name).trim().slice(0, 40),
+      s: String(p.s == null ? '' : p.s).trim().slice(0, 14),
+      w: wr,
+      img,
+    });
+  }
+  if (!(sum > 0)) return null;
+  let speed = Math.round(Number(v.speed));
+  if (!Number.isFinite(speed)) speed = 6;
+  speed = Math.min(10, Math.max(1, speed));
+  return { prizes, speed };
+}
+
+async function readWheel(env) {
+  if (maintSupabaseReady(env)) {
+    try {
+      const base = env.SUPABASE_URL.replace(/\/$/, '');
+      const res = await fetch(`${base}/rest/v1/site_settings?key=eq.${WH_DB_KEY}&select=value&limit=1`, {
+        headers: maintSupabaseHeaders(env), signal: AbortSignal.timeout(2500),
+      });
+      if (res.ok) {
+        const rows = await res.json();
+        const row = Array.isArray(rows) ? rows[0] : null;
+        const cfg = row && row.value ? whNormalize(row.value) : null;
+        if (cfg) return { wheel: cfg, source: 'db' };
+      }
+    } catch (err) {
+      console.error('read wheel from db failed:', err);
+    }
+  }
+  try {
+    const raw = await env.SESSIONS.get(WH_KV_KEY);
+    if (raw) {
+      const cfg = whNormalize(JSON.parse(raw));
+      if (cfg) return { wheel: cfg, source: 'kv' };
+    }
+  } catch (err) {
+    console.error('read wheel from kv failed:', err);
+  }
+  return { wheel: null, source: 'none' };
+}
+
+/* บันทึก: คืน { wheel, consistency } หรือ null ถ้าบันทึกไม่ได้ */
+async function writeWheel(env, cfg, by) {
+  const at = new Date().toISOString();
+  let dbOk = false;
+  let tableMissing = !maintSupabaseReady(env);
+  if (maintSupabaseReady(env)) {
+    try {
+      const base = env.SUPABASE_URL.replace(/\/$/, '');
+      const res = await fetch(`${base}/rest/v1/site_settings?on_conflict=key`, {
+        method: 'POST',
+        headers: maintSupabaseHeaders(env, { 'content-type': 'application/json', prefer: 'resolution=merge-duplicates,return=minimal' }),
+        body: JSON.stringify([{ key: WH_DB_KEY, value: Object.assign({}, cfg, { by, at }), updated_at: at }]),
+        signal: AbortSignal.timeout(6000),
+      });
+      if (res.ok) dbOk = true;
+      else {
+        console.error('write wheel to db failed:', res.status, await res.text());
+        if (res.status === 404) tableMissing = true;
+      }
+    } catch (err) {
+      console.error('write wheel to db failed:', err);
+    }
+    if (!dbOk && !tableMissing) return null;
+  }
+  let kvOk = false;
+  try { await env.SESSIONS.put(WH_KV_KEY, JSON.stringify(cfg)); kvOk = true; } catch (err) { console.error('write wheel to kv failed:', err); }
+  if (!dbOk && !kvOk) return null;
+  return { wheel: cfg, consistency: dbOk ? 'strong' : 'eventual' };
+}
+
+async function handleWheel(request, env, url) {
+  const noStore = (res) => { res.headers.set('Cache-Control', 'no-store'); return res; };
+  if (url.pathname === '/api/public/wheel') {
+    if (request.method !== 'GET') return json({ error: 'Method not allowed' }, 405);
+    const r = await readWheel(env);
+    return noStore(json({ wheel: r.wheel }));
+  }
+  const user = await getSessionUserSafe(request, env);
+  if (!user || !user.isAdmin) return json({ error: 'ບໍ່ມີສິດເຂົ້າເຖິງ — ຕ້ອງລ໋ອກອິນເປັນແອດມິນກ່ອນ' }, 403);
+  if (request.method === 'GET') {
+    const r = await readWheel(env);
+    return noStore(json({ wheel: r.wheel, consistency: r.source === 'db' ? 'strong' : 'eventual' }));
+  }
+  if (request.method === 'POST') {
+    let body;
+    try { body = await request.json(); } catch { body = null; }
+    const cfg = whNormalize(body);
+    if (!cfg) return json({ error: 'ຂໍ້ມູນບໍ່ຖືກຕ້ອງ (ກວດ % ລວມ ແລະ ຮູບ)' }, 400);
+    const out = await writeWheel(env, cfg, user.username || user.email || null);
     if (!out) return json({ error: 'ບັນທຶກບໍ່ໄດ້ ກະລຸນາລອງໃໝ່ອີກຄັ້ງ' }, 502);
     return noStore(json(out));
   }
