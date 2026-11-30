@@ -128,6 +128,10 @@ async function route(request, env, ctx) {
       return handleSiteSettings(request, env);
     }
     // ส่งรูปโลโก้ (ต้นฉบับ/ปัจจุบัน) ให้หน้าตั้งค่าผ่านโดเมนเดียวกัน — กัน CORS ทำให้ปรับขนาดไม่ได้
+    // มินิเกม: สวิตช์เปิด/ปิดแต่ละเกม (public อ่านอย่างเดียว / แอดมินอ่าน+บันทึก)
+    if (url.pathname === '/api/public/minigames' || url.pathname === '/api/admin/minigames') {
+      return handleMinigames(request, env, url);
+    }
     if (url.pathname === '/api/admin/home-stats') {
       return handleHomeStats(request, env);
     }
@@ -475,6 +479,105 @@ async function handleMaintenanceStatus(request, env) {
   const res = json({ on: s.on, blocked });
   res.headers.set('Cache-Control', 'no-store');
   return res;
+}
+
+/* ---------- มินิเกม: สวิตช์เปิด/ปิดแต่ละเกม ----------
+   เก็บใน site_settings (key = 'minigames') แบบเดียวกับ maintenance + KV (SESSIONS 'minigames:cfg') เป็นตัวสำรอง
+   - GET  /api/public/minigames -> { games: { wheel, reel, box, scratch } }   (public — หน้า minigame.html ใช้)
+   - GET  /api/admin/minigames  -> { games, consistency }                    (เฉพาะแอดมิน)
+   - POST /api/admin/minigames  -> body { wheel?, reel?, box?, scratch? } true/false (เฉพาะแอดมิน)
+   ค่าเริ่มต้น = เปิดทุกเกม */
+const MG_KEYS = ['wheel', 'reel', 'box', 'scratch'];
+const MG_DB_KEY = 'minigames';
+const MG_KV_KEY = 'minigames:cfg';
+
+function mgNormalize(v) {
+  const o = {};
+  for (const k of MG_KEYS) o[k] = !(v && v[k] === false);
+  return o;
+}
+
+async function readMinigames(env) {
+  if (maintSupabaseReady(env)) {
+    try {
+      const base = env.SUPABASE_URL.replace(/\/$/, '');
+      const res = await fetch(`${base}/rest/v1/site_settings?key=eq.${MG_DB_KEY}&select=value&limit=1`, {
+        headers: maintSupabaseHeaders(env), signal: AbortSignal.timeout(2500),
+      });
+      if (res.ok) {
+        const rows = await res.json();
+        const row = Array.isArray(rows) ? rows[0] : null;
+        if (row && row.value) return { games: mgNormalize(row.value), source: 'db' };
+      }
+    } catch (err) {
+      console.error('read minigames from db failed:', err);
+    }
+  }
+  try {
+    const raw = await env.SESSIONS.get(MG_KV_KEY);
+    if (raw) return { games: mgNormalize(JSON.parse(raw)), source: 'kv' };
+  } catch (err) {
+    console.error('read minigames from kv failed:', err);
+  }
+  return { games: mgNormalize(null), source: 'none' };
+}
+
+/* บันทึก: คืน { games, consistency } หรือ null ถ้าบันทึกไม่ได้ */
+async function writeMinigames(env, games, by) {
+  const at = new Date().toISOString();
+  let dbOk = false;
+  let tableMissing = !maintSupabaseReady(env);
+  if (maintSupabaseReady(env)) {
+    try {
+      const base = env.SUPABASE_URL.replace(/\/$/, '');
+      const res = await fetch(`${base}/rest/v1/site_settings?on_conflict=key`, {
+        method: 'POST',
+        headers: maintSupabaseHeaders(env, { 'content-type': 'application/json', prefer: 'resolution=merge-duplicates,return=minimal' }),
+        body: JSON.stringify([{ key: MG_DB_KEY, value: Object.assign({}, games, { by, at }), updated_at: at }]),
+        signal: AbortSignal.timeout(4000),
+      });
+      if (res.ok) dbOk = true;
+      else {
+        console.error('write minigames to db failed:', res.status, await res.text());
+        if (res.status === 404) tableMissing = true;
+      }
+    } catch (err) {
+      console.error('write minigames to db failed:', err);
+    }
+    if (!dbOk && !tableMissing) return null;
+  }
+  let kvOk = false;
+  try { await env.SESSIONS.put(MG_KV_KEY, JSON.stringify(games)); kvOk = true; } catch (err) { console.error('write minigames to kv failed:', err); }
+  if (!dbOk && !kvOk) return null;
+  return { games, consistency: dbOk ? 'strong' : 'eventual' };
+}
+
+async function handleMinigames(request, env, url) {
+  const noStore = (res) => { res.headers.set('Cache-Control', 'no-store'); return res; };
+  if (url.pathname === '/api/public/minigames') {
+    if (request.method !== 'GET') return json({ error: 'Method not allowed' }, 405);
+    const r = await readMinigames(env);
+    return noStore(json({ games: r.games }));
+  }
+  const user = await getSessionUserSafe(request, env);
+  if (!user || !user.isAdmin) return json({ error: 'ບໍ່ມີສິດເຂົ້າເຖິງ — ຕ້ອງລ໋ອກອິນເປັນແອດມິນກ່ອນ' }, 403);
+  if (request.method === 'GET') {
+    const r = await readMinigames(env);
+    return noStore(json({ games: r.games, consistency: r.source === 'db' ? 'strong' : 'eventual' }));
+  }
+  if (request.method === 'POST') {
+    let body;
+    try { body = await request.json(); } catch { body = null; }
+    if (!body || typeof body !== 'object' || !MG_KEYS.some((k) => typeof body[k] === 'boolean')) {
+      return json({ error: 'ຂໍ້ມູນບໍ່ຖືກຕ້ອງ' }, 400);
+    }
+    const cur = (await readMinigames(env)).games;
+    for (const k of MG_KEYS) if (typeof body[k] === 'boolean') cur[k] = body[k];
+    const out = await writeMinigames(env, cur, user.username || user.email || null);
+    if (!out) return json({ error: 'ບັນທຶກບໍ່ໄດ້ ກະລຸນາລອງໃໝ່ອີກຄັ້ງ' }, 502);
+    return noStore(json(out));
+  }
+  return json({ error: 'Method not allowed' }, 405);
 }
 
 const MAINTENANCE_HTML = `<!doctype html>
