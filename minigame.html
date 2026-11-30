@@ -1,4 +1,14 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+/* วงล้อ: ราคา/ยอดเงิน/แถบการันตี (แอดมินตั้งที่ shop-minigames.html) */
+.winfo{margin-top:12px;text-align:center;color:#55555a;font-size:13px;line-height:1.55}
+.winfo b{color:#151515;font-weight:700}
+.wi-bar{height:8px;max-width:320px;margin:8px auto 6px;border-radius:8px;background:#d4d4d0;overflow:hidden}
+.wi-bar i{display:block;height:100%;width:0;border-radius:8px;background:linear-gradient(90deg,#3a3a3a,#151515);transition:width .6s cubic-bezier(.3,.9,.3,1)}
+.wi-pity.ready .wi-bar i{background:linear-gradient(90deg,#ff3b24,#bb1100)}
+.wi-pity.ready #wiTxt{color:#a10f00;font-weight:700}
+.wi-msg{margin:10px auto 0;max-width:340px;padding:9px 12px;border-radius:12px;background:#fff1ee;border:1px solid #f0b8ae;color:#a10f00;font-weight:600}
+.wi-msg a{color:#151515;text-decoration:underline;margin-left:6px;white-space:nowrap}
+</style></head><body>
 <script>document.documentElement.classList.add("mg-wait");setTimeout(function(){document.documentElement.classList.remove("mg-wait")},4000);</script>
 <title>มินิเกมลุ้นรางวัล</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -438,6 +448,11 @@ html.mg-wait .tabs,html.mg-wait .panel{visibility:hidden}
       </div>
     </div>
     <button class="play" id="wPlay" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg><span>หมุนวงล้อ</span></button>
+    <div class="winfo" id="wInfo" hidden>
+      <div id="wiPrice"></div>
+      <div class="wi-pity" id="wiPity" hidden><div class="wi-bar"><i id="wiFill"></i></div><span id="wiTxt"></span></div>
+      <div class="wi-msg" id="wiMsg" role="alert" hidden></div>
+    </div>
   </section>
 
   <!-- สุ่มเลื่อน -->
@@ -525,6 +540,7 @@ html.mg-wait .tabs,html.mg-wait .panel{visibility:hidden}
   /* วงล้อมีชุดรางวัลของตัวเอง (WP) — แอดมินตั้งรูป/ข้อความ/% ได้ที่หน้า shop-minigames.html ส่วนเกมอื่นยังใช้ P เหมือนเดิม */
   var WP = P.slice(0, 8).map(function (p) { return { name: p.name, s: p.s, t: p.t, w: p.w, i: p.i, img: '' }; });
   var SPEED = 6;
+  var WCFG = { price: 0, pity: { on: false, every: 0, slots: [] } }, WLOG = false; /* ราคาต่อครั้ง + การันตี (มาจากแอดมิน) / WLOG = ล็อกอินอยู่ไหม */
   function pickW() { var tot = WP.reduce(function (a, p) { return a + p.w; }, 0), r = Math.random() * tot; for (var k = 0; k < WP.length; k++) { r -= WP[k].w; if (r < 0) return k; } return 0; }
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function fmtPct(x) { var r = Math.round(x * 10) / 10; return (r % 1 === 0 ? String(r) : r.toFixed(1)) + '%'; }
@@ -552,7 +568,10 @@ html.mg-wait .tabs,html.mg-wait .panel{visibility:hidden}
     $('odds').innerHTML = list.map(function (p, k) { return k; }).sort(function (a, b) { return list[b].w - list[a].w; }).map(function (k) {
       var p = list[k]; return '<tr style="--c:' + col(p) + '"><td><span class="nm"><span>' + esc(p.name) + '</span></span></td><td>' + fmtPct(p.w / tot * 100) + '</td></tr>';
     }).join('');
-    $('oddsNote').textContent = (list === WP ? 'วงล้อสุ่มจากอัตรานี้' : 'สุ่มแบบเลื่อน การ์ด และบัตรขูดสุ่มจากอัตรานี้ชุดเดียวกัน') + ' ผลแต่ละครั้งไม่ขึ้นกับครั้งก่อน ตัวเลขรวมกันได้ 100%';
+    var pt = list === WP && WCFG.pity.on ? WCFG.pity : null;
+    var bigs = pt ? pt.slots.map(function (k) { return WP[k] && WP[k].name; }).filter(Boolean).join(' / ') : '';
+    $('oddsNote').textContent = (list === WP ? 'วงล้อสุ่มจากอัตรานี้' : 'สุ่มแบบเลื่อน การ์ด และบัตรขูดสุ่มจากอัตรานี้ชุดเดียวกัน') +
+      (pt ? ' · การันตี: หมุนครบ ' + pt.every + ' ครั้งโดยยังไม่ได้ ' + bigs + ' ครั้งที่ ' + pt.every + ' จะได้แน่นอน (นับแยกแต่ละบัญชี)' : ' ผลแต่ละครั้งไม่ขึ้นกับครั้งก่อน') + ' ตัวเลขรวมกันได้ 100%';
   }
   var hist = [];
   function addHist(p) {
@@ -661,6 +680,9 @@ html.mg-wait .tabs,html.mg-wait .panel{visibility:hidden}
       t.t = pc < 1 ? 3 : pc <= 5 ? 2 : pc <= 15 ? 1 : 0;
     });
     SPEED = Math.min(10, Math.max(1, Math.round(+c.speed || 6)));
+    WCFG.price = Math.max(0, Math.round(+c.price || 0));
+    var pt = c.pity || {}, sl = Array.isArray(pt.slots) ? pt.slots.filter(function (n) { return n >= 0 && n < WP.length; }) : [];
+    WCFG.pity = { on: pt.on === true && sl.length > 0, every: Math.max(2, Math.round(+pt.every || 0)), slots: sl };
     return true;
   }
   /* ความเร็ว 1-10: ช้าสุด ~9.5 วินาที · เร็วสุด ~2.5 วินาที (ค่า 6 = 5.6 วินาที เท่าเดิม) */
@@ -668,9 +690,61 @@ html.mg-wait .tabs,html.mg-wait .panel{visibility:hidden}
   function spinTurns() { return Math.round(4 + SPEED * 0.5); }
 
   var rot = 0, wheel = $('wheel'), ptr = $('ptr'), hub = $('hub');
+  /* มีราคา/การันตี = ให้เซิร์ฟเวอร์สุ่ม+หักเงิน (กันโกง) · ไม่มี = สุ่มในเครื่องเหมือนเดิม */
+  function needServer() { return WCFG.price > 0 || WCFG.pity.on; }
+  function money(n) { return '\u20ad' + Number(n || 0).toLocaleString('en-US'); }
+  function wMsg(t, link) {
+    var m = $('wiMsg'); if (!t) { m.hidden = true; m.textContent = ''; return; }
+    m.textContent = t;
+    if (link) { var a = document.createElement('a'); a.href = link.href; a.textContent = link.text; m.appendChild(a); }
+    m.hidden = false; $('wInfo').hidden = false;
+  }
+  function wInfo(st) {
+    var box = $('wInfo'), pr = WCFG.price, pt = WCFG.pity;
+    $('wPlay').querySelector('span').textContent = pr > 0 ? 'หมุนวงล้อ · ' + money(pr) : 'หมุนวงล้อ';
+    box.hidden = !(pr > 0 || pt.on || !$('wiMsg').hidden);
+    var h = '';
+    if (pr > 0) { h = 'ราคา <b>' + money(pr) + '</b> / ครั้ง'; if (st && st.balance != null) h += ' · ยอดคงเหลือ <b>' + money(st.balance) + '</b>'; }
+    $('wiPrice').innerHTML = h;
+    var pe = $('wiPity'); pe.hidden = !pt.on;
+    if (pt.on) {
+      var left = st && st.pity && st.pity.on ? st.pity.left : null;
+      if (left == null) { $('wiFill').style.width = '0%'; $('wiTxt').textContent = 'การันตีรางวัลใหญ่ทุก ' + pt.every + ' ครั้ง' + (WLOG ? '' : ' · เข้าสู่ระบบเพื่อสะสมครั้ง'); pe.classList.remove('ready'); }
+      else {
+        $('wiFill').style.width = Math.max(0, Math.min(100, (pt.every - left) / pt.every * 100)) + '%';
+        pe.classList.toggle('ready', left <= 1);
+        $('wiTxt').textContent = left <= 1 ? 'ครั้งต่อไปได้รางวัลใหญ่แน่นอน!' : 'การันตีรางวัลใหญ่ในอีก ' + left + ' ครั้ง';
+      }
+    }
+  }
+  function wApi(method) {
+    return fetch('/api/wheel/spin', { method: method, credentials: 'same-origin', cache: 'no-store' })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) { var e = new Error(j.error || 'error'); e.code = j.code || ''; throw e; } return j; }); });
+  }
+  function wLoad() {
+    if (!needServer()) { wInfo(null); return; }
+    wApi('GET').then(function (j) { WLOG = !!j.loggedIn; wInfo(j); if (!WLOG) wMsg('เข้าสู่ระบบก่อนถึงจะหมุนได้', { href: 'login.html?next=minigame.html', text: 'เข้าสู่ระบบ' }); })
+      .catch(function () { wInfo(null); });
+  }
+  function wFail(e) {
+    var c = e && e.code;
+    if (c === 'LOGIN') wMsg('กรุณาเข้าสู่ระบบก่อนหมุน', { href: 'login.html?next=minigame.html', text: 'เข้าสู่ระบบ' });
+    else if (c === 'NO_BALANCE') wMsg('ยอดเงินไม่พอสำหรับหมุน', { href: 'topup.html', text: 'เติมเงิน' });
+    else if (c === 'OFF') wMsg('ขณะนี้ปิดวงล้ออยู่');
+    else if (c === 'BUSY' || c === 'TOO_FAST') wMsg('รอสักครู่แล้วกดหมุนอีกครั้ง');
+    else if (c === 'CHARGE_FAILED') wMsg('หักเงินไม่สำเร็จ กรุณาลองใหม่อีกครั้ง');
+    else wMsg('เชื่อมต่อไม่ได้ กรุณาลองใหม่อีกครั้ง');
+  }
   function spinWheel() {
-    if (busy) return; lock(true); $('wPlay').disabled = true; $('wbox').classList.add('spinning');
-    var k = pickW(), jit = (Math.random() - .5) * SEG * 0.7;
+    if (busy) return;
+    if (!needServer()) { runSpin(pickW()); return; }
+    lock(true); $('wPlay').disabled = true; wMsg('');
+    wApi('POST').then(function (j) { WLOG = true; runSpin(j.index, j); })
+      .catch(function (e) { lock(false); $('wPlay').disabled = false; wFail(e); });
+  }
+  function runSpin(k, srv) {
+    lock(true); $('wPlay').disabled = true; $('wbox').classList.add('spinning');
+    var jit = (Math.random() - .5) * SEG * 0.7;
     var want = ((-k * SEG + jit) % 360 + 360) % 360, m = ((rot % 360) + 360) % 360, d = want - m; if (d < 0) d += 360;
     var from = rot, to = rot + 360 * (RM ? 2 : spinTurns()) + d, lastSeg = Math.floor((from + SEG / 2) / SEG), kick = 0;
     tween(RM ? 1500 : spinMs(), function (e) {
@@ -683,7 +757,7 @@ html.mg-wait .tabs,html.mg-wait .panel{visibility:hidden}
       ptr.style.transform = ''; $('wbox').classList.remove('spinning');
       var ww = $('wwin'); ww.setAttribute('transform', 'rotate(' + (k * SEG) + ')'); ww.classList.remove('go'); void ww.getBBox(); ww.classList.add('go');
       ['ink1', 'ink2'].forEach(function (id) { var n = $(id); n.classList.remove('go'); void n.offsetWidth; n.classList.add('go'); });
-      setTimeout(function () { lock(false); $('wPlay').disabled = false; show(k, spinWheel, WP); }, 650);
+      setTimeout(function () { lock(false); $('wPlay').disabled = false; if (srv) wInfo(srv); show(k, spinWheel, WP); }, 650);
     });
   }
   $('wPlay').onclick = spinWheel;
@@ -697,6 +771,7 @@ html.mg-wait .tabs,html.mg-wait .panel{visibility:hidden}
       .then(function (j) {
         if (tm) clearTimeout(tm);
         if (j && !busy && applyWheelCfg(j.wheel)) { drawWheel(); if (cur === 'wheel') renderOdds(WP); }
+        wLoad();
       });
   })();
 
