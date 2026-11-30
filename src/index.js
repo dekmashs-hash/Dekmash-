@@ -135,6 +135,10 @@ async function route(request, env, ctx) {
     if (url.pathname === '/api/public/wheel' || url.pathname === '/api/admin/wheel') {
       return handleWheel(request, env, url);
     }
+    // วงล้อนำโชค: ลูกค้ากดหมุน (หักเงินต่อครั้ง + การันตีรางวัลใหญ่ — สุ่มผลฝั่งเซิร์ฟเวอร์)
+    if (url.pathname === '/api/wheel/spin') {
+      return handleWheelSpin(request, env);
+    }
     if (url.pathname === '/api/admin/home-stats') {
       return handleHomeStats(request, env);
     }
@@ -587,12 +591,16 @@ async function handleMinigames(request, env, url) {
    เก็บใน site_settings (key = 'wheel_config') + KV (SESSIONS 'wheel:cfg') เป็นตัวสำรอง — แยกจากสวิตช์เปิด/ปิดเกม
    - GET  /api/public/wheel -> { wheel: { prizes: [8 ช่อง], speed } | null }   (หน้า minigame.html ใช้)
    - GET  /api/admin/wheel  -> { wheel, consistency }                          (เฉพาะแอดมิน)
-   - POST /api/admin/wheel  -> body { prizes: [{ name, s, w, img }] x8, speed }   (เฉพาะแอดมิน)
-   img = data URL (png/jpeg/webp) หรือ '' = ไม่ใส่รูป · w = เปอร์เซ็นต์ 0-100 · speed = 1-10 */
+   - POST /api/admin/wheel  -> body { prizes: [{ name, s, w, img }] x8, speed, price, pity }   (เฉพาะแอดมิน)
+   img = data URL (png/jpeg/webp) หรือ '' = ไม่ใส่รูป · w = เปอร์เซ็นต์ 0-100 · speed = 1-10
+   price = ราคาต่อการหมุน (₭ จำนวนเต็ม, 0 = ฟรี)
+   pity  = { on, every (2-1000), slots: [index ช่องรางวัลใหญ่ 0-7] } — หมุนครบ every ครั้งโดยยังไม่ได้รางวัลใหญ่ ครั้งที่ every ได้แน่นอน
+   - GET/POST /api/wheel/spin (ลูกค้าล็อกอิน) -> GET = ยอดเงิน + ตัวนับการันตีของตัวเอง · POST = หักเงิน + สุ่ม + นับการันตี คืน { index } */
 const WH_DB_KEY = 'wheel_config';
 const WH_KV_KEY = 'wheel:cfg';
 const WH_SLOTS = 8;
 const WH_IMG_MAX = 140000;
+const WH_PRICE_MAX = 100000000;
 const WH_IMG_RE = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/;
 
 /* คืน config ที่สะอาดแล้ว หรือ null ถ้าข้อมูลไม่ถูกต้อง */
@@ -619,7 +627,20 @@ function whNormalize(v) {
   let speed = Math.round(Number(v.speed));
   if (!Number.isFinite(speed)) speed = 6;
   speed = Math.min(10, Math.max(1, speed));
-  return { prizes, speed };
+  /* ราคาต่อการหมุน + การันตี (ค่าเก่าที่ไม่มี 2 ฟิลด์นี้ = ฟรี/ไม่การันตี เหมือนเดิม) */
+  let price = Math.round(Number(v.price));
+  if (!Number.isFinite(price) || price < 0) price = 0;
+  price = Math.min(WH_PRICE_MAX, price);
+  const pity = { on: false, every: 50, slots: [] };
+  if (v.pity && typeof v.pity === 'object') {
+    const every = Math.round(Number(v.pity.every));
+    if (Number.isFinite(every)) pity.every = Math.min(1000, Math.max(2, every));
+    if (Array.isArray(v.pity.slots)) {
+      pity.slots = [...new Set(v.pity.slots.map(Number).filter((n) => Number.isInteger(n) && n >= 0 && n < WH_SLOTS))].sort((a, b) => a - b);
+    }
+    pity.on = v.pity.on === true && pity.slots.length > 0;
+  }
+  return { prizes, speed, price, pity };
 }
 
 async function readWheel(env) {
@@ -697,6 +718,9 @@ async function handleWheel(request, env, url) {
   if (request.method === 'POST') {
     let body;
     try { body = await request.json(); } catch { body = null; }
+    if (body && body.pity && body.pity.on === true && !(Array.isArray(body.pity.slots) && body.pity.slots.length)) {
+      return json({ error: 'ເປີດການັນຕີຢູ່ — ຕ້ອງເລືອກຊ່ອງລາງວັນໃຫຍ່ຢ່າງໜ້ອຍ 1 ຊ່ອງ' }, 400);
+    }
     const cfg = whNormalize(body);
     if (!cfg) return json({ error: 'ຂໍ້ມູນບໍ່ຖືກຕ້ອງ (ກວດ % ລວມ ແລະ ຮູບ)' }, 400);
     const out = await writeWheel(env, cfg, user.username || user.email || null);
@@ -704,6 +728,123 @@ async function handleWheel(request, env, url) {
     return noStore(json(out));
   }
   return json({ error: 'Method not allowed' }, 405);
+}
+
+/* ---------- วงล้อนำโชค: ลูกค้ากดหมุน (สุ่มผลฝั่งเซิร์ฟเวอร์) ----------
+   - ต้องล็อกอิน (ตัวนับการันตีและการหักเงินผูกกับบัญชี)
+   - ถ้าแอดมินตั้งราคา > 0: หักเครดิตก่อนสุ่มด้วย rpc admin_adjust_balance (ตัวเดียวกับหน้าปรับยอดลูกค้า — ยอดไม่พอ = ไม่หมุน)
+   - ตัวนับการันตีต่อคน เก็บใน KV (SESSIONS 'wheel:pity:<userId>') = จำนวนครั้งที่หมุนนับจากครั้งล่าสุดที่ได้รางวัลใหญ่
+   - GET  -> { loggedIn, balance, pity: { on, every, left, slots } }
+   - POST -> { index, guaranteed, balance, price, pity } · error มี code: LOGIN / OFF / NO_CONFIG / NO_BALANCE / BUSY / TOO_FAST / CHARGE_FAILED
+   ข้อจำกัด: KV ไม่ atomic — กันกดซ้อนด้วยล็อกใน isolate + เว้นช่วงขั้นต่ำ 1.2 วินาที/คน ถ้าจะให้รางวัลเครดิตอัตโนมัติ ควรย้ายตัวนับไปตาราง Supabase + rpc */
+const WH_PITY_PREFIX = 'wheel:pity:';
+const WH_MIN_GAP_MS = 1200;
+const whBusy = new Set();
+
+function whRand() {
+  const a = new Uint32Array(1);
+  crypto.getRandomValues(a);
+  return a[0] / 4294967296;
+}
+/* สุ่มตามน้ำหนัก w จากช่องใน idxs (ถ้า w รวม 0 = สุ่มเท่ากัน) */
+function whPick(prizes, idxs) {
+  let tot = 0;
+  for (const i of idxs) tot += prizes[i].w;
+  if (!(tot > 0)) return idxs[Math.floor(whRand() * idxs.length)];
+  let r = whRand() * tot;
+  let last = idxs[0];
+  for (const i of idxs) {
+    if (prizes[i].w <= 0) continue;
+    last = i;
+    r -= prizes[i].w;
+    if (r < 0) return i;
+  }
+  return last;
+}
+async function whReadPity(env, uid) {
+  try {
+    const raw = await env.SESSIONS.get(WH_PITY_PREFIX + uid);
+    if (raw) {
+      const st = JSON.parse(raw);
+      return { n: Math.max(0, Math.floor(Number(st.n)) || 0), at: Number(st.at) || 0 };
+    }
+  } catch (err) { console.error('read wheel pity failed:', err); }
+  return { n: 0, at: 0 };
+}
+async function whWritePity(env, uid, st) {
+  try { await env.SESSIONS.put(WH_PITY_PREFIX + uid, JSON.stringify(st)); return true; }
+  catch (err) { console.error('write wheel pity failed:', err); return false; }
+}
+function whPityInfo(pity, n) {
+  return { on: !!pity.on, every: pity.every, left: pity.on ? Math.max(1, pity.every - n) : 0, slots: pity.slots };
+}
+async function whReadBalance(env, uid) {
+  try {
+    const rows = await supabaseSelect(env, 'wallets', { select: 'balance', user_id: `eq.${uid}`, limit: '1' }, { timeoutMs: 4000 });
+    return (rows && rows[0] && Number(rows[0].balance)) || 0;
+  } catch (err) { console.error('wheel balance read failed:', err); return null; }
+}
+
+async function handleWheelSpin(request, env) {
+  if (request.method !== 'GET' && request.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
+  const user = await getSessionUserSafe(request, env);
+  if (!user || user.id == null) {
+    if (request.method === 'GET') return json({ loggedIn: false });
+    return json({ error: 'ກະລຸນາເຂົ້າສູ່ລະບົບກ່ອນໝູນວົງລໍ້', code: 'LOGIN' }, 401);
+  }
+  const uid = String(user.id);
+  const { wheel: cfg } = await readWheel(env);
+  const pity = cfg ? cfg.pity : { on: false, every: 50, slots: [] };
+
+  if (request.method === 'GET') {
+    const [st, balance] = await Promise.all([whReadPity(env, uid), whReadBalance(env, uid)]);
+    return json({ loggedIn: true, balance, price: cfg ? cfg.price : 0, pity: whPityInfo(pity, st.n) });
+  }
+
+  if (!cfg) return json({ error: 'ຍັງບໍ່ໄດ້ຕັ້ງຄ່າວົງລໍ້', code: 'NO_CONFIG' }, 400);
+  const games = (await readMinigames(env)).games;
+  if (games && games.wheel === false) return json({ error: 'ເກມນີ້ປິດຢູ່', code: 'OFF' }, 403);
+
+  if (whBusy.has(uid)) return json({ error: 'ກຳລັງໝູນຢູ່ ລໍຖ້າແດ່', code: 'BUSY' }, 429);
+  whBusy.add(uid);
+  try {
+    const st = await whReadPity(env, uid);
+    if (Date.now() - st.at < WH_MIN_GAP_MS) return json({ error: 'ໃຈເຢັນໆ ລໍຖ້າແດ່', code: 'TOO_FAST' }, 429);
+
+    /* 1) หักเงินก่อนสุ่ม */
+    let balance = null;
+    if (cfg.price > 0) {
+      try {
+        const out = await supabaseRpcStrict(env, 'admin_adjust_balance', {
+          p_user_id: uid, p_delta: -cfg.price, p_reason: 'ໝູນວົງລໍ້ນຳໂຊກ', p_admin: 'wheel',
+          p_email: user.email ? String(user.email).slice(0, 200) : null,
+        });
+        const row = Array.isArray(out) ? out[0] : out;
+        balance = row && row.balance_after != null ? Number(row.balance_after) : null;
+      } catch (err) {
+        if (/insufficient_balance/.test(String((err && err.message) || ''))) {
+          return json({ error: 'ຍອດເງິນບໍ່ພໍ', code: 'NO_BALANCE', price: cfg.price }, 402);
+        }
+        console.error('wheel charge failed:', err);
+        return json({ error: 'ຫັກເງິນບໍ່ສຳເລັດ ກະລຸນາລອງໃໝ່', code: 'CHARGE_FAILED' }, 502);
+      }
+    }
+
+    /* 2) สุ่มผล — ครบเงื่อนไขการันตี = สุ่มเฉพาะช่องรางวัลใหญ่ (ถ่วงน้ำหนักตาม %) */
+    const all = cfg.prizes.map((_, i) => i);
+    const guaranteed = pity.on && st.n + 1 >= pity.every;
+    const index = guaranteed ? whPick(cfg.prizes, pity.slots) : whPick(cfg.prizes, all);
+
+    /* 3) อัปเดตตัวนับ: ได้รางวัลใหญ่ = เริ่มนับใหม่ */
+    let n = st.n;
+    if (pity.on) n = pity.slots.indexOf(index) > -1 ? 0 : st.n + 1;
+    await whWritePity(env, uid, { n: pity.on ? n : 0, at: Date.now() });
+
+    if (balance == null && cfg.price <= 0) balance = await whReadBalance(env, uid);
+    return json({ index, guaranteed, balance, price: cfg.price, pity: whPityInfo(pity, n) });
+  } finally {
+    whBusy.delete(uid);
+  }
 }
 
 const MAINTENANCE_HTML = `<!doctype html>
