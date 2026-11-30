@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="theme-color" content="#000000"/>
+<meta name="robots" content="noindex, nofollow"/>
+<title>จัดการมินิเกม</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link href="https://fonts.gstatic.com" rel="preconnect" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="shop-minigames.css" rel="stylesheet"/>
+</head>
+<body>
+<main class="mg">
+  <header class="mg-top">
+    <a class="mg-back" href="shop-panel.html" aria-label="กลับ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg></a>
+    <div><h1>จัดการมินิเกม</h1><p>เปิด/ปิดแต่ละเกมในหน้ามินิเกมของร้าน</p></div>
+  </header>
+
+  <div class="mg-err" id="mgErr" hidden></div>
+
+  <section class="mg-list" id="mgList" aria-live="polite">
+    <label class="mg-row" data-g="wheel"><span class="mg-ic">🎡</span><span class="mg-tx"><b>วงล้อนำโชค</b><small>หมุน 1 ครั้ง ได้ 1 รางวัล</small></span><input type="checkbox" class="mg-sw" disabled><i class="mg-knob"></i></label>
+    <label class="mg-row" data-g="reel"><span class="mg-ic">🎰</span><span class="mg-tx"><b>สุ่มของแบบเลื่อน</b><small>หยุดตรงเส้นกลาง = ได้ชิ้นนั้น</small></span><input type="checkbox" class="mg-sw" disabled><i class="mg-knob"></i></label>
+    <label class="mg-row" data-g="box"><span class="mg-ic">🃏</span><span class="mg-tx"><b>การ์ดสุ่มปริศนา</b><small>เลือก 1 ใน 3 การ์ด</small></span><input type="checkbox" class="mg-sw" disabled><i class="mg-knob"></i></label>
+    <label class="mg-row" data-g="scratch"><span class="mg-ic">🎟️</span><span class="mg-tx"><b>บัตรขูดลุ้นโชค</b><small>ใช้นิ้วหรือเมาส์ขูด</small></span><input type="checkbox" class="mg-sw" disabled><i class="mg-knob"></i></label>
+  </section>
+
+  <p class="mg-note">เกมที่ปิดจะหายไปจากหน้าลูกค้าทันที · ปิดครบทุกเกมจะแสดงข้อความ "ปิดมินิเกมชั่วคราว"</p>
+  <a class="mg-view" href="minigame.html" target="_blank" rel="noopener">เปิดดูหน้ามินิเกม</a>
+</main>
+<div class="mg-toast" id="mgToast" role="status"></div>
+<script src="shop-minigames.js"></script>
+</body>
+</html>
