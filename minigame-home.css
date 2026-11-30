@@ -2,21 +2,26 @@
    ภาพจำลองก๊อปมาจากหน้าเกมจริง (minigame.html) ธีมหยินหยาง ขาว/ดำ · วาดบนเวทีขนาด 300×300 แล้วย่อ/ขยายด้วย --k (minigame-home.js) */
 .mgh-section[hidden]{display:none!important}
 .mgh-list{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.mgh-card{position:relative;display:block;aspect-ratio:1/1;overflow:hidden;border-radius:22px;border:1px solid #cfcfcb;background:radial-gradient(120% 80% at 50% 0%,#fbfbf9 0%,#ececea 55%,#dededa 100%);box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 16px 30px -22px rgba(0,0,0,.9);-webkit-tap-highlight-color:transparent;transition:transform .2s ease,box-shadow .25s ease;color:#161616}
+.mgh-card{position:relative;display:block;aspect-ratio:1/1;overflow:hidden;border-radius:22px;border:1px solid #cfcfcb;background:#0a0a0b;box-shadow:0 1px 0 rgba(255,255,255,.35) inset,0 16px 30px -22px rgba(0,0,0,.9);-webkit-tap-highlight-color:transparent;transition:transform .2s ease;color:#161616;isolation:isolate}
 .mgh-card:active{transform:scale(.97)}
+/* พื้นหลังหยินหยาง: วนสลับขาว-ดำเป็นเกลียว + ลายไท่จี๋จางๆ หมุนทวนทิศ */
+.mgh-card::before{content:"";position:absolute;left:-40%;top:-40%;width:180%;height:180%;z-index:-2;background:conic-gradient(from 0deg,#f4f4f2,#b4b4b8 12%,#232326 30%,#050505 46%,#5e5e63 60%,#f4f4f2 78%,#dcdcda 100%);animation:mghRot 26s linear infinite;filter:blur(16px)}
+.mgh-card:nth-child(even)::before{animation-direction:reverse;animation-duration:32s}
+.mgh-card::after{content:"";position:absolute;inset:0;z-index:-1;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-50 -50 100 100'%3E%3Ccircle r='50' fill='%23f6f6f4' fill-opacity='.16'/%3E%3Cpath d='M0-50A50 50 0 0 1 0 50A25 25 0 0 1 0 0A25 25 0 0 0 0-50z' fill='%23000' fill-opacity='.22'/%3E%3C/svg%3E") center/92% no-repeat,radial-gradient(circle at 50% 50%,rgba(0,0,0,0) 35%,rgba(0,0,0,.4) 100%);animation:mghRot 40s linear infinite reverse}
+.mgh-stage{z-index:1}
 .mgh-card[hidden]{display:none!important}
-.mgh-stage{position:absolute;left:0;top:0;width:300px;height:300px;display:block;transform:scale(var(--k,.62));transform-origin:0 0;pointer-events:none}
+.mgh-stage{z-index:1;position:absolute;left:0;top:0;width:300px;height:300px;display:block;transform:scale(var(--k,.62));transform-origin:0 0;pointer-events:none}
 .mgh-stage *{box-sizing:border-box}
 
 /* ---------- วงล้อ ---------- */
 .mgh-wb{position:absolute;left:20px;top:27px;width:260px;height:260px;display:block}
 .mgh-rim{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,#d6d6d2 63%,#f8f8f6 69%,#e4e4e0 82%,#c9c9c5 100%);box-shadow:0 0 0 1px #c2c2be,0 26px 50px -10px rgba(0,0,0,.28),inset 0 2px 8px rgba(255,255,255,.9)}
 .mgh-mist{position:absolute;inset:-8%;border-radius:50%;background:conic-gradient(from 0deg,rgba(0,0,0,.07),transparent 25%,rgba(255,255,255,.7) 50%,transparent 75%,rgba(0,0,0,.07));-webkit-mask-image:radial-gradient(circle,transparent 56%,#000 62%,transparent 72%);mask-image:radial-gradient(circle,transparent 56%,#000 62%,transparent 72%);animation:mghRot 10s linear infinite}
-.mgh-wheel{position:absolute;inset:6.5%;display:block;filter:drop-shadow(0 6px 14px rgba(0,0,0,.18))}
+.mgh-wheel{position:absolute;inset:6.5%;display:block;animation:mghWheel 7s cubic-bezier(.45,.05,.2,1) infinite;filter:drop-shadow(0 6px 14px rgba(0,0,0,.18))}
 .mgh-wheel svg{width:100%;height:100%;display:block}
 .mgh-hub{position:absolute;left:50%;top:50%;width:31%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;box-shadow:0 0 0 5px #f4f4f2,0 0 0 6.5px #151515,0 10px 26px rgba(0,0,0,.35);overflow:hidden;display:block}
 .mgh-hub svg{width:100%;height:100%;display:block;animation:mghTaiji 14s linear infinite}
-.mgh-ptr{position:absolute;left:50%;top:-3%;width:12%;margin-left:-6%;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6));display:block}
+.mgh-ptr{transform-origin:50% 30%;animation:mghTick .45s ease-in-out infinite alternate;position:absolute;left:50%;top:-3%;width:12%;margin-left:-6%;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6));display:block}
 .mgh-ptr svg{display:block;width:100%}
 
 /* ---------- สุ่มเลื่อน ---------- */
@@ -24,7 +29,7 @@
 .mgh-reel::before,.mgh-reel::after{content:"";position:absolute;top:0;bottom:0;width:18%;z-index:2;pointer-events:none}
 .mgh-reel::before{left:0;background:linear-gradient(90deg,#dededb 10%,transparent)}
 .mgh-reel::after{right:0;background:linear-gradient(270deg,#dededb 10%,transparent)}
-.mgh-strip{position:absolute;left:-94px;top:20px;display:flex;gap:10px;animation:mghSlide 3.6s ease-in-out infinite alternate}
+.mgh-strip{position:absolute;left:-94px;top:20px;display:flex;gap:10px;animation:mghReel 6.5s cubic-bezier(.6,0,.25,1) infinite}
 .mgh-it{flex:none;width:108px;height:118px;border-radius:16px;border:1px solid #151515;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;position:relative;overflow:hidden}
 .mgh-it:nth-child(odd){background:radial-gradient(90% 70% at 50% 0%,#3c3c3c,#0d0d0d);color:#f4f4f2;--ic:#000;--ig:#f4f4f2}
 .mgh-it:nth-child(even){background:radial-gradient(90% 70% at 50% 0%,#fff,#d9d9d4);color:#151515;--ic:#fff;--ig:#151515;border-color:#a9a9a5}
@@ -55,11 +60,23 @@
 .mgh-tjr{transform-box:fill-box;transform-origin:center;animation:mghRot 14s linear infinite}
 
 /* ---------- บัตรขูด ---------- */
-.mgh-sc{position:absolute;left:12px;top:72px;width:276px;aspect-ratio:16/9;border-radius:20px;overflow:hidden;border:1px solid #3a1208;background:#0b0b0b;box-shadow:0 14px 26px -14px rgba(0,0,0,.55);display:block}
+.mgh-sc{position:absolute;left:12px;top:72px;width:276px;aspect-ratio:16/9;border-radius:20px;overflow:hidden;border:1px solid rgba(255,255,255,.55);background:#0b0b0b;box-shadow:0 14px 26px -10px rgba(0,0,0,.7);display:block}
 .mgh-sc svg{width:100%;height:100%;display:block}
 
 @keyframes mghRot{to{transform:rotate(360deg)}}
 @keyframes mghTaiji{to{rotate:-360deg}}
 @keyframes mghSlide{from{transform:translateX(14px)}to{transform:translateX(-14px)}}
 @keyframes mghSheen{0%,70%{transform:translateX(-130%)}100%{transform:translateX(130%)}}
-@media (prefers-reduced-motion:reduce){.mgh-mist,.mgh-hub svg,.mgh-strip,.mgh-fb::after,.mgh-trg,.mgh-tjr{animation:none}}
+@media (prefers-reduced-motion:reduce){.mgh-card::before,.mgh-card::after,.mgh-wheel,.mgh-ptr,.mgh-cd,.mgh-scr{animation:none}.mgh-mist,.mgh-hub svg,.mgh-strip,.mgh-fb::after,.mgh-trg,.mgh-tjr{animation:none}}
+@keyframes mghC0{0%{transform:translateX(0%) rotateX(8deg) rotateY(8deg)}12%{transform:translateX(0%) rotateX(8deg) rotateY(8deg)}24%{transform:translateX(110%) rotateX(8deg) rotateY(0deg)}36%{transform:translateX(110%) rotateX(8deg) rotateY(0deg)}48%{transform:translateX(110%) rotateX(8deg) rotateY(0deg)}60%{transform:translateX(110%) rotateX(8deg) rotateY(0deg)}72%{transform:translateX(0%) rotateX(8deg) rotateY(8deg)}84%{transform:translateX(0%) rotateX(8deg) rotateY(8deg)}100%{transform:translateX(0%) rotateX(8deg) rotateY(8deg)}}@keyframes mghL0{0%,100%{translate:0 0 0}18%{translate:0 -14px 46px}66%{translate:0 -14px 46px}}
+.mgh-cd:nth-child(1){animation:mghC0 8s ease-in-out infinite,mghL0 8s ease-in-out infinite}
+@keyframes mghC1{0%{transform:translateX(110%) rotateX(8deg) rotateY(0deg)}12%{transform:translateX(110%) rotateX(8deg) rotateY(0deg)}24%{transform:translateX(0%) rotateX(8deg) rotateY(8deg)}36%{transform:translateX(0%) rotateX(8deg) rotateY(8deg)}48%{transform:translateX(220%) rotateX(8deg) rotateY(-8deg)}60%{transform:translateX(220%) rotateX(8deg) rotateY(-8deg)}72%{transform:translateX(220%) rotateX(8deg) rotateY(-8deg)}84%{transform:translateX(220%) rotateX(8deg) rotateY(-8deg)}100%{transform:translateX(110%) rotateX(8deg) rotateY(0deg)}}@keyframes mghL1{0%,100%{translate:0 0 0}18%{translate:0 -14px 46px}42%{translate:0 -14px 46px}92%{translate:0 -14px 46px}}
+.mgh-cd:nth-child(2){animation:mghC1 8s ease-in-out infinite,mghL1 8s ease-in-out infinite}
+@keyframes mghC2{0%{transform:translateX(220%) rotateX(8deg) rotateY(-8deg)}12%{transform:translateX(220%) rotateX(8deg) rotateY(-8deg)}24%{transform:translateX(220%) rotateX(8deg) rotateY(-8deg)}36%{transform:translateX(220%) rotateX(8deg) rotateY(-8deg)}48%{transform:translateX(0%) rotateX(8deg) rotateY(8deg)}60%{transform:translateX(0%) rotateX(8deg) rotateY(8deg)}72%{transform:translateX(110%) rotateX(8deg) rotateY(0deg)}84%{transform:translateX(110%) rotateX(8deg) rotateY(0deg)}100%{transform:translateX(220%) rotateX(8deg) rotateY(-8deg)}}@keyframes mghL2{0%,100%{translate:0 0 0}42%{translate:0 -14px 46px}66%{translate:0 -14px 46px}92%{translate:0 -14px 46px}}
+.mgh-cd:nth-child(3){animation:mghC2 8s ease-in-out infinite,mghL2 8s ease-in-out infinite}
+.mgh-scr{stroke-dasharray:1 2;animation:mghScr 7s ease-in-out infinite}
+.mgh-pz{filter:drop-shadow(0 0 8px #a56cff)}
+@keyframes mghWheel{0%{rotate:0deg}85%,100%{rotate:1080deg}}
+@keyframes mghTick{from{transform:rotate(-7deg)}to{transform:rotate(5deg)}}
+@keyframes mghReel{0%,8%{transform:translateX(0)}100%{transform:translateX(-708px)}}
+@keyframes mghScr{0%,6%{stroke-dashoffset:1.03;stroke-opacity:1}56%,84%{stroke-dashoffset:0;stroke-opacity:1}95%{stroke-dashoffset:0;stroke-opacity:0}100%{stroke-dashoffset:1.03;stroke-opacity:0}}
