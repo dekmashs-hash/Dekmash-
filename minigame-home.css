@@ -1,0 +1,22 @@
+/* minigame-home.css — การ์ดมินิเกมสุ่มของบนหน้าแรก (4 ใบเรียงลง) · สีหลักตามธีมเว็บ (--red-glow) */
+.mgh-section{--mgh-a:var(--red-glow,#ff0001)}
+.mgh-section[hidden]{display:none!important}
+.mgh-list{display:flex;flex-direction:column;gap:12px}
+.mgh-card{display:flex;align-items:center;gap:14px;padding:12px 14px 12px 12px;border-radius:18px;border:1px solid #1e1e1e;background:linear-gradient(180deg,#0e0e0f,#0a0a0a);box-shadow:0 1px 0 rgba(255,255,255,.03) inset,0 14px 28px -20px rgba(0,0,0,.8);-webkit-tap-highlight-color:transparent;transition:transform .2s ease,border-color .25s ease}
+.mgh-card:active{transform:scale(.985);border-color:var(--mgh-a)}
+.mgh-card[hidden]{display:none!important}
+.mgh-art{flex:none;width:112px;height:90px;border-radius:14px;display:grid;place-items:center;background:radial-gradient(120% 90% at 50% 0%,rgba(var(--t-rgb,255,0,1),.16),#070707 70%);border:1px solid #1a1a1a;overflow:hidden}
+.mgh-art svg{width:100%;height:100%;display:block}
+.mgh-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+.mgh-tx b{font-size:17px;font-weight:800;line-height:1.25;color:#fff}
+.mgh-tx small{font-size:13px;color:var(--text-faint,#777);line-height:1.45}
+.mgh-go{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--mgh-a);color:#fff}
+.mgh-go svg{width:18px;height:18px}
+.mgh-spin{animation:mghSpin 14s linear infinite}
+.mgh-slide{animation:mghSlide 3.2s ease-in-out infinite alternate}
+.mgh-fan{animation:mghFan 3.6s ease-in-out infinite alternate;transform-origin:60px 80px}
+@keyframes mghSpin{to{transform:rotate(360deg)}}
+@keyframes mghSlide{from{transform:translateX(10px)}to{transform:translateX(-10px)}}
+@keyframes mghFan{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+@media (min-width:700px){.mgh-list{display:grid;grid-template-columns:1fr 1fr}}
+@media (prefers-reduced-motion:reduce){.mgh-spin,.mgh-slide,.mgh-fan{animation:none}}

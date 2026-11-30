@@ -969,7 +969,8 @@ html.mg-wait .tabs,html.mg-wait .panel{visibility:hidden}
       return;
     }
     nav.style.gridTemplateColumns = 'repeat(' + on.length + ',1fr)';
-    if (cfg.wheel === false) document.querySelector('.tab[data-g="' + on[0] + '"]').click();
+    var h = (location.hash || '').slice(1), first = on.indexOf(h) > -1 ? h : (cfg.wheel === false ? on[0] : null);
+    if (first && first !== 'wheel') document.querySelector('.tab[data-g="' + first + '"]').click();
   }
   fetch('/api/public/minigames', { cache: 'no-store', credentials: 'same-origin' })
     .then(function (r) { return r.ok ? r.json() : {}; })
