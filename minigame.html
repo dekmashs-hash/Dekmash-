@@ -423,7 +423,7 @@ html.mg-wait .tabs,html.mg-wait .panel{visibility:hidden}
   <header>
     <div class="top"><i class="bar"></i><h1>มินิเกมลุ้นรางวัล</h1></div>
     <p class="sub">เลือกเกมที่ชอบ แล้วกดเล่นได้เลย เล่นแล้วได้รางวัลทุกครั้ง</p>
-    <div class="badges"><span class="bdg"><i></i>โหมดเดโม · ไม่หักเงินจริง</span><span class="bdg g">ได้รางวัลทุกครั้ง 100%</span></div>
+    <div class="badges"><span class="bdg g">ได้รางวัลทุกครั้ง 100%</span></div>
   </header>
 
   <nav class="tabs" role="tablist" aria-label="เลือกเกม">
@@ -630,7 +630,32 @@ html.mg-wait .tabs,html.mg-wait .panel{visibility:hidden}
 
   /* ---------- 1) วงล้อ ---------- */
   var N = WP.length, SEG = 360 / N, R = 190;
-  var IMG_OK = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/;
+  /* รูปในช่อง: เช็คแค่หัว data URL (ไม่ใช้ regex กับสตริงยาวๆ — Safari มือถือบางรุ่นพัง) แล้วแปลงเป็น blob URL ก่อนวาด */
+  function imgOk(v) { return typeof v === 'string' && v.length < 220000 && /^data:image\/(png|jpeg|webp);base64,/.test(v.slice(0, 40)); }
+  function dataToUrl(d) {
+    try {
+      var bin = atob(d.slice(d.indexOf(',') + 1)), n = bin.length, u = new Uint8Array(n);
+      for (var j = 0; j < n; j++) u[j] = bin.charCodeAt(j);
+      return URL.createObjectURL(new Blob([u], { type: d.slice(5, d.indexOf(';')) }));
+    } catch (e) { return ''; }
+  }
+  var imgGen = 0;
+  /* โหลดรูปทุกช่องให้เสร็จก่อน แล้วค่อยวาดวงล้อใหม่ (วงล้อพื้นฐานวาดไว้แล้ว จึงไม่มีทางว่าง) */
+  function loadWheelImgs() {
+    var gen = ++imgGen, left = 0;
+    WP.forEach(function (t) { t.imgU = ''; });
+    var jobs = WP.filter(function (t) { return t.img; });
+    if (!jobs.length) return;
+    left = jobs.length;
+    function fin() { if (--left > 0 || gen !== imgGen) return; (function go() { if (busy) { setTimeout(go, 800); return; } try { drawWheel(); } catch (e) { } })(); }
+    jobs.forEach(function (t) {
+      var u = dataToUrl(t.img); if (!u) { fin(); return; }
+      var im = new Image();
+      im.onload = function () { t.imgU = u; fin(); };
+      im.onerror = function () { URL.revokeObjectURL(u); fin(); };
+      im.src = u;
+    });
+  }
   function drawWheel() {
     var BG = [7, 3, 5, 1, 6, 2, 4, 0]; /* แปดทิศ (ปากัว) 1 = ขีดเต็ม */
     var wa0 = (-90 - SEG / 2) * Math.PI / 180, wa1 = wa0 + SEG * Math.PI / 180;
@@ -641,12 +666,12 @@ html.mg-wait .tabs,html.mg-wait .panel{visibility:hidden}
       '<clipPath id="wclip"><path d="' + wedge + '"/></clipPath></defs>';
     for (var k = 0; k < N; k++) {
       var a0 = (k * SEG - 90 - SEG / 2) * Math.PI / 180, a1 = a0 + SEG * Math.PI / 180, p = WP[k], dark = k % 2 === 0;
-      var fg = dark ? '#f4f4f2' : '#151515', hasImg = !!p.img && IMG_OK.test(p.img);
+      var fg = dark ? '#f4f4f2' : '#151515', hasImg = !!p.imgU;
       s += '<path d="M0 0L' + (R * Math.cos(a0)).toFixed(2) + ' ' + (R * Math.sin(a0)).toFixed(2) + 'A' + R + ' ' + R + ' 0 0 1 ' + (R * Math.cos(a1)).toFixed(2) + ' ' + (R * Math.sin(a1)).toFixed(2) + 'Z" fill="url(#' + (dark ? 'wk' : 'ww') + ')"/>';
       var g = '<g transform="rotate(' + (k * SEG) + ')" fill="' + fg + '">';
       if (hasImg) {
         /* มีรูป: รูปเต็มช่อง ตัดตามรูปทรงช่อง + เส้นขอบบางๆ (ไม่มีไอคอน/ขีดปากัว) */
-        g += '<image href="' + p.img + '" x="-76" y="-190" width="152" height="190" preserveAspectRatio="xMidYMid slice" clip-path="url(#wclip)"/>' +
+        g += '<image href="' + p.imgU + '" x="-76" y="-190" width="152" height="190" preserveAspectRatio="xMidYMid slice" clip-path="url(#wclip)"/>' +
           '<path d="' + wedge + '" fill="none" stroke="#151515" stroke-width="2"/>';
       } else {
         for (var l = 0; l < 3; l++) { var y = -182 + l * 6.5; g += (BG[k] >> (2 - l) & 1) ? '<rect x="-13" y="' + y + '" width="26" height="3.4" rx="1"/>' : '<rect x="-13" y="' + y + '" width="11" height="3.4" rx="1"/><rect x="2" y="' + y + '" width="11" height="3.4" rx="1"/>'; }
@@ -665,7 +690,7 @@ html.mg-wait .tabs,html.mg-wait .panel{visibility:hidden}
     var b = '', NB = 24; for (var j = 0; j < NB; j++) { var an = j / NB * 2 * Math.PI; b += '<i style="transform:translate(' + (Math.cos(an) * 47.2).toFixed(2) + 'cqw,' + (Math.sin(an) * 47.2).toFixed(2) + 'cqw)"></i>'; }
     $('bulbs').innerHTML = b; $('bulbs').style.containerType = 'size';
   }
-  drawWheel(); renderOdds(WP);
+  try { drawWheel(); } catch (e) { } renderOdds(WP);
 
   /* ค่าที่แอดมินตั้ง (รูป/ข้อความ/%/ความเร็ว) — ขั้นของระดับรางวัลคิดจาก % อัตโนมัติ */
   function applyWheelCfg(c) {
@@ -676,7 +701,7 @@ html.mg-wait .tabs,html.mg-wait .panel{visibility:hidden}
       var w = Math.max(0, +q.w || 0), pc = w / tot * 100, t = WP[k];
       t.w = w; t.s = typeof q.s === 'string' ? q.s : t.s;
       t.name = q.name || q.s || ('รางวัลช่อง ' + (k + 1));
-      t.img = typeof q.img === 'string' && IMG_OK.test(q.img) ? q.img : '';
+      t.img = imgOk(q.img) ? q.img : ''; t.imgU = '';
       t.t = pc < 1 ? 3 : pc <= 5 ? 2 : pc <= 15 ? 1 : 0;
     });
     SPEED = Math.min(10, Math.max(1, Math.round(+c.speed || 6)));
@@ -764,15 +789,18 @@ html.mg-wait .tabs,html.mg-wait .panel{visibility:hidden}
 
   /* โหลดค่าวงล้อจากเซิร์ฟเวอร์ (ถ้ายังไม่เคยตั้ง/โหลดไม่ได้ = ใช้ค่าเริ่มต้นเดิม) */
   window.__wheelCfgP = (function () {
-    var ac = window.AbortController ? new AbortController() : null, tm = ac ? setTimeout(function () { ac.abort(); }, 3500) : 0;
+    var ac = window.AbortController ? new AbortController() : null, tm = ac ? setTimeout(function () { ac.abort(); }, 15000) : 0;
     return fetch('/api/public/wheel', { cache: 'no-store', credentials: 'same-origin', signal: ac ? ac.signal : undefined })
       .then(function (r) { return r.ok ? r.json() : null; })
       .catch(function () { return null; })
       .then(function (j) {
         if (tm) clearTimeout(tm);
-        if (j && !busy && applyWheelCfg(j.wheel)) { drawWheel(); if (cur === 'wheel') renderOdds(WP); }
-        wLoad();
-      });
+        try {
+          if (j && !busy && applyWheelCfg(j.wheel)) { drawWheel(); if (cur === 'wheel') renderOdds(WP); loadWheelImgs(); }
+        } catch (e) { try { drawWheel(); } catch (x) { } }
+        try { wLoad(); } catch (e) { }
+      })
+      .catch(function () { });
   })();
 
   /* ---------- ฉากเปิดรางวัลหยินหยาง: เขย่า → หมุนเร็ว → ควันขาวดำ → หยินหยางใหญ่เด้ง → รางวัลค่อยๆ ชัด ---------- */
@@ -1097,7 +1125,7 @@ html.mg-wait .tabs,html.mg-wait .panel{visibility:hidden}
   var gp = fetch('/api/public/minigames', { cache: 'no-store', credentials: 'same-origin' })
     .then(function (r) { return r.ok ? r.json() : {}; })
     .catch(function () { return {}; });
-  Promise.all([gp, window.__wheelCfgP]).then(function (a) { var j = a[0]; apply((j && j.games) || {}); root.classList.remove('mg-wait'); });
+  Promise.all([gp, window.__wheelCfgP]).then(function (a) { var j = a[0]; apply((j && j.games) || {}); }).catch(function () { }).then(function () { root.classList.remove('mg-wait'); });
 })();
 </script>
 
