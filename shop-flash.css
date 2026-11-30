@@ -1,0 +1,46 @@
+/* shop-flash.css — หน้า "จัดการ Flash Sale" (ต่อจาก shop-coupons.css + shop-members.css) */
+.fs-main{ font-family:'IBM Plex Sans Thai','Noto Sans Thai Looped','Noto Sans Lao',system-ui,sans-serif; }
+.fs-main .mb-head{ align-items:flex-start; margin:34px 0 0; }
+.fs-main .mb-head .mb-bar{ margin-top:2px; }
+.fs-main .mb-head h2{ font-size:26px; }
+.fs-cnt{ color:#6f6f75; font-weight:600; }
+.fs-main .mb-head p{ margin-top:16px; font-size:14px; line-height:1.55; }
+.fs-card{ margin-top:24px; }
+.fs-card .cp-cb{ padding-top:2px; }
+.fs-card .cp-f input{ height:46px; }
+.fs-card .cp-f input[type=datetime-local]{ height:48px; }
+.fs-lr{ color:#bb1100 !important; }
+.fs-ir{ border-color:#3a110d !important; }
+.fs-card .cp-submit{ margin-top:14px; }
+.fs-live{ margin-top:16px; padding-top:16px; border-top:1px solid #1a1a1a; }
+.fs-live[hidden]{ display:none; }
+.fs-live p{ margin:0 0 12px; display:flex; align-items:center; gap:8px; font-size:13.5px; color:#a9a9ae; }
+.fs-live .sp-dot{ width:7px; height:7px; border-radius:50%; background:#22c55e; box-shadow:0 0 8px rgba(34,197,94,.7); flex:none; }
+.fs-stop{ width:100%; height:44px; border-radius:16px; border:1px solid #5a1a14; background:#180505; color:#f87171; font:inherit; font-size:16px; font-weight:500; display:flex; align-items:center; justify-content:center; gap:8px; cursor:pointer; transition:transform .15s,opacity .2s; }
+.fs-stop svg{ width:16px; height:16px; }
+.fs-stop:active{ transform:scale(.985); }
+.fs-stop[disabled]{ opacity:.6; cursor:progress; }
+.fs-search{ margin-top:18px; }
+.fs-tbl{ margin-top:18px; border-radius:22px; }
+.fs-tbl .mb-table{ min-width:620px; }
+.fs-tbl .mb-table th{ height:52px; text-align:left; font-size:14px; }
+.fs-tbl .mb-table td{ height:73px; padding:12px 16px; text-align:left; }
+.fs-tbl .mb-table th:first-child,.fs-tbl .mb-table td:first-child{ width:1%; padding-right:40px; }
+.fs-ck{ display:inline-flex; align-items:center; gap:13px; cursor:pointer; color:#a9a9ae; font-size:14px; }
+.fs-tbl td .fs-ck{ font-size:15px; color:#d6d6da; }
+.fs-ck input{ -webkit-appearance:none; appearance:none; margin:0; width:16px; height:16px; border-radius:4px; background:#fff; border:1px solid #6b6b70; display:grid; place-items:center; cursor:pointer; flex:none; }
+.fs-ck input:checked{ background:#bb1100 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/12px no-repeat; border-color:#bb1100; }
+.fs-ck input:focus-visible{ outline:2px solid #ff7a66; outline-offset:2px; }
+.fs-prod{ display:flex; align-items:center; gap:14px; min-width:0; }
+.fs-img{ width:46px; height:46px; border-radius:10px; border:1px solid #2a2a2a; background:#0a0a0a; display:grid; place-items:center; overflow:hidden; flex:none; color:#4a4a4f; }
+.fs-img svg{ width:16px; height:16px; }
+.fs-img img{ width:100%; height:100%; object-fit:cover; }
+.fs-name{ max-width:220px; overflow:hidden; text-overflow:ellipsis; font-size:15px; font-weight:500; color:#fff; }
+.fs-col{ white-space:nowrap; }
+.fs-base{ display:flex; align-items:center; min-height:36px; color:#77777c; font-size:14px; }
+.fs-base + .fs-base{ margin-top:6px; }
+.fs-in{ -webkit-appearance:none; appearance:none; display:block; width:130px; height:36px; padding:0 12px; box-sizing:border-box; font:inherit; font-size:15px; color:#22c55e; background:#080808; border:1px solid #212121; border-radius:10px; outline:none; }
+.fs-in + .fs-in{ margin-top:6px; }
+.fs-in:focus{ border-color:#6d1a12; }
+.fs-in:disabled{ color:#5f5f65; opacity:.7; }
+.fs-in::placeholder{ color:#4f4f55; }
