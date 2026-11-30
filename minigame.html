@@ -412,7 +412,7 @@ html.mg-wait .tabs,html.mg-wait .panel{visibility:hidden}
 <div class="wrap">
   <header>
     <div class="top"><i class="bar"></i><h1>มินิเกมลุ้นรางวัล</h1></div>
-    <p class="sub">เลือกเกมที่ชอบ แล้วกดเล่นได้เลย ทุกเกมใช้รางวัลชุดเดียวกัน และเล่นแล้วได้รางวัลทุกครั้ง</p>
+    <p class="sub">เลือกเกมที่ชอบ แล้วกดเล่นได้เลย เล่นแล้วได้รางวัลทุกครั้ง</p>
     <div class="badges"><span class="bdg"><i></i>โหมดเดโม · ไม่หักเงินจริง</span><span class="bdg g">ได้รางวัลทุกครั้ง 100%</span></div>
   </header>
 
@@ -473,7 +473,7 @@ html.mg-wait .tabs,html.mg-wait .panel{visibility:hidden}
   <details class="card" open>
     <summary>อัตราการออกรางวัล<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
     <table class="odds"><tbody id="odds"></tbody></table>
-    <p class="note">ทุกเกมสุ่มจากอัตรานี้ชุดเดียวกัน ผลแต่ละครั้งไม่ขึ้นกับครั้งก่อน ตัวเลขรวมกันได้ 100%</p>
+    <p class="note" id="oddsNote"></p>
   </details>
 
   <section class="card">
@@ -524,6 +524,12 @@ html.mg-wait .tabs,html.mg-wait .panel{visibility:hidden}
   ];
   var TOTAL = P.reduce(function (a, p) { return a + p.w; }, 0);
   function pick() { var r = Math.random() * TOTAL; for (var k = 0; k < P.length; k++) { r -= P[k].w; if (r < 0) return k; } return 0; }
+  /* วงล้อมีชุดรางวัลของตัวเอง (WP) — แอดมินตั้งรูป/ข้อความ/% ได้ที่หน้า shop-minigames.html ส่วนเกมอื่นยังใช้ P เหมือนเดิม */
+  var WP = P.slice(0, 8).map(function (p) { return { name: p.name, s: p.s, t: p.t, w: p.w, i: p.i, img: '' }; });
+  var SPEED = 6;
+  function pickW() { var tot = WP.reduce(function (a, p) { return a + p.w; }, 0), r = Math.random() * tot; for (var k = 0; k < WP.length; k++) { r -= WP[k].w; if (r < 0) return k; } return 0; }
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function fmtPct(x) { var r = Math.round(x * 10) / 10; return (r % 1 === 0 ? String(r) : r.toFixed(1)) + '%'; }
   function col(p) { return TIERS[p.t].c; }
   function use(id) { return '<use href="#i-' + id + '"/>'; }
   var busy = false;
@@ -536,27 +542,32 @@ html.mg-wait .tabs,html.mg-wait .panel{visibility:hidden}
       if (busy) return; cur = t.dataset.g;
       document.querySelectorAll('.tab').forEach(function (x) { x.classList.toggle('on', x === t); x.setAttribute('aria-selected', x === t); });
       ['wheel', 'reel', 'box', 'scratch'].forEach(function (g) { $('g-' + g).hidden = g !== cur; });
+      renderOdds(cur === 'wheel' ? WP : P);
       if (cur === 'reel' && !$('strip').children.length) buildStrip(null);
       if (cur === 'scratch') newCard();
     });
   });
 
   /* ---------- odds + history ---------- */
-  $('odds').innerHTML = P.map(function (p, k) { return k; }).sort(function (a, b) { return P[b].w - P[a].w; }).map(function (k) {
-    var p = P[k]; return '<tr style="--c:' + col(p) + '"><td><span class="nm"><svg>' + use(p.i) + '</svg><span>' + p.name + '<span class="tier">' + TIERS[p.t].n + '</span></span></span></td><td>' + (p.w / TOTAL * 100).toFixed(p.w < 1 ? 1 : 0) + '%</td></tr>';
-  }).join('');
+  function renderOdds(list) {
+    var tot = list.reduce(function (a, p) { return a + p.w; }, 0) || 1;
+    $('odds').innerHTML = list.map(function (p, k) { return k; }).sort(function (a, b) { return list[b].w - list[a].w; }).map(function (k) {
+      var p = list[k]; return '<tr style="--c:' + col(p) + '"><td><span class="nm"><svg>' + use(p.i) + '</svg><span>' + esc(p.name) + '<span class="tier">' + TIERS[p.t].n + '</span></span></span></td><td>' + fmtPct(p.w / tot * 100) + '</td></tr>';
+    }).join('');
+    $('oddsNote').textContent = (list === WP ? 'วงล้อสุ่มจากอัตรานี้' : 'สุ่มแบบเลื่อน การ์ด และบัตรขูดสุ่มจากอัตรานี้ชุดเดียวกัน') + ' ผลแต่ละครั้งไม่ขึ้นกับครั้งก่อน ตัวเลขรวมกันได้ 100%';
+  }
   var hist = [];
   function addHist(p) {
     hist.unshift(p); if (hist.length > 12) hist.pop();
     $('hc').textContent = (++addHist.n) + ' ครั้ง';
-    $('hist').innerHTML = hist.map(function (x) { return '<span class="chip" style="--c:' + col(x) + '"><svg>' + use(x.i) + '</svg>' + x.name + '</span>'; }).join('');
+    $('hist').innerHTML = hist.map(function (x) { return '<span class="chip" style="--c:' + col(x) + '"><svg>' + use(x.i) + '</svg>' + esc(x.name) + '</span>'; }).join('');
   }
   addHist.n = 0;
 
   /* ---------- modal + confetti ---------- */
   var ov = $('ov');
-  function show(k, replay) {
-    var p = P[k], c = col(p);
+  function show(k, replay, list) {
+    var p = (list || P)[k], c = col(p);
     ov.querySelector('.dlg').style.setProperty('--c', c);
     $('mI').innerHTML = use(p.i); $('mK').textContent = TIERS[p.t].n.toUpperCase();
     $('mT').textContent = p.name;
@@ -602,22 +613,35 @@ html.mg-wait .tabs,html.mg-wait .panel{visibility:hidden}
   }
 
   /* ---------- 1) วงล้อ ---------- */
-  var N = P.length, SEG = 360 / N, R = 190;
-  (function drawWheel() {
+  var N = WP.length, SEG = 360 / N, R = 190;
+  var IMG_OK = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/;
+  function drawWheel() {
     var BG = [7, 3, 5, 1, 6, 2, 4, 0]; /* แปดทิศ (ปากัว) 1 = ขีดเต็ม */
+    var wa0 = (-90 - SEG / 2) * Math.PI / 180, wa1 = wa0 + SEG * Math.PI / 180;
+    var wedge = 'M0 0L' + (R * Math.cos(wa0)).toFixed(2) + ' ' + (R * Math.sin(wa0)).toFixed(2) + 'A' + R + ' ' + R + ' 0 0 1 ' + (R * Math.cos(wa1)).toFixed(2) + ' ' + (R * Math.sin(wa1)).toFixed(2) + 'Z';
     var s = '<svg viewBox="-200 -200 400 400" aria-hidden="true"><defs>' +
       '<radialGradient id="wk" cx="0" cy="0" r="200" gradientUnits="userSpaceOnUse"><stop offset=".3" stop-color="#262626"/><stop offset="1" stop-color="#0c0c0c"/></radialGradient>' +
-      '<radialGradient id="ww" cx="0" cy="0" r="200" gradientUnits="userSpaceOnUse"><stop offset=".3" stop-color="#ffffff"/><stop offset="1" stop-color="#deded9"/></radialGradient></defs>';
+      '<radialGradient id="ww" cx="0" cy="0" r="200" gradientUnits="userSpaceOnUse"><stop offset=".3" stop-color="#ffffff"/><stop offset="1" stop-color="#deded9"/></radialGradient>' +
+      '<clipPath id="wclip"><path d="' + wedge + '"/></clipPath></defs>';
     for (var k = 0; k < N; k++) {
-      var a0 = (k * SEG - 90 - SEG / 2) * Math.PI / 180, a1 = a0 + SEG * Math.PI / 180, p = P[k], dark = k % 2 === 0;
-      var fg = dark ? '#f4f4f2' : '#151515';
+      var a0 = (k * SEG - 90 - SEG / 2) * Math.PI / 180, a1 = a0 + SEG * Math.PI / 180, p = WP[k], dark = k % 2 === 0;
+      var fg = dark ? '#f4f4f2' : '#151515', hasImg = !!p.img && IMG_OK.test(p.img);
       s += '<path d="M0 0L' + (R * Math.cos(a0)).toFixed(2) + ' ' + (R * Math.sin(a0)).toFixed(2) + 'A' + R + ' ' + R + ' 0 0 1 ' + (R * Math.cos(a1)).toFixed(2) + ' ' + (R * Math.sin(a1)).toFixed(2) + 'Z" fill="url(#' + (dark ? 'wk' : 'ww') + ')"/>';
       var g = '<g transform="rotate(' + (k * SEG) + ')" fill="' + fg + '">';
-      for (var l = 0; l < 3; l++) { var y = -182 + l * 6.5; g += (BG[k] >> (2 - l) & 1) ? '<rect x="-13" y="' + y + '" width="26" height="3.4" rx="1"/>' : '<rect x="-13" y="' + y + '" width="11" height="3.4" rx="1"/><rect x="2" y="' + y + '" width="11" height="3.4" rx="1"/>'; }
-      g += '<svg x="-16" y="-156" width="32" height="32" style="color:' + (p.t === 3 ? '#c8901a' : fg) + ';--ic:' + (dark ? '#000' : '#fff') + '">' + use(p.i) + '</svg>' +
-        '<text y="-100" text-anchor="middle" font-family="Chakra Petch,sans-serif" font-weight="700" font-size="21">' + p.s + '</text>' +
-        '</g>';
-      s += g;
+      if (hasImg) {
+        /* มีรูป: รูปเต็มช่อง ตัดตามรูปทรงช่อง + เส้นขอบบางๆ (ไม่มีไอคอน/ขีดปากัว) */
+        g += '<image href="' + p.img + '" x="-76" y="-190" width="152" height="190" preserveAspectRatio="xMidYMid slice" clip-path="url(#wclip)"/>' +
+          '<path d="' + wedge + '" fill="none" stroke="#151515" stroke-width="2"/>';
+      } else {
+        for (var l = 0; l < 3; l++) { var y = -182 + l * 6.5; g += (BG[k] >> (2 - l) & 1) ? '<rect x="-13" y="' + y + '" width="26" height="3.4" rx="1"/>' : '<rect x="-13" y="' + y + '" width="11" height="3.4" rx="1"/><rect x="2" y="' + y + '" width="11" height="3.4" rx="1"/>'; }
+        g += '<svg x="-16" y="-156" width="32" height="32" style="color:' + (p.t === 3 ? '#c8901a' : fg) + ';--ic:' + (dark ? '#000' : '#fff') + '">' + use(p.i) + '</svg>';
+      }
+      if (p.s) {
+        var fs = Math.max(11, Math.min(21, 78 / (p.s.length * 0.6)));
+        g += '<text y="-100" text-anchor="middle" font-family="Chakra Petch,sans-serif" font-weight="700" font-size="' + fs.toFixed(1) + '"' +
+          (hasImg ? ' fill="#fff" stroke="#000" stroke-opacity=".8" stroke-width="5" stroke-linejoin="round" paint-order="stroke"' : '') + '>' + esc(p.s) + '</text>';
+      }
+      s += g + '</g>';
     }
     var h0 = (-90 - SEG / 2) * Math.PI / 180, h1 = h0 + SEG * Math.PI / 180;
     s += '<path id="wwin" class="wwin" d="M0 0L' + (R * Math.cos(h0)).toFixed(2) + ' ' + (R * Math.sin(h0)).toFixed(2) + 'A' + R + ' ' + R + ' 0 0 1 ' + (R * Math.cos(h1)).toFixed(2) + ' ' + (R * Math.sin(h1)).toFixed(2) + 'Z" fill="#f5b324"/>';
@@ -625,14 +649,35 @@ html.mg-wait .tabs,html.mg-wait .panel{visibility:hidden}
     $('wheel').innerHTML = s;
     var b = '', NB = 24; for (var j = 0; j < NB; j++) { var an = j / NB * 2 * Math.PI; b += '<i style="transform:translate(' + (Math.cos(an) * 47.2).toFixed(2) + 'cqw,' + (Math.sin(an) * 47.2).toFixed(2) + 'cqw)"></i>'; }
     $('bulbs').innerHTML = b; $('bulbs').style.containerType = 'size';
-  })();
+  }
+  drawWheel(); renderOdds(WP);
+
+  /* ค่าที่แอดมินตั้ง (รูป/ข้อความ/%/ความเร็ว) — ขั้นของระดับรางวัลคิดจาก % อัตโนมัติ */
+  function applyWheelCfg(c) {
+    if (!c || !Array.isArray(c.prizes) || c.prizes.length !== WP.length) return false;
+    var tot = 0; c.prizes.forEach(function (q) { tot += Math.max(0, +q.w || 0); });
+    if (!(tot > 0)) return false;
+    c.prizes.forEach(function (q, k) {
+      var w = Math.max(0, +q.w || 0), pc = w / tot * 100, t = WP[k];
+      t.w = w; t.s = typeof q.s === 'string' ? q.s : t.s;
+      t.name = q.name || q.s || ('รางวัลช่อง ' + (k + 1));
+      t.img = typeof q.img === 'string' && IMG_OK.test(q.img) ? q.img : '';
+      t.t = pc < 1 ? 3 : pc <= 5 ? 2 : pc <= 15 ? 1 : 0;
+    });
+    SPEED = Math.min(10, Math.max(1, Math.round(+c.speed || 6)));
+    return true;
+  }
+  /* ความเร็ว 1-10: ช้าสุด ~9.5 วินาที · เร็วสุด ~2.5 วินาที (ค่า 6 = 5.6 วินาที เท่าเดิม) */
+  function spinMs() { return Math.round(9500 - (SPEED - 1) * 7000 / 9); }
+  function spinTurns() { return Math.round(4 + SPEED * 0.5); }
+
   var rot = 0, wheel = $('wheel'), ptr = $('ptr'), hub = $('hub');
   function spinWheel() {
     if (busy) return; lock(true); $('wPlay').disabled = true; $('wbox').classList.add('spinning');
-    var k = pick(), jit = (Math.random() - .5) * SEG * 0.7;
+    var k = pickW(), jit = (Math.random() - .5) * SEG * 0.7;
     var want = ((-k * SEG + jit) % 360 + 360) % 360, m = ((rot % 360) + 360) % 360, d = want - m; if (d < 0) d += 360;
-    var from = rot, to = rot + 360 * (RM ? 2 : 7) + d, lastSeg = Math.floor((from + SEG / 2) / SEG), kick = 0;
-    tween(RM ? 1500 : 5600, function (e) {
+    var from = rot, to = rot + 360 * (RM ? 2 : spinTurns()) + d, lastSeg = Math.floor((from + SEG / 2) / SEG), kick = 0;
+    tween(RM ? 1500 : spinMs(), function (e) {
       rot = from + (to - from) * e;
       wheel.style.transform = 'translateZ(0) rotate(' + rot.toFixed(3) + 'deg)';
       var sg = Math.floor((rot + SEG / 2) / SEG); if (sg !== lastSeg) { lastSeg = sg; kick = 1; }
@@ -642,10 +687,22 @@ html.mg-wait .tabs,html.mg-wait .panel{visibility:hidden}
       ptr.style.transform = ''; $('wbox').classList.remove('spinning');
       var ww = $('wwin'); ww.setAttribute('transform', 'rotate(' + (k * SEG) + ')'); ww.classList.remove('go'); void ww.getBBox(); ww.classList.add('go');
       ['ink1', 'ink2'].forEach(function (id) { var n = $(id); n.classList.remove('go'); void n.offsetWidth; n.classList.add('go'); });
-      setTimeout(function () { lock(false); $('wPlay').disabled = false; show(k, spinWheel); }, 650);
+      setTimeout(function () { lock(false); $('wPlay').disabled = false; show(k, spinWheel, WP); }, 650);
     });
   }
   $('wPlay').onclick = spinWheel;
+
+  /* โหลดค่าวงล้อจากเซิร์ฟเวอร์ (ถ้ายังไม่เคยตั้ง/โหลดไม่ได้ = ใช้ค่าเริ่มต้นเดิม) */
+  window.__wheelCfgP = (function () {
+    var ac = window.AbortController ? new AbortController() : null, tm = ac ? setTimeout(function () { ac.abort(); }, 3500) : 0;
+    return fetch('/api/public/wheel', { cache: 'no-store', credentials: 'same-origin', signal: ac ? ac.signal : undefined })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .catch(function () { return null; })
+      .then(function (j) {
+        if (tm) clearTimeout(tm);
+        if (j && !busy && applyWheelCfg(j.wheel)) { drawWheel(); if (cur === 'wheel') renderOdds(WP); }
+      });
+  })();
 
   /* ---------- ฉากเปิดรางวัลหยินหยาง: เขย่า → หมุนเร็ว → ควันขาวดำ → หยินหยางใหญ่เด้ง → รางวัลค่อยๆ ชัด ---------- */
   var yy = $('yy'), sm = $('smoke'), sx = sm.getContext('2d'), puffs = [], smRun = false, smFade = 1, smTarget = 1, spawnUntil = 0, org = { x: 0, y: 0 }, yyT = [];
@@ -972,10 +1029,10 @@ html.mg-wait .tabs,html.mg-wait .panel{visibility:hidden}
     var h = (location.hash || '').slice(1), first = on.indexOf(h) > -1 ? h : (cfg.wheel === false ? on[0] : null);
     if (first && first !== 'wheel') document.querySelector('.tab[data-g="' + first + '"]').click();
   }
-  fetch('/api/public/minigames', { cache: 'no-store', credentials: 'same-origin' })
+  var gp = fetch('/api/public/minigames', { cache: 'no-store', credentials: 'same-origin' })
     .then(function (r) { return r.ok ? r.json() : {}; })
-    .catch(function () { return {}; })
-    .then(function (j) { apply((j && j.games) || {}); root.classList.remove('mg-wait'); });
+    .catch(function () { return {}; });
+  Promise.all([gp, window.__wheelCfgP]).then(function (a) { var j = a[0]; apply((j && j.games) || {}); root.classList.remove('mg-wait'); });
 })();
 </script>
 
