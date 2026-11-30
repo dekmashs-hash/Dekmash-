@@ -1,0 +1,1129 @@
+<!doctype html><html><head><script>(function(){var h=(location.hash||"").slice(1);if(/^(wheel|reel|box|scratch)$/.test(h))location.replace("minigame-"+h+".html")})();</script><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+/* วงล้อ: ราคา/ยอดเงิน/แถบการันตี (แอดมินตั้งที่ shop-minigames.html) */
+.winfo{margin-top:12px;text-align:center;color:#55555a;font-size:13px;line-height:1.55}
+.winfo b{color:#151515;font-weight:700}
+.wi-bar{height:8px;max-width:320px;margin:8px auto 6px;border-radius:8px;background:#d4d4d0;overflow:hidden}
+.wi-bar i{display:block;height:100%;width:0;border-radius:8px;background:linear-gradient(90deg,#3a3a3a,#151515);transition:width .6s cubic-bezier(.3,.9,.3,1)}
+.wi-pity.ready .wi-bar i{background:linear-gradient(90deg,#ff3b24,#bb1100)}
+.wi-pity.ready #wiTxt{color:#a10f00;font-weight:700}
+.wi-msg{margin:10px auto 0;max-width:340px;padding:9px 12px;border-radius:12px;background:#fff1ee;border:1px solid #f0b8ae;color:#a10f00;font-weight:600}
+.wi-msg a{color:#151515;text-decoration:underline;margin-left:6px;white-space:nowrap}
+</style></head><body>
+<script>document.documentElement.classList.add("mg-wait");setTimeout(function(){document.documentElement.classList.remove("mg-wait")},4000);</script>
+<title>การ์ดสุ่มปริศนา · มินิเกมลุ้นรางวัล</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<script>window.__MG_GAME="box";</script>
+<link rel="stylesheet" href="minigame-extras.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Chakra+Petch:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: one centered column (max 560px) — game stage first, controls under it, odds + history at the bottom. Single dark look, matches the shop's V2 panel. */
+:root{
+  --bg:#000; --card:#070707; --line:#1c1c1c; --line-r:#2a0d0a;
+  --fg:#fff; --dim:#8a8a90; --faint:#55555a;
+  --red:#bb1100; --red-hi:#ff3b24; --gold:#f5b324; --gold-hi:#ffe08a;
+  --t0:#a9a9ae; --t1:#4a8ff7; --t2:#a56cff; --t3:#f5b324;
+  --f-body:'IBM Plex Sans Thai',system-ui,sans-serif;
+  --f-num:'Chakra Petch','IBM Plex Sans Thai',system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:560px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:22px 60px}
+button{font:inherit;color:inherit}
+button:focus-visible,summary:focus-visible{outline:2px solid var(--red-hi);outline-offset:2px}
+
+.top{display:flex;align-items:center;gap:12px}
+.bar{width:5px;height:34px;border-radius:3px;background:#c01300;box-shadow:0 0 14px rgba(192,19,0,.55);flex:none}
+.top h1{margin:0;font-size:26px;font-weight:700;line-height:1.2;text-wrap:balance}
+.sub{margin:10px 0 0;color:var(--dim);font-size:14px;line-height:1.55}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.bdg{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 12px;border-radius:99px;border:1px solid var(--line-r);background:#0d0302;color:#ff7a66;font-size:13px;font-weight:500}
+.bdg i{width:7px;height:7px;border-radius:50%;background:#22c55e;box-shadow:0 0 8px rgba(34,197,94,.8)}
+.bdg.g{border-color:#3a2a05;background:#100b01;color:var(--gold-hi)}
+
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:20px}
+.tab{height:62px;border-radius:16px;border:1px solid #212121;background:#101010;color:#bdbdc2;font-size:13px;font-weight:500;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;cursor:pointer;transition:background .25s,border-color .25s,color .25s,transform .15s}
+.tab svg{width:22px;height:22px;color:#8a8a90;transition:color .25s}
+.tab:active{transform:scale(.96)}
+.tab.on{background:var(--red);border-color:var(--red);color:#fff;box-shadow:0 6px 22px rgba(187,17,0,.38)}
+.tab.on svg{color:#fff}
+.tab[disabled]{opacity:.45;cursor:not-allowed}
+
+.panel{margin-top:16px;border-radius:24px;border:1px solid var(--line-r);background:radial-gradient(120% 70% at 50% 0%,#1a0503 0%,#050101 55%,#000 100%);padding:22px 18px 20px;overflow:hidden;position:relative}
+.ph{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.ph h2{margin:0;font-size:19px;font-weight:600}
+.ph span{color:var(--dim);font-size:13px}
+.stage{position:relative;margin:18px auto 0;display:grid;place-items:center}
+.play{margin-top:20px;width:100%;height:52px;border:0;border-radius:16px;background:linear-gradient(180deg,#d41800,#a10f00);color:#fff;font-size:17px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;box-shadow:0 10px 28px rgba(187,17,0,.38),inset 0 1px 0 rgba(255,255,255,.18);transition:transform .15s,opacity .2s}
+.play svg{width:20px;height:20px}
+.play:active{transform:scale(.985)}
+.play[disabled]{opacity:.55;cursor:progress}
+.hint{margin:10px 0 0;text-align:center;color:var(--faint);font-size:13px}
+
+/* ---------- wheel ---------- */
+.wheel-box{width:min(100%,360px);aspect-ratio:1;position:relative}
+.rim{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,#2a0703 62%,#120201 70%,#3d0a04 71%,#170302 100%);box-shadow:0 0 0 2px #3d0f09,0 18px 50px rgba(187,17,0,.28)}
+.bulbs{position:absolute;inset:0}
+.bulbs i{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;background:var(--gold-hi);box-shadow:0 0 8px var(--gold);animation:blink 1.6s steps(1) infinite}
+.bulbs i:nth-child(even){animation-delay:.8s}
+.spinning .bulbs i{animation-duration:.36s}
+.spinning .bulbs i:nth-child(even){animation-delay:.18s}
+@keyframes blink{0%{opacity:1}50%{opacity:.25}}
+.wheel{position:absolute;inset:6.5%;will-change:transform;transform:translateZ(0)}
+.wheel svg{width:100%;height:100%;display:block}
+.hub{position:absolute;left:50%;top:50%;width:22%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff6a4f,#bb1100 55%,#5c0800);box-shadow:0 0 0 4px #1a0402,0 0 0 6px var(--gold),0 6px 20px rgba(0,0,0,.6);display:grid;place-items:center;font-family:var(--f-num);font-weight:700;font-size:clamp(12px,3.6vw,16px);letter-spacing:.5px}
+.pointer{position:absolute;left:50%;top:-3%;width:12%;margin-left:-6%;transform-origin:50% 30%;will-change:transform;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6));z-index:2}
+.pointer svg{display:block;width:100%}
+
+/* ---------- wheel: yin-yang theme ---------- */
+#g-wheel,#g-box,#g-reel,#g-scratch{background:radial-gradient(120% 80% at 50% 0%,#fbfbf9 0%,#ececea 55%,#dededa 100%);border-color:#cfcfcb;color:#161616}
+#g-wheel .ph span,#g-box .ph span,#g-reel .ph span,#g-scratch .ph span{color:#7a7a7d}
+#g-wheel .rim{background:radial-gradient(circle,#d6d6d2 63%,#f8f8f6 69%,#e4e4e0 82%,#c9c9c5 100%);box-shadow:0 0 0 1px #c2c2be,0 26px 50px -10px rgba(0,0,0,.28),inset 0 2px 8px rgba(255,255,255,.9)}
+#g-wheel .bulbs{display:none}
+#g-wheel .bulbs i{width:9px;height:9px;margin:-4.5px;background:#151515;box-shadow:0 0 0 2px #f4f4f2}
+#g-wheel .bulbs i:nth-child(even){background:#fff;box-shadow:0 0 0 1.5px #151515}
+#g-wheel .wheel{filter:drop-shadow(0 6px 14px rgba(0,0,0,.18))}
+#g-wheel .hub{width:31%;background:none;box-shadow:0 0 0 5px #f4f4f2,0 0 0 6.5px #151515,0 10px 26px rgba(0,0,0,.35);will-change:transform;overflow:hidden}
+#g-wheel .hub svg{width:100%;height:100%;display:block;animation:taiji 14s linear infinite}
+.spinning .hub svg{animation-play-state:paused}
+@keyframes taiji{to{rotate:-360deg}}
+.ink{position:absolute;left:50%;top:50%;width:31%;aspect-ratio:1;margin:-15.5% 0 0 -15.5%;border-radius:50%;border:2px solid #151515;opacity:0;pointer-events:none;z-index:1}
+.ink.w{border-color:#fff}
+.ink.go{animation:ink 1.1s cubic-bezier(.2,.7,.3,1) forwards}
+.ink.w.go{animation-delay:.15s}
+@keyframes ink{0%{transform:scale(1);opacity:.7}100%{transform:scale(3.1);opacity:0}}
+.mist{position:absolute;inset:-8%;border-radius:50%;background:conic-gradient(from 0deg,rgba(0,0,0,.07),transparent 25%,rgba(255,255,255,.7) 50%,transparent 75%,rgba(0,0,0,.07));-webkit-mask-image:radial-gradient(circle,transparent 56%,#000 62%,transparent 72%);mask-image:radial-gradient(circle,transparent 56%,#000 62%,transparent 72%);animation:rot 10s linear infinite;pointer-events:none}
+.spinning .mist{animation-duration:1.4s}
+#g-wheel .play,#g-box .play,#g-reel .play,#g-scratch .play{background:linear-gradient(180deg,#2b2b2b,#0d0d0d);box-shadow:0 12px 26px -6px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.14)}
+#g-wheel .play:focus-visible,#g-box .play:focus-visible,#g-reel .play:focus-visible,#g-scratch .play:focus-visible{outline-color:#151515}
+
+/* ---------- reel ---------- */
+.reel{position:relative;width:100%;height:158px;border-radius:20px;border:1px solid #bdbdb9;background:linear-gradient(180deg,#d6d6d2,#ececea 50%,#d6d6d2);box-shadow:inset 0 4px 12px rgba(0,0,0,.2),inset 0 -2px 6px rgba(255,255,255,.85);overflow:hidden}
+.reel::before,.reel::after{content:"";position:absolute;top:0;bottom:0;width:18%;z-index:2;pointer-events:none}
+.reel::before{left:0;background:linear-gradient(90deg,#dededb 10%,transparent)}
+.reel::after{right:0;background:linear-gradient(270deg,#dededb 10%,transparent)}
+.strip{position:absolute;left:0;top:20px;display:flex;gap:10px;will-change:transform}
+.it{flex:none;width:108px;height:118px;border-radius:16px;border:1px solid #151515;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;position:relative;overflow:hidden;transition:transform .55s cubic-bezier(.2,1.4,.3,1),box-shadow .5s}
+.it:nth-child(odd){background:radial-gradient(90% 70% at 50% 0%,#3c3c3c,#0d0d0d);color:#f4f4f2;--ic:#000;--ig:#f4f4f2}
+.it:nth-child(even){background:radial-gradient(90% 70% at 50% 0%,#fff,#d9d9d4);color:#151515;--ic:#fff;--ig:#151515;border-color:#a9a9a5}
+.it::before{content:"";position:absolute;left:50%;top:50%;width:92px;height:92px;margin:-46px 0 0 -46px;border-radius:50%;border:1px solid var(--ig);opacity:.1;pointer-events:none}
+.it svg{width:38px;height:38px;color:var(--ig);position:relative}
+.it.gold svg{color:#c8901a}
+.it:nth-child(odd).gold svg{color:#f5b324}
+.it b{font-family:var(--f-num);font-size:16px;font-weight:700;position:relative;white-space:nowrap;letter-spacing:.5px}
+.tg{display:flex;flex-direction:column;gap:3px;width:26px;position:relative}
+.tg div{display:flex;justify-content:space-between}
+.tg u{display:block;height:3px;border-radius:1px;background:var(--ig);width:100%}
+.tg div.s u{width:42%}
+.it.win{transform:scale(1.08);z-index:2;box-shadow:0 0 0 3px #f4f4f2,0 0 0 4.5px #151515,0 0 28px 6px color-mix(in srgb,var(--c) 60%,transparent)}
+.mark{position:absolute;left:50%;top:0;bottom:0;width:3px;margin-left:-1.5px;background:linear-gradient(90deg,#151515 50%,#fff 50%);box-shadow:0 0 0 1px #151515,0 0 14px rgba(0,0,0,.25);z-index:3;pointer-events:none}
+.mark::before,.mark::after{content:"";position:absolute;left:50%;width:28px;height:28px;margin-left:-14px;border-radius:50%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-50 -50 100 100'%3E%3Ccircle r='50' fill='%23f6f6f4'/%3E%3Cpath d='M0-50A50 50 0 0 1 0 50A25 25 0 0 1 0 0A25 25 0 0 0 0-50z' fill='%23151515'/%3E%3Ccircle cy='-25' r='7' fill='%23151515'/%3E%3Ccircle cy='25' r='7' fill='%23f6f6f4'/%3E%3C/svg%3E") center/cover;box-shadow:0 0 0 2px #f4f4f2,0 0 0 3.5px #151515,0 4px 10px rgba(0,0,0,.35)}
+.mark::before{top:-12px}
+.mark::after{bottom:-12px}
+.mark.kick{animation:kick .12s ease-out}
+@keyframes kick{50%{transform:scaleX(1.8)}}
+
+/* ---------- box ---------- */
+.box-stage{width:100%;height:290px}
+.rays{position:absolute;left:50%;top:46%;width:420px;height:420px;margin:-210px 0 0 -210px;border-radius:50%;background:repeating-conic-gradient(from 0deg,var(--rc,rgba(245,179,36,.22)) 0 10deg,transparent 10deg 30deg);-webkit-mask-image:radial-gradient(circle,#000 20%,transparent 68%);mask-image:radial-gradient(circle,#000 20%,transparent 68%);opacity:0;transform:scale(.6);transition:opacity .5s,transform .6s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.box-stage.open .rays{opacity:1;transform:scale(1);animation:rot 9s linear infinite}
+@keyframes rot{to{rotate:360deg}}
+.box-stage.idle .mbox{animation:float 3s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-8px)}}
+.box-stage.shake .mbox{animation:shake .14s linear infinite}
+@keyframes shake{0%{transform:rotate(0)}25%{transform:rotate(-4deg) translateY(-2px)}75%{transform:rotate(4deg) translateY(-2px)}}
+.box-stage.open .mbox{animation:none}
+.glow{position:absolute;left:50%;top:50%;width:160px;height:160px;margin:-80px;border-radius:50%;background:radial-gradient(circle,var(--rc,rgba(245,179,36,.5)),transparent 65%);opacity:0;transition:opacity .4s;pointer-events:none}
+.box-stage.shake .glow{opacity:.8;animation:pulse .5s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.25)}}
+.pop{z-index:5;position:absolute;left:50%;top:36%;width:150px;height:150px;margin:-75px;border-radius:22px;background:linear-gradient(180deg,#171717,#090909);border:1px solid var(--c,#333);box-shadow:0 0 40px -6px var(--c,#000);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;opacity:0;transform:translateY(60px) scale(.4);transition:opacity .35s,transform .6s cubic-bezier(.2,.9,.25,1.25);pointer-events:none}
+.pop svg{width:56px;height:56px;color:var(--c)}
+.pop b{font-family:var(--f-num);font-size:17px}
+.box-stage.open .pop{opacity:1;transform:none}
+
+/* 3D gift box: W=D=150, H=118 · lid 164×34 · light from top-left */
+.mbox{position:relative;width:200px;height:230px;cursor:pointer;will-change:transform;z-index:2;outline:none}
+.mbox:focus-visible{outline:2px solid var(--red-hi);outline-offset:6px;border-radius:20px}
+.scene3{position:absolute;inset:0;perspective:820px;perspective-origin:50% 30%}
+.rig{position:absolute;left:50%;top:58%;width:0;height:0;transform-style:preserve-3d;animation:sway 7s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:rotateX(-22deg) rotateY(-34deg)}50%{transform:rotateX(-16deg) rotateY(26deg)}}
+.cub{position:absolute;left:0;top:0;transform-style:preserve-3d}
+.cub .f{position:absolute;display:block;backface-visibility:hidden;overflow:hidden}
+.body3 .f{width:150px;height:118px;left:-75px;top:-59px}
+.body3 .fr{transform:translateZ(75px)} .body3 .bk{transform:rotateY(180deg) translateZ(75px)}
+.body3 .rt{transform:rotateY(90deg) translateZ(75px)} .body3 .lf{transform:rotateY(-90deg) translateZ(75px)}
+.body3 .tp,.body3 .bt{height:150px;top:-75px}
+.body3 .tp{transform:rotateX(90deg) translateZ(59px)} .body3 .bt{transform:rotateX(-90deg) translateZ(59px)}
+.lid3{transform:translateY(-72px);transition:transform .9s cubic-bezier(.2,.8,.25,1.05),opacity .6s .35s}
+.lid3 .f{width:164px;height:34px;left:-82px;top:-17px}
+.lid3 .fr{transform:translateZ(82px)} .lid3 .bk{transform:rotateY(180deg) translateZ(82px)}
+.lid3 .rt{transform:rotateY(90deg) translateZ(82px)} .lid3 .lf{transform:rotateY(-90deg) translateZ(82px)}
+.lid3 .tp,.lid3 .bt{height:164px;top:-82px}
+.lid3 .tp{transform:rotateX(90deg) translateZ(17px)} .lid3 .bt{transform:rotateX(-90deg) translateZ(17px)}
+/* materials: lacquered red card + brushed gold ribbon */
+.cub .f{--base:#b81a06;background:
+  linear-gradient(90deg,transparent 41%,rgba(0,0,0,.28) 41%,transparent 42.5%,transparent 57.5%,rgba(0,0,0,.28) 59%,transparent 59%),
+  linear-gradient(90deg,transparent 42%,#a86a06 42%,#ffe08a 47%,#f5b324 50%,#ffe9a8 53%,#a86a06 58%,transparent 58%),
+  linear-gradient(160deg,rgba(255,255,255,.16),transparent 38%,rgba(0,0,0,.28)),
+  var(--base);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06),inset 0 -14px 24px rgba(0,0,0,.25)}
+.cub .lf{--base:#d8270e}
+.cub .fr{--base:#bd1c07}
+.cub .rt{--base:#7e0f02}
+.cub .bk{--base:#5e0a01}
+.cub .bt{--base:#3a0500}
+.lid3 .tp{--base:#e33a1f;background:
+  linear-gradient(0deg,transparent 42%,#a86a06 42%,#ffe08a 47%,#f5b324 50%,#ffe9a8 53%,#a86a06 58%,transparent 58%),
+  linear-gradient(90deg,transparent 42%,#a86a06 42%,#ffe08a 47%,#f5b324 50%,#ffe9a8 53%,#a86a06 58%,transparent 58%),
+  radial-gradient(120% 120% at 20% 15%,rgba(255,255,255,.28),transparent 55%),var(--base)}
+.lid3 .f{box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),inset 0 -6px 10px rgba(0,0,0,.3)}
+.body3 .tp{background:radial-gradient(circle,var(--rc,rgba(245,179,36,.6)),#1a0200 70%);box-shadow:inset 0 0 30px #000}
+.body3 .fr::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.22) 45%,transparent 60%);transform:translateX(-100%);animation:gloss 4.5s 1s ease-in-out infinite}
+@keyframes gloss{0%,55%{transform:translateX(-100%)}85%,100%{transform:translateX(100%)}}
+.q{position:absolute;left:12%;top:50%;transform:translateY(-50%);font:700 34px/1 var(--f-num);color:#ffd9cf;text-shadow:0 1px 0 #ff8a73,0 -1px 0 #5e0a01,0 0 14px rgba(255,120,90,.5)}
+.bow{position:absolute;left:-36px;top:-62px;width:72px;height:46px;display:block;backface-visibility:visible;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 46'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23fff1b8'/%3E%3Cstop offset='.5' stop-color='%23f5b324'/%3E%3Cstop offset='1' stop-color='%239a5e04'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M36 40C24 16 2 6 4 24c1.5 12 22 15 32 16zm0 0C48 16 70 6 68 24c-1.5 12-22 15-32 16z' fill='url(%23g)' stroke='%237a4a03' stroke-width='1.5'/%3E%3Cpath d='M14 22c6 0 14 6 20 14M58 22c-6 0-14 6-20 14' stroke='%237a4a03' stroke-opacity='.5' fill='none'/%3E%3Cellipse cx='36' cy='39' rx='7' ry='6' fill='url(%23g)' stroke='%237a4a03' stroke-width='1.5'/%3E%3C/svg%3E") center/contain no-repeat}
+.b1{transform:translateY(-17px)} .b2{transform:translateY(-17px) rotateY(90deg)}
+.shadow3{position:absolute;left:50%;top:76%;width:210px;height:44px;margin-left:-105px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.85),rgba(60,4,0,.4) 60%,transparent);transform:scaleX(1);pointer-events:none}
+.box-stage.idle .shadow3{animation:shad 3s ease-in-out infinite}
+@keyframes shad{50%{transform:scale(.86);opacity:.75}}
+.box-stage.shake .rig{animation-duration:1.2s}
+.box-stage.open .lid3{transform:translateY(-230px) rotateX(-40deg) rotateZ(-24deg) translateX(-30px);opacity:0}
+.beam{position:absolute;left:50%;top:-10%;width:150px;height:62%;margin-left:-75px;background:linear-gradient(0deg,var(--rc,rgba(245,179,36,.6)),transparent);clip-path:polygon(28% 100%,72% 100%,100% 0,0 0);opacity:0;transform-origin:50% 100%;transform:scaleY(.2);transition:opacity .5s .15s,transform .7s .15s cubic-bezier(.2,.8,.2,1);pointer-events:none;z-index:1}
+.box-stage.open .beam{opacity:.9;transform:none}
+.sparks{position:absolute;left:50%;top:52%;width:0;height:0;z-index:3;pointer-events:none}
+.sparks i{position:absolute;width:5px;height:5px;border-radius:50%;background:#fff6d6;box-shadow:0 0 8px 2px var(--rc,#f5b324);opacity:0}
+.box-stage.open .sparks i{animation:spk 1.6s ease-out infinite}
+.sparks i:nth-child(1){left:-40px;animation-delay:.1s!important}.sparks i:nth-child(2){left:-22px;animation-delay:.5s!important}.sparks i:nth-child(3){left:-6px;animation-delay:.25s!important}.sparks i:nth-child(4){left:12px;animation-delay:.75s!important}.sparks i:nth-child(5){left:28px;animation-delay:.4s!important}.sparks i:nth-child(6){left:40px;animation-delay:.9s!important}.sparks i:nth-child(7){left:-30px;animation-delay:1.1s!important}.sparks i:nth-child(8){left:20px;animation-delay:1.3s!important}
+@keyframes spk{0%{opacity:0;transform:translateY(0) scale(.6)}20%{opacity:1}100%{opacity:0;transform:translateY(-150px) scale(1.2)}}
+@media (prefers-reduced-motion:reduce){.rig,.body3 .fr::after{animation:none}.rig{transform:rotateX(-20deg) rotateY(-30deg)}}
+
+
+/* ---------- box: yin-yang theme ---------- */
+#g-box{--tj:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-50 -50 100 100'%3E%3Ccircle r='50' fill='%23f6f6f4'/%3E%3Cpath d='M0-50A50 50 0 0 1 0 50A25 25 0 0 1 0 0A25 25 0 0 0 0-50z' fill='%23151515'/%3E%3Ccircle cy='-25' r='7' fill='%23151515'/%3E%3Ccircle cy='25' r='7' fill='%23f6f6f4'/%3E%3C/svg%3E")}
+#g-box .box-stage{height:340px}
+#g-box .cub .f{background:linear-gradient(90deg,transparent 42%,var(--rb) 42%,var(--rb) 58%,transparent 58%),linear-gradient(160deg,rgba(255,255,255,.2),transparent 40%,rgba(0,0,0,.25)),var(--base);box-shadow:inset 0 0 0 1px rgba(0,0,0,.3),inset 0 -14px 24px rgba(0,0,0,.12)}
+#g-box .body3 .fr,#g-box .body3 .lf{--base:#f6f6f3;--rb:#151515}
+#g-box .body3 .rt,#g-box .body3 .bk{--base:#151515;--rb:#f6f6f3}
+#g-box .body3 .bt{--base:#222;--rb:#222}
+#g-box .lid3 .fr,#g-box .lid3 .lf{--base:#151515;--rb:#f6f6f3}
+#g-box .lid3 .rt,#g-box .lid3 .bk,#g-box .lid3 .bt{--base:#f6f6f3;--rb:#151515}
+#g-box .lid3 .tp{background:var(--tj) center/46% no-repeat,linear-gradient(0deg,transparent 42%,#151515 42%,#151515 58%,transparent 58%),linear-gradient(90deg,transparent 42%,#151515 42%,#151515 58%,transparent 58%),radial-gradient(120% 120% at 20% 15%,rgba(255,255,255,.5),transparent 55%),#e9e9e5}
+#g-box .body3 .tp{background:radial-gradient(circle,#fff 10%,var(--rc,#ccc) 85%)}
+#g-box .q{left:50%;top:50%;width:62px;height:62px;font-size:0;text-shadow:none;transform:translate(-50%,-50%);border-radius:50%;background:var(--tj) center/cover;box-shadow:0 0 0 4px #f6f6f3,0 0 0 5.5px #151515,0 6px 14px rgba(0,0,0,.4)}
+#g-box .bow{filter:grayscale(1) brightness(.22) drop-shadow(0 0 1px #fff)}
+#g-box .rays{background:repeating-conic-gradient(from 0deg,rgba(21,21,21,.2) 0 10deg,rgba(255,255,255,.75) 10deg 20deg)}
+#g-box .shadow3{background:radial-gradient(closest-side,rgba(0,0,0,.38),rgba(0,0,0,.12) 60%,transparent)}
+#g-box .sparks i{background:#151515;box-shadow:0 0 0 2px #fff}
+#g-box .sparks i:nth-child(even){background:#fff;box-shadow:0 0 0 1.5px #151515}
+/* smoke background: transform-only animation, no blur filters, runs on the GPU */
+#g-box .rays{display:none}
+#g-box .ph,#g-box .play{position:relative;z-index:1}
+.smk{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.swl{position:absolute;left:50%;top:44%;width:160%;aspect-ratio:1;margin:-80% 0 0 -80%;border-radius:50%;background:conic-gradient(rgba(21,21,21,.22),transparent 18%,rgba(255,255,255,.9) 38%,transparent 56%,rgba(21,21,21,.2) 78%,transparent 90%,rgba(21,21,21,.22));-webkit-mask-image:radial-gradient(circle,#000 14%,transparent 60%);mask-image:radial-gradient(circle,#000 14%,transparent 60%);animation:rot 40s linear infinite;will-change:transform}
+.sm{position:absolute;width:80%;aspect-ratio:1;border-radius:50%;will-change:transform}
+.sm.a{left:-25%;top:-12%;background:radial-gradient(circle,rgba(21,21,21,.34),transparent 66%);animation:smA 19s ease-in-out infinite alternate}
+.sm.b{right:-28%;top:4%;background:radial-gradient(circle,rgba(255,255,255,.95),transparent 66%);animation:smB 23s ease-in-out infinite alternate}
+.sm.c{left:-20%;bottom:-28%;background:radial-gradient(circle,rgba(255,255,255,.9),transparent 66%);animation:smC 21s ease-in-out infinite alternate}
+.sm.d{right:-22%;bottom:-22%;background:radial-gradient(circle,rgba(21,21,21,.3),transparent 66%);animation:smD 25s ease-in-out infinite alternate}
+@keyframes smA{to{transform:translate3d(42%,26%,0) scale(1.3)}}
+@keyframes smB{to{transform:translate3d(-38%,30%,0) scale(1.2)}}
+@keyframes smC{to{transform:translate3d(40%,-34%,0) scale(1.35)}}
+@keyframes smD{to{transform:translate3d(-44%,-28%,0) scale(1.25)}}
+@media (prefers-reduced-motion:reduce){.sm,.swl{animation:none}}
+/* ---------- box: 3 shuffle cards (3D, Chinese yin-yang) ---------- */
+#cstage{display:block;width:100%;margin:14px auto 0}
+#g-box .hint{position:relative}
+.cds{position:relative;width:100%;max-width:420px;margin:0 auto;aspect-ratio:1/.66;perspective:1000px;perspective-origin:50% 30%}
+.cdw{position:absolute;inset:0;transform-style:preserve-3d}
+.cd{--s:0;--y:0px;--z:0px;--r:0deg;--rx:8deg;--ry:0deg;--fan:1;--d:.2s;--e:cubic-bezier(.4,0,.2,1);position:absolute;left:4%;top:18%;width:28%;aspect-ratio:2/3;transform-style:preserve-3d;cursor:default;outline:0;-webkit-tap-highlight-color:transparent;
+  transform:translateX(calc(var(--s)*114.2857%)) translateY(var(--y)) translateZ(var(--z)) rotateX(var(--rx)) rotateY(calc((1 - var(--s))*8deg*var(--fan) + var(--ry))) rotateZ(var(--r));
+  transition:transform var(--d) var(--e),scale .5s,opacity .5s}
+.cds.pick .cd{cursor:pointer}
+.cds.pick .cd:hover,.cds.pick .cd:focus-visible{--y:-12px;--z:50px;--d:.25s}
+.sdw{position:absolute;left:6%;right:6%;bottom:-7%;height:9%;background:radial-gradient(closest-side,rgba(0,0,0,.4),transparent);transform:translateZ(-10px);pointer-events:none}
+.ci2{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .95s cubic-bezier(.3,.8,.25,1.12)}
+.cd.flip .ci2{transform:rotateY(180deg)}
+.th{position:absolute;inset:0;border-radius:10px;background:#262626;border:1px solid #b98a2e}
+.fb,.ff{position:absolute;inset:0;border-radius:10px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.fb{transform:translateZ(3px);box-shadow:0 0 0 1px rgba(0,0,0,.35)}
+.fb svg,.ff .fr{position:absolute;inset:0;width:100%;height:100%;display:block}
+.fb::after,.ff::after{content:"";position:absolute;inset:0;background:linear-gradient(112deg,transparent 36%,rgba(255,255,255,.5) 49%,transparent 62%);transform:translateX(-130%);pointer-events:none}
+.cds.shf .fb::after{animation:sheen .8s ease-in-out infinite}
+.cd.win .ff::after{animation:sheen 1.1s .75s ease-out 1}
+@keyframes sheen{to{transform:translateX(130%)}}
+.trg{transform-box:fill-box;transform-origin:center;animation:rot 40s linear infinite reverse}
+.tjr{transform-box:fill-box;transform-origin:center;animation:rot 14s linear infinite}
+.ff{transform:rotateY(180deg) translateZ(3px);background:radial-gradient(circle at 50% 38%,#fff 0,#f3f1ea 55%,color-mix(in srgb,var(--c,#888) 20%,#e4e2da))}
+.ff .md{position:absolute;left:21%;top:17%;width:58%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#fff 30%,color-mix(in srgb,var(--c) 24%,#fff));box-shadow:0 0 0 3px #f6f4ee,0 0 0 4.5px #151515,0 0 0 7px color-mix(in srgb,var(--c) 45%,transparent)}
+.ff .md::before{content:"";position:absolute;inset:-24%;border-radius:50%;background:repeating-conic-gradient(color-mix(in srgb,var(--c) 50%,transparent) 0 5deg,transparent 5deg 15deg);-webkit-mask:radial-gradient(circle,transparent 56%,#000 58%,transparent 72%);mask:radial-gradient(circle,transparent 56%,#000 58%,transparent 72%);z-index:-1}
+.cd.win .ff .md::before{animation:rot 14s linear infinite}
+.ff .md svg{width:58%;height:auto;aspect-ratio:1;color:var(--c);filter:drop-shadow(0 3px 3px rgba(0,0,0,.28))}
+.ff b{position:absolute;left:7%;right:7%;top:50%;transform:translateY(-50%);font-size:clamp(11.5px,3.4vw,14.5px);line-height:1.2;color:#151515;font-weight:700;text-align:center}
+.ff small{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);padding:1px 9px;border-radius:5px;background:#151515;color:var(--c);font-size:10.5px;font-weight:700;white-space:nowrap}
+.cd.win{--rx:0deg;--ry:0deg;--fan:0;--z:110px;--y:-12px;scale:1.1}
+.cd.win .ff{animation:winG 1.6s ease-in-out infinite}
+@keyframes winG{50%{box-shadow:0 0 30px 4px color-mix(in srgb,var(--c,#000) 60%,transparent)}}
+.cd.lose{opacity:.5;--z:-30px}
+.cfx{position:absolute;inset:0;pointer-events:none;z-index:6}
+.cfx i{position:absolute;display:block}
+.cfx .pi svg{display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
+.cfx .sq{width:7px;height:7px}
+@media (prefers-reduced-motion:reduce){.trg,.tjr,.cd.win .ff,.cds.shf .fb::after{animation:none}}
+
+/* ---------- scratch ---------- */
+.sc{position:relative;width:100%;max-width:400px;aspect-ratio:16/9;border-radius:20px;overflow:hidden;border:1px solid #3a1208;background:linear-gradient(135deg,#120302,#050101);touch-action:none}
+.sc-prize{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:16px;padding:0 20px}
+.sc-prize svg{width:62px;height:62px;color:var(--c);flex:none;filter:drop-shadow(0 0 14px var(--c))}
+.sc-prize small{display:block;color:var(--c);font-size:12px;font-weight:600;letter-spacing:1px}
+.sc-prize b{display:block;font-size:22px;font-weight:700;line-height:1.25}
+.sc canvas{position:absolute;inset:0;width:100%;height:100%;transition:opacity .45s;cursor:crosshair}
+.sc canvas.gone{opacity:0;pointer-events:none}
+.meter{margin-top:12px;height:6px;border-radius:99px;background:#141414;overflow:hidden;width:100%;max-width:400px}
+.meter i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--red),var(--red-hi));transform-origin:left;transform:scaleX(0);transition:transform .2s}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ghost{margin-top:20px;height:52px;border-radius:16px;border:1px solid #2a2a2a;background:#0d0d0d;color:#d6d6da;font-size:16px;font-weight:500;cursor:pointer;transition:transform .15s}
+.ghost:active{transform:scale(.985)}
+
+/* ---------- lists ---------- */
+.card{margin-top:16px;border-radius:20px;border:1px solid var(--line);background:var(--card);overflow:hidden}
+.card summary,.card h3{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 18px;margin:0;font-size:15.5px;font-weight:600;cursor:pointer}
+.card h3{cursor:default}
+.card summary::-webkit-details-marker{display:none}
+.card summary svg{width:18px;height:18px;color:var(--dim);transition:transform .25s}
+.card[open] summary svg{transform:rotate(180deg)}
+.odds{width:100%;border-collapse:collapse;font-size:14px}
+.odds td{padding:11px 18px;border-top:1px solid #141414}
+.odds td:last-child{text-align:right;font-family:var(--f-num);font-variant-numeric:tabular-nums;color:#d6d6da}
+.nm{display:flex;align-items:center;gap:10px}
+.nm svg{width:20px;height:20px;color:var(--c);flex:none}
+.tier{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:7px;font-size:11.5px;font-weight:600;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}
+.note{margin:0;padding:12px 18px 16px;color:var(--faint);font-size:12.5px;line-height:1.55;border-top:1px solid #141414}
+.hist{display:flex;flex-wrap:wrap;gap:8px;padding:0 18px 18px}
+.chip{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 12px;border-radius:10px;border:1px solid color-mix(in srgb,var(--c) 40%,#1a1a1a);background:color-mix(in srgb,var(--c) 8%,#060606);font-size:13px}
+.chip svg{width:15px;height:15px;color:var(--c)}
+.empty{color:var(--faint);font-size:13.5px}
+
+/* ---------- modal ---------- */
+.ov{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:20px max(20px,env(safe-area-inset-right,0px)) 20px max(20px,env(safe-area-inset-left,0px));background:rgba(0,0,0,.78);opacity:0;pointer-events:none;transition:opacity .3s}
+.ov.on{opacity:1;pointer-events:auto}
+.dlg{width:100%;max-width:340px;border-radius:26px;border:1px solid color-mix(in srgb,var(--c) 55%,#1a1a1a);background:radial-gradient(100% 60% at 50% 0%,color-mix(in srgb,var(--c) 22%,#050505),#050505 70%);padding:30px 22px 20px;text-align:center;transform:scale(.85) translateY(20px);transition:transform .45s cubic-bezier(.2,.9,.25,1.25);box-shadow:0 0 60px -10px var(--c)}
+.ov.on .dlg{transform:none}
+.dlg .ico{width:96px;height:96px;margin:0 auto;border-radius:28px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 14%,#0a0a0a);border:1px solid color-mix(in srgb,var(--c) 45%,transparent)}
+.dlg .ico svg{width:54px;height:54px;color:var(--c);filter:drop-shadow(0 0 12px var(--c))}
+.dlg small{display:block;margin-top:18px;color:var(--c);font-size:12.5px;font-weight:600;letter-spacing:1.4px}
+.dlg h4{margin:6px 0 0;font-size:24px;font-weight:700;line-height:1.3}
+.dlg p{margin:8px 0 0;color:var(--dim);font-size:13.5px}
+.dlg .play{margin-top:22px}
+.dlg .ghost{margin-top:10px;width:100%;height:46px}
+/* reveal sequence */
+.dlg{position:relative;overflow:visible}
+.ov.rv .dlg{animation:dlgIn .6s cubic-bezier(.2,1.3,.3,1) both}
+@keyframes dlgIn{0%{transform:scale(.55) translateY(30px);opacity:0}100%{transform:none;opacity:1}}
+.burst{position:absolute;left:50%;top:78px;width:360px;height:360px;margin:-180px 0 0 -180px;border-radius:50%;background:repeating-conic-gradient(color-mix(in srgb,var(--c) 55%,transparent) 0 5deg,transparent 5deg 15deg);-webkit-mask-image:radial-gradient(circle,#000 12%,transparent 66%);mask-image:radial-gradient(circle,#000 12%,transparent 66%);opacity:0;scale:.3;pointer-events:none}
+.ov.rv .burst{animation:burstIn .8s .12s cubic-bezier(.2,.9,.3,1) forwards,rot 14s linear infinite}
+@keyframes burstIn{to{opacity:1;scale:1}}
+.ring{position:absolute;left:50%;top:78px;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:30px;border:2px solid var(--c);opacity:0;pointer-events:none}
+.ov.rv .ring{animation:ring 1s .25s cubic-bezier(.2,.7,.3,1)}
+.ov.rv .ring.r2{animation-delay:.42s}
+@keyframes ring{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(2.6)}}
+.dlg .ico{position:relative;z-index:1;overflow:hidden}
+.ov.rv .ico{animation:icoIn .75s .1s cubic-bezier(.2,1.5,.35,1) both}
+@keyframes icoIn{0%{transform:scale(0) rotate(-40deg);opacity:0}100%{transform:none;opacity:1}}
+.dlg .ico::after{content:"";position:absolute;inset:-20%;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.55) 50%,transparent 60%);transform:translateX(-120%)}
+.ov.rv .ico::after{animation:shine 1s .7s ease-in-out}
+@keyframes shine{to{transform:translateX(120%)}}
+.ov.rv .dlg .ico svg{animation:bob 2.4s 1s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-4px) scale(1.04)}}
+.dlg small,.dlg h4,.dlg p,.dlg button{position:relative;z-index:1}
+.ov.rv .dlg small{animation:up .5s .4s both}
+.ov.rv .dlg h4{animation:up .55s .5s both,glowT 2s 1s ease-in-out infinite}
+.ov.rv .dlg p{animation:up .5s .6s both}
+.ov.rv .dlg .play{animation:up .5s .7s both}
+.ov.rv .dlg .ghost{animation:up .5s .78s both}
+@keyframes up{0%{opacity:0;transform:translateY(14px)}100%{opacity:1;transform:none}}
+@keyframes glowT{50%{text-shadow:0 0 18px color-mix(in srgb,var(--c) 70%,transparent)}}
+.dlg small{letter-spacing:4px}
+.ov.rv .dlg small{animation:up .5s .4s both,track .9s .4s cubic-bezier(.2,.8,.2,1) both}
+@keyframes track{0%{letter-spacing:10px}100%{letter-spacing:1.6px}}
+.flash{position:fixed;inset:0;background:radial-gradient(circle at 50% 42%,#fff,color-mix(in srgb,var(--c) 60%,transparent) 40%,transparent 75%);opacity:0;pointer-events:none;z-index:55}
+.flash.go{animation:flash .9s ease-out}
+@keyframes flash{0%{opacity:0}12%{opacity:.85}100%{opacity:0}}
+.ov.lg .dlg{animation:dlgIn .6s cubic-bezier(.2,1.3,.3,1) both,lgB 1.6s .6s ease-in-out infinite}
+@keyframes lgB{50%{box-shadow:0 0 90px -6px var(--c)}}
+.wwin{opacity:0}
+.wwin.go{animation:wwin .8s ease-in-out}
+@keyframes wwin{0%,40%,80%{opacity:.55}20%,60%,100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.ov.rv *,.ov.rv .dlg{animation:none!important;opacity:1}}
+/* ---------- yin-yang reveal (วงล้อ) ---------- */
+.wshake .hub svg{animation:hshake .07s linear infinite!important}
+@keyframes hshake{0%{transform:translate(0,0)}25%{transform:translate(-3px,2px) rotate(-6deg)}50%{transform:translate(3px,-2px)}75%{transform:translate(-2px,-3px) rotate(6deg)}100%{transform:translate(2px,3px)}}
+.yy{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:24px max(20px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px));visibility:hidden;pointer-events:none}
+.yy.on{visibility:visible;pointer-events:auto}
+.yy-bg{position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,#f2f2ef 0%,#a9a9a5 38%,#2a2a2a 72%,#070707 100%);opacity:0;transition:opacity .7s}
+.yy.cover .yy-bg{opacity:1}
+#smoke{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.yy.out{opacity:0;transition:opacity .4s}
+.yy-tj{position:relative;width:min(70vw,320px);aspect-ratio:1;z-index:2;opacity:0;will-change:transform}
+.yy-sp{position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 6px #f4f4f2,0 0 0 8px #151515,0 34px 80px rgba(0,0,0,.55);will-change:transform}
+.yy-sp svg{display:block;width:100%;height:100%;border-radius:50%}
+.yy-tj.idle .yy-sp svg{animation:taiji 10s linear infinite}
+.yy.lg .yy-sp{animation:lgG 1.6s ease-in-out infinite}
+@keyframes lgG{50%{box-shadow:0 0 0 6px #f4f4f2,0 0 0 8px #f5b324,0 0 70px 10px rgba(245,179,36,.55)}}
+.yy-halo{position:absolute;left:50%;top:50%;width:46%;aspect-ratio:1;margin:-23% 0 0 -23%;border-radius:50%;border:3px solid #f4f4f2;opacity:0;pointer-events:none}
+.yy-halo.b{border-color:#151515}
+.yy-tj.got .yy-halo{animation:halo 1.1s cubic-bezier(.2,.7,.3,1) forwards}
+.yy-tj.got .yy-halo.b{animation-delay:.18s}
+@keyframes halo{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(2.5)}}
+.yy-prize{position:absolute;left:50%;top:50%;width:46%;aspect-ratio:1;margin:-23% 0 0 -23%;border-radius:50%;background:radial-gradient(circle at 50% 30%,#fff,#dcdcd7);box-shadow:0 0 0 4px var(--c2),0 0 0 10px #f4f4f2,0 0 0 11.5px #151515,0 18px 40px rgba(0,0,0,.5);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;opacity:0}
+.yy-prize svg{width:48%;height:48%;color:var(--c2);filter:drop-shadow(0 4px 8px rgba(0,0,0,.25))}
+.yy-prize b{font-family:var(--f-num);font-size:clamp(14px,4.4vw,19px);color:#151515;line-height:1.1}
+.yy-tj.got .yy-prize{animation:pin 1s cubic-bezier(.2,1.1,.3,1) forwards}
+@keyframes pin{0%{opacity:0;filter:blur(18px);transform:scale(.45)}55%{opacity:1;filter:blur(3px);transform:scale(1.1)}100%{opacity:1;filter:blur(0);transform:scale(1)}}
+.yy-card{position:relative;z-index:2;width:100%;max-width:340px;text-align:center;padding:18px 18px 18px;border-radius:24px;background:rgba(8,8,8,.86);border:1px solid #2c2c2c;box-shadow:0 20px 50px rgba(0,0,0,.45);opacity:0;transform:translateY(18px)}
+.yy-card.go{opacity:1;transform:none;transition:opacity .5s,transform .6s cubic-bezier(.2,1.2,.3,1)}
+.yy-card small{display:block;color:var(--c);font-size:12.5px;font-weight:600;letter-spacing:2px}
+.yy-card h4{margin:4px 0 0;font-size:23px;font-weight:700;line-height:1.3;color:#fff}
+.yy-card .row2{margin-top:16px}
+.yy-card .row2 button{margin:0;height:48px;border-radius:15px;font-size:15.5px;font-weight:600;cursor:pointer;transition:transform .15s}
+.yy-card .row2 button:active{transform:scale(.97)}
+.yy-again{border:0;background:#f4f4f2;color:#111}
+.yy-close{border:1px solid #333;background:#111;color:#ddd}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
+
+@media (prefers-reduced-motion:reduce){
+  .bulbs i,.box-stage.idle .mbox,.box-stage.open .rays{animation:none}
+}
+
+/* ---------- scratch: yin-yang theme ---------- */
+.sc{border:1px solid #151515;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-52 -52 104 104'%3E%3Ccircle r='50' fill='none' stroke='%23151515' stroke-opacity='.14' stroke-width='1.5'/%3E%3Cpath d='M0-50A50 50 0 0 1 0 50A25 25 0 0 1 0 0A25 25 0 0 0 0-50z' fill='%23151515' fill-opacity='.07'/%3E%3Ccircle cy='-25' r='7' fill='%23151515' fill-opacity='.07'/%3E%3C/svg%3E") no-repeat right -34px top 50%/auto 135%,linear-gradient(135deg,#ffffff,#e0e0dc);box-shadow:0 0 0 4px #f4f4f2,0 0 0 5.5px #151515,0 18px 34px -12px rgba(0,0,0,.4)}
+.sc-prize{justify-content:flex-start;padding:0 0 0 7%;gap:18px;color:#151515}
+.sc-prize svg{width:44px;height:44px;box-sizing:content-box;padding:15px;border-radius:20px;background:radial-gradient(90% 70% at 50% 0%,#3c3c3c,#0d0d0d);box-shadow:0 0 0 3px #f4f4f2,0 0 0 4.5px #151515,0 8px 18px -4px rgba(0,0,0,.45);filter:none}
+.sc-prize small{display:inline-block;margin-bottom:5px;padding:2px 10px;border-radius:99px;background:#151515;color:var(--c);font-size:11px;font-weight:700;letter-spacing:1.5px}
+.sc-prize b{font-size:22px;color:#151515}
+#g-scratch .meter{background:#cfcfcb;box-shadow:inset 0 1px 3px rgba(0,0,0,.2)}
+#g-scratch .meter i{background:linear-gradient(90deg,#151515,#4a4a4a)}
+#g-scratch .ghost{background:linear-gradient(180deg,#fff,#e6e6e2);border-color:#bdbdb9;color:#151515;box-shadow:inset 0 1px 0 #fff,0 6px 14px -8px rgba(0,0,0,.3)}
+#g-scratch .hint{color:#6f6f72}
+/* สวิตช์เปิด/ปิดเกม: ซ่อนเนื้อหาไว้จนกว่าจะโหลดค่าจากแอดมินเสร็จ กันเกมที่ปิดไว้แวบขึ้นมา */
+html.mg-wait .tabs,html.mg-wait .panel{visibility:hidden}
+.mg-closed{margin-top:22px;padding:34px 20px;border-radius:24px;border:1px solid var(--line-r);background:#070707;text-align:center}
+.mg-closed b{display:block;font-size:19px;margin-bottom:8px}
+.mg-closed span{color:var(--dim);font-size:14px;line-height:1.6}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor"/><circle cx="12" cy="12" r="7" fill="none" style="stroke:var(--ic,#000)" stroke-opacity=".35" stroke-width="1.6"/><path d="M9.5 7.5v9M14.8 7.5 10 12l4.8 4.5" fill="none" style="stroke:var(--ic,#000)" stroke-opacity=".55" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-ticket" viewBox="0 0 24 24"><path fill="currentColor" d="M3 7.5A2.5 2.5 0 0 1 5.5 5h13A2.5 2.5 0 0 1 21 7.5v2a2.5 2.5 0 0 0 0 5v2a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 16.5v-2a2.5 2.5 0 0 0 0-5z"/><path d="M9.5 15 14.5 9" style="stroke:var(--ic,#000)" stroke-opacity=".55" stroke-width="1.8" stroke-linecap="round"/><circle cx="9.6" cy="9.6" r="1.2" style="fill:var(--ic,#000)" fill-opacity=".55"/><circle cx="14.4" cy="14.4" r="1.2" style="fill:var(--ic,#000)" fill-opacity=".55"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="12" r="5.5" fill="currentColor"/><circle cx="8" cy="12" r="2" style="fill:var(--ic,#000)" fill-opacity=".55"/><path fill="currentColor" d="M12.5 10.6h9v2.8h-2v2.6h-2.6v-2.6h-1.6v2h-2.6z"/></symbol>
+    <symbol id="i-crown" viewBox="0 0 24 24"><path fill="currentColor" d="M3 8.5l4.5 3.5L12 5l4.5 7L21 8.5 19.2 18H4.8z"/><rect x="4.8" y="19" width="14.4" height="2" rx="1" fill="currentColor"/><circle cx="12" cy="14" r="1.6" style="fill:var(--ic,#000)" fill-opacity=".45"/></symbol>
+  </defs>
+</svg>
+
+<div class="wrap">
+  <header>
+    <div class="top"><i class="bar"></i><h1>การ์ดสุ่มปริศนา</h1></div>
+    <p class="sub">สับการ์ด แล้วเลือก 1 ใบที่คุณชอบ</p>
+    <div class="badges"><span class="bdg g">ได้รางวัลทุกครั้ง 100%</span></div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="เลือกเกม">
+    <button class="tab on" role="tab" data-g="wheel" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/></svg>วงล้อ</button>
+    <button class="tab" role="tab" data-g="reel" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="5" height="10" rx="1.5"/><rect x="9.5" y="6" width="5" height="12" rx="1.5" fill="currentColor"/><rect x="17" y="7" width="5" height="10" rx="1.5"/></svg>สุ่มเลื่อน</button>
+    <button class="tab" role="tab" data-g="box" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="11" height="14" rx="2" fill="currentColor"/><path d="M8 4.2 18.5 6.5 16.2 17.5" stroke-linecap="round"/></svg>การ์ดสุ่ม</button>
+    <button class="tab" role="tab" data-g="scratch" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M7 14.5c2-3 3.5-3 4.5-1.5s2.5 1.5 5.5-2.5"/></svg>บัตรขูด</button>
+  </nav>
+
+  <!-- วงล้อ -->
+  <section class="panel" id="g-wheel">
+    <div class="ph"><h2>วงล้อนำโชค</h2><span>หมุน 1 ครั้ง ได้ 1 รางวัล</span></div>
+    <div class="stage">
+      <div class="wheel-box" id="wbox">
+        <div class="mist"></div>
+        <div class="rim"></div>
+        <div class="bulbs" id="bulbs"></div>
+        <div class="wheel" id="wheel"></div>
+        <div class="hub" id="hub"><svg viewBox="-50 -50 100 100" aria-hidden="true"><circle r="50" fill="#f6f6f4"/><path d="M0-50A50 50 0 0 1 0 50A25 25 0 0 1 0 0A25 25 0 0 0 0-50z" fill="#151515"/><circle cy="-25" r="7" fill="#151515"/><circle cy="25" r="7" fill="#f6f6f4"/></svg></div>
+        <i class="ink" id="ink1"></i><i class="ink w" id="ink2"></i>
+        <div class="pointer" id="ptr"><svg viewBox="0 0 40 52" aria-hidden="true"><defs><linearGradient id="pg" x1="0" y1="0" x2="1" y2="0"><stop offset=".5" stop-color="#151515"/><stop offset=".5" stop-color="#f6f6f4"/></linearGradient></defs><path d="M20 50 4 18a16 16 0 1 1 32 0z" fill="url(#pg)" stroke="#151515" stroke-width="2"/><circle cx="20" cy="16" r="6" fill="#f6f6f4" stroke="#151515" stroke-width="2"/><circle cx="20" cy="16" r="2.2" fill="#151515"/></svg></div>
+      </div>
+    </div>
+    <button class="play" id="wPlay" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg><span>หมุนวงล้อ</span></button>
+    <div class="winfo" id="wInfo" hidden>
+      <div id="wiPrice"></div>
+      <div class="wi-pity" id="wiPity" hidden><div class="wi-bar"><i id="wiFill"></i></div><span id="wiTxt"></span></div>
+      <div class="wi-msg" id="wiMsg" role="alert" hidden></div>
+    </div>
+  </section>
+
+  <!-- สุ่มเลื่อน -->
+  <section class="panel" id="g-reel" hidden>
+    <div class="ph"><h2>สุ่มของแบบเลื่อน</h2><span>หยุดตรงเส้นกลาง = ได้ชิ้นนั้น</span></div>
+    <div class="stage"><div class="reel" id="reel"><div class="strip" id="strip"></div><i class="mark" id="mark"></i></div></div>
+    <button class="play" id="rPlay" type="button"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5.5v13a1 1 0 0 0 1.5.9l10.5-6.5a1 1 0 0 0 0-1.8L8.5 4.6A1 1 0 0 0 7 5.5z"/></svg><span>เริ่มสุ่ม</span></button>
+  </section>
+
+  <!-- กล่องสุ่ม -->
+  <section class="panel" id="g-box" hidden>
+    <div class="smk" aria-hidden="true"><i class="swl"></i><i class="sm a"></i><i class="sm b"></i><i class="sm c"></i><i class="sm d"></i></div>
+    <div class="ph"><h2>การ์ดสุ่มปริศนา</h2><span>เลือก 1 ใน 3 การ์ด</span></div>
+    <div class="stage" id="cstage">
+      <div class="cds" id="cds"><i class="ink" id="cink1"></i><i class="ink w" id="cink2"></i><div class="cdw" id="cdw"></div></div>
+      <div class="cfx" id="cfx"></div>
+    </div>
+    <p class="hint" id="cHint">กดสับการ์ด แล้วเลือกมา 1 ใบ</p>
+    <button class="play" id="bPlay" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg><span>สับการ์ด</span></button>
+  </section>
+
+  <!-- บัตรขูด -->
+  <section class="panel" id="g-scratch" hidden>
+    <div class="ph"><h2>บัตรขูดลุ้นโชค</h2><span>ใช้นิ้วหรือเมาส์ขูด</span></div>
+    <div class="stage">
+      <div class="sc" id="sc"><div class="sc-prize" id="scPrize"></div><canvas id="scC" aria-label="พื้นที่ขูด"></canvas></div>
+      <div class="meter"><i id="scM"></i></div>
+    </div>
+    <div class="row2"><button class="ghost" id="sAll" type="button">เปิดทั้งหมด</button><button class="play" id="sNew" type="button" style="margin-top:20px"><span>ใบใหม่</span></button></div>
+    <p class="hint">ขูดให้ได้ประมาณครึ่งใบ รางวัลจะเปิดให้อัตโนมัติ</p>
+  </section>
+
+  <details class="card" open>
+    <summary>อัตราการออกรางวัล<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+    <table class="odds"><tbody id="odds"></tbody></table>
+    <p class="note" id="oddsNote"></p>
+  </details>
+
+  <section class="card">
+    <h3>ผลของคุณ <span class="empty" id="hc">0 ครั้ง</span></h3>
+    <div class="hist" id="hist"><span class="empty">ยังไม่ได้เล่น ลองกดเล่นสักเกมดู</span></div>
+  </section>
+</div>
+
+<div class="ov" id="ov" aria-hidden="true">
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="mT">
+    <i class="ring"></i><i class="ring r2"></i>
+    <h4 id="mT">—</h4>
+    <p id="mP">รางวัลถูกเพิ่มเข้าบัญชีของคุณแล้ว</p>
+    <button class="play" id="mAgain" type="button"><span>เล่นอีกครั้ง</span></button>
+    <button class="ghost" id="mClose" type="button">ปิด</button>
+  </div>
+</div>
+<div class="flash" id="flash"></div>
+<div class="yy" id="yy" role="dialog" aria-modal="true" aria-labelledby="yyT">
+  <div class="yy-bg"></div>
+  <canvas id="smoke"></canvas>
+  <div class="yy-tj" id="yyTj"><div class="yy-sp" id="yySp"><svg viewBox="-50 -50 100 100" aria-hidden="true"><circle r="50" fill="#f6f6f4"/><path d="M0-50A50 50 0 0 1 0 50A25 25 0 0 1 0 0A25 25 0 0 0 0-50z" fill="#151515"/><circle cy="-25" r="7" fill="#151515"/><circle cy="25" r="7" fill="#f6f6f4"/></svg></div><i class="yy-halo"></i><i class="yy-halo b"></i><div class="yy-prize" id="yyP"><svg><use href="#i-coin"/></svg><b></b></div></div>
+  <div class="yy-card" id="yyC"><small id="yyK"></small><h4 id="yyT"></h4><div class="row2"><button class="yy-close" id="yyX" type="button">ปิด</button><button class="yy-again" id="yyA" type="button">หมุนอีกครั้ง</button></div></div>
+</div>
+<canvas id="fx"></canvas>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var TIERS = [
+    { n: 'ธรรมดา', c: '#a9a9ae' }, { n: 'หายาก', c: '#4a8ff7' },
+    { n: 'มหากาพย์', c: '#a56cff' }, { n: 'ตำนาน', c: '#f5b324' }
+  ];
+  /* อัตรา (w) รวม = 100 */
+  var P = [
+    { name: 'เครดิต ₭5,000', s: '₭5K', t: 0, w: 30, i: 'coin' },
+    { name: 'Key 7 วัน', s: '7 วัน', t: 2, w: 5, i: 'key' },
+    { name: 'คูปองลด 10%', s: '-10%', t: 0, w: 24, i: 'ticket' },
+    { name: 'เครดิต ₭20,000', s: '₭20K', t: 1, w: 12, i: 'coin' },
+    { name: 'Key 1 วัน', s: '1 วัน', t: 0, w: 18, i: 'key' },
+    { name: 'Key 30 วัน', s: '30 วัน', t: 3, w: 0.5, i: 'crown' },
+    { name: 'คูปองลด 25%', s: '-25%', t: 1, w: 8, i: 'ticket' },
+    { name: 'เครดิต ₭100,000', s: '₭100K', t: 2, w: 2.5, i: 'coin' }
+  ];
+  var TOTAL = P.reduce(function (a, p) { return a + p.w; }, 0);
+  function pick() { var r = Math.random() * TOTAL; for (var k = 0; k < P.length; k++) { r -= P[k].w; if (r < 0) return k; } return 0; }
+  /* วงล้อมีชุดรางวัลของตัวเอง (WP) — แอดมินตั้งรูป/ข้อความ/% ได้ที่หน้า shop-minigames.html ส่วนเกมอื่นยังใช้ P เหมือนเดิม */
+  var WP = P.slice(0, 8).map(function (p) { return { name: p.name, s: p.s, t: p.t, w: p.w, i: p.i, img: '' }; });
+  var SPEED = 6;
+  var WCFG = { price: 0, pity: { on: false, every: 0, slots: [] } }, WLOG = false; /* ราคาต่อครั้ง + การันตี (มาจากแอดมิน) / WLOG = ล็อกอินอยู่ไหม */
+  function pickW() { var tot = WP.reduce(function (a, p) { return a + p.w; }, 0), r = Math.random() * tot; for (var k = 0; k < WP.length; k++) { r -= WP[k].w; if (r < 0) return k; } return 0; }
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function fmtPct(x) { var r = Math.round(x * 10) / 10; return (r % 1 === 0 ? String(r) : r.toFixed(1)) + '%'; }
+  function col(p) { return TIERS[p.t].c; }
+  function use(id) { return '<use href="#i-' + id + '"/>'; }
+  var busy = false;
+  function lock(on) { busy = on; document.querySelectorAll('.tab').forEach(function (t) { t.disabled = on && !t.classList.contains('on'); }); }
+
+  /* ---------- tabs ---------- */
+  var cur = 'wheel', again = {};
+  document.querySelectorAll('.tab').forEach(function (t) {
+    t.addEventListener('click', function () {
+      if (busy) return; cur = t.dataset.g;
+      document.querySelectorAll('.tab').forEach(function (x) { x.classList.toggle('on', x === t); x.setAttribute('aria-selected', x === t); });
+      ['wheel', 'reel', 'box', 'scratch'].forEach(function (g) { $('g-' + g).hidden = g !== cur; });
+      renderOdds(cur === 'wheel' ? WP : P);
+      if (cur === 'reel' && !$('strip').children.length) buildStrip(null);
+      if (cur === 'scratch') newCard();
+    });
+  });
+
+  /* ---------- odds + history ---------- */
+  function renderOdds(list) {
+    var tot = list.reduce(function (a, p) { return a + p.w; }, 0) || 1;
+    $('odds').innerHTML = list.map(function (p, k) { return k; }).sort(function (a, b) { return list[b].w - list[a].w; }).map(function (k) {
+      var p = list[k]; return '<tr style="--c:' + col(p) + '"><td><span class="nm"><span>' + esc(p.name) + '</span></span></td><td>' + fmtPct(p.w / tot * 100) + '</td></tr>';
+    }).join('');
+    var pt = list === WP && WCFG.pity.on ? WCFG.pity : null;
+    var bigs = pt ? pt.slots.map(function (k) { return WP[k] && WP[k].name; }).filter(Boolean).join(' / ') : '';
+    $('oddsNote').textContent = (list === WP ? 'วงล้อสุ่มจากอัตรานี้' : 'สุ่มแบบเลื่อน การ์ด และบัตรขูดสุ่มจากอัตรานี้ชุดเดียวกัน') +
+      (pt ? ' · การันตี: หมุนครบ ' + pt.every + ' ครั้งโดยยังไม่ได้ ' + bigs + ' ครั้งที่ ' + pt.every + ' จะได้แน่นอน (นับแยกแต่ละบัญชี)' : ' ผลแต่ละครั้งไม่ขึ้นกับครั้งก่อน') + ' ตัวเลขรวมกันได้ 100%';
+  }
+  var hist = [];
+  function addHist(p) {
+    hist.unshift(p); if (hist.length > 12) hist.pop();
+    try { if (window.__mgSave) window.__mgSave(window.__MG_GAME, p); } catch (e) { }
+    $('hc').textContent = (++addHist.n) + ' ครั้ง';
+    $('hist').innerHTML = hist.map(function (x) { return '<span class="chip" style="--c:' + col(x) + '">' + esc(x.name) + '</span>'; }).join('');
+  }
+  addHist.n = 0;
+
+  /* ---------- modal + confetti ---------- */
+  var ov = $('ov');
+  function show(k, replay, list) {
+    var p = (list || P)[k], c = col(p);
+    ov.querySelector('.dlg').style.setProperty('--c', c);
+    $('mT').textContent = p.name;
+    $('mP').textContent = 'ยินดีด้วย ได้รับรางวัลแล้ว';
+    again.fn = replay; addHist(p);
+    ov.classList.remove('rv', 'lg'); void ov.offsetWidth;
+    ov.classList.add('on', 'rv'); if (p.t === 3) ov.classList.add('lg');
+    ov.setAttribute('aria-hidden', 'false'); $('mAgain').focus({ preventScroll: true });
+  }
+  function hide() { ov.classList.remove('on', 'rv', 'lg'); ov.setAttribute('aria-hidden', 'true'); }
+  $('mClose').onclick = hide;
+  ov.addEventListener('click', function (e) { if (e.target === ov) hide(); });
+  $('mAgain').onclick = function () { hide(); if (again.fn) setTimeout(again.fn, 250); };
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') hide(); });
+
+  var fx = $('fx'), fc = fx.getContext('2d'), parts = [], fxRun = false;
+  function confetti(tier) {
+    if (RM) return;
+    var W = innerWidth, H = innerHeight, d = Math.min(devicePixelRatio || 1, 2);
+    fx.width = W * d; fx.height = H * d; fc.setTransform(d, 0, 0, d, 0, 0);
+    var cols = ['#ff3b24', '#ffe08a', '#f5b324', '#ffffff', TIERS[tier].c], n = 50 + tier * 40;
+    function add(x, y, vx, vy, c) { parts.push({ x: x, y: y, vx: vx, vy: vy, r: Math.random() * 6.28, vr: (Math.random() - .5) * .35, w: 5 + Math.random() * 6, h: 3 + Math.random() * 4, c: c, a: 1 }); }
+    if (tier >= 1) for (var q = 0; q < 30 + tier * 25; q++) { var sp = 10 + Math.random() * 9, an = -Math.PI / 2.6 + (Math.random() - .5) * .6; add(0, H * .85, Math.cos(an) * sp, Math.sin(an) * sp, cols[q % cols.length]); add(W, H * .85, -Math.cos(an) * sp, Math.sin(an) * sp, cols[(q + 2) % cols.length]); }
+    for (var k = 0; k < n; k++) parts.push({ x: W / 2, y: H * .42, vx: (Math.random() - .5) * 13, vy: -Math.random() * 13 - 4, r: Math.random() * 6.28, vr: (Math.random() - .5) * .35, w: 5 + Math.random() * 6, h: 3 + Math.random() * 4, c: cols[k % cols.length], a: 1 });
+    if (!fxRun) { fxRun = true; requestAnimationFrame(fxTick); }
+  }
+  function fxTick() {
+    fc.clearRect(0, 0, fx.width, fx.height);
+    parts = parts.filter(function (p) { return p.a > 0.02 && p.y < innerHeight + 20; });
+    parts.forEach(function (p) {
+      p.vy += 0.32; p.vx *= 0.985; p.x += p.vx; p.y += p.vy; p.r += p.vr; if (p.vy > 2) p.a -= 0.012;
+      fc.save(); fc.globalAlpha = p.a; fc.translate(p.x, p.y); fc.rotate(p.r); fc.fillStyle = p.c; fc.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); fc.restore();
+    });
+    if (parts.length) requestAnimationFrame(fxTick); else { fxRun = false; fc.clearRect(0, 0, fx.width, fx.height); }
+  }
+
+  /* easing: เร็วตอนต้น ค่อยๆ ช้าลงจนหยุดนิ่ง ไม่กระตุก */
+  function easeOut(t) { return 1 - Math.pow(1 - t, 4); }
+  function tween(ms, step, done) {
+    var t0 = 0;
+    function f(ts) { if (!t0) t0 = ts; var t = Math.min(1, (ts - t0) / ms); step(easeOut(t), t); if (t < 1) requestAnimationFrame(f); else done(); }
+    requestAnimationFrame(f);
+  }
+
+  /* ---------- 1) วงล้อ ---------- */
+  var N = WP.length, SEG = 360 / N, R = 190;
+  /* รูปในช่อง: เช็คแค่หัว data URL (ไม่ใช้ regex กับสตริงยาวๆ — Safari มือถือบางรุ่นพัง) แล้วแปลงเป็น blob URL ก่อนวาด */
+  function imgOk(v) { return typeof v === 'string' && v.length < 220000 && /^data:image\/(png|jpeg|webp);base64,/.test(v.slice(0, 40)); }
+  function dataToUrl(d) {
+    try {
+      var bin = atob(d.slice(d.indexOf(',') + 1)), n = bin.length, u = new Uint8Array(n);
+      for (var j = 0; j < n; j++) u[j] = bin.charCodeAt(j);
+      return URL.createObjectURL(new Blob([u], { type: d.slice(5, d.indexOf(';')) }));
+    } catch (e) { return ''; }
+  }
+  var imgGen = 0;
+  /* โหลดรูปทุกช่องให้เสร็จก่อน แล้วค่อยวาดวงล้อใหม่ (วงล้อพื้นฐานวาดไว้แล้ว จึงไม่มีทางว่าง) */
+  function loadWheelImgs() {
+    var gen = ++imgGen, left = 0;
+    WP.forEach(function (t) { t.imgU = ''; });
+    var jobs = WP.filter(function (t) { return t.img; });
+    if (!jobs.length) return;
+    left = jobs.length;
+    function fin() { if (--left > 0 || gen !== imgGen) return; (function go() { if (busy) { setTimeout(go, 800); return; } try { drawWheel(); } catch (e) { } })(); }
+    jobs.forEach(function (t) {
+      var u = dataToUrl(t.img); if (!u) { fin(); return; }
+      var im = new Image();
+      im.onload = function () { t.imgU = u; fin(); };
+      im.onerror = function () { URL.revokeObjectURL(u); fin(); };
+      im.src = u;
+    });
+  }
+  function drawWheel() {
+    var BG = [7, 3, 5, 1, 6, 2, 4, 0]; /* แปดทิศ (ปากัว) 1 = ขีดเต็ม */
+    var wa0 = (-90 - SEG / 2) * Math.PI / 180, wa1 = wa0 + SEG * Math.PI / 180;
+    var wedge = 'M0 0L' + (R * Math.cos(wa0)).toFixed(2) + ' ' + (R * Math.sin(wa0)).toFixed(2) + 'A' + R + ' ' + R + ' 0 0 1 ' + (R * Math.cos(wa1)).toFixed(2) + ' ' + (R * Math.sin(wa1)).toFixed(2) + 'Z';
+    var s = '<svg viewBox="-200 -200 400 400" aria-hidden="true"><defs>' +
+      '<radialGradient id="wk" cx="0" cy="0" r="200" gradientUnits="userSpaceOnUse"><stop offset=".3" stop-color="#262626"/><stop offset="1" stop-color="#0c0c0c"/></radialGradient>' +
+      '<radialGradient id="ww" cx="0" cy="0" r="200" gradientUnits="userSpaceOnUse"><stop offset=".3" stop-color="#ffffff"/><stop offset="1" stop-color="#deded9"/></radialGradient>' +
+      '<clipPath id="wclip"><path d="' + wedge + '"/></clipPath></defs>';
+    for (var k = 0; k < N; k++) {
+      var a0 = (k * SEG - 90 - SEG / 2) * Math.PI / 180, a1 = a0 + SEG * Math.PI / 180, p = WP[k], dark = k % 2 === 0;
+      var fg = dark ? '#f4f4f2' : '#151515', hasImg = !!p.imgU;
+      s += '<path d="M0 0L' + (R * Math.cos(a0)).toFixed(2) + ' ' + (R * Math.sin(a0)).toFixed(2) + 'A' + R + ' ' + R + ' 0 0 1 ' + (R * Math.cos(a1)).toFixed(2) + ' ' + (R * Math.sin(a1)).toFixed(2) + 'Z" fill="url(#' + (dark ? 'wk' : 'ww') + ')"/>';
+      var g = '<g transform="rotate(' + (k * SEG) + ')" fill="' + fg + '">';
+      if (hasImg) {
+        /* มีรูป: รูปเต็มช่อง ตัดตามรูปทรงช่อง + เส้นขอบบางๆ (ไม่มีไอคอน/ขีดปากัว) */
+        g += '<image href="' + p.imgU + '" x="-76" y="-190" width="152" height="190" preserveAspectRatio="xMidYMid slice" clip-path="url(#wclip)"/>' +
+          '<path d="' + wedge + '" fill="none" stroke="#151515" stroke-width="2"/>';
+      } else {
+        for (var l = 0; l < 3; l++) { var y = -182 + l * 6.5; g += (BG[k] >> (2 - l) & 1) ? '<rect x="-13" y="' + y + '" width="26" height="3.4" rx="1"/>' : '<rect x="-13" y="' + y + '" width="11" height="3.4" rx="1"/><rect x="2" y="' + y + '" width="11" height="3.4" rx="1"/>'; }
+      }
+      if (p.s) {
+        var fs = Math.max(11, Math.min(21, 78 / (p.s.length * 0.6)));
+        g += '<text y="' + (hasImg ? -100 : -115) + '" text-anchor="middle" font-family="Chakra Petch,sans-serif" font-weight="700" font-size="' + fs.toFixed(1) + '"' +
+          (hasImg ? ' fill="#fff" stroke="#000" stroke-opacity=".8" stroke-width="5" stroke-linejoin="round" paint-order="stroke"' : '') + '>' + esc(p.s) + '</text>';
+      }
+      s += g + '</g>';
+    }
+    var h0 = (-90 - SEG / 2) * Math.PI / 180, h1 = h0 + SEG * Math.PI / 180;
+    s += '<path id="wwin" class="wwin" d="M0 0L' + (R * Math.cos(h0)).toFixed(2) + ' ' + (R * Math.sin(h0)).toFixed(2) + 'A' + R + ' ' + R + ' 0 0 1 ' + (R * Math.cos(h1)).toFixed(2) + ' ' + (R * Math.sin(h1)).toFixed(2) + 'Z" fill="#f5b324"/>';
+    s += '<circle r="' + R + '" fill="none" stroke="#151515" stroke-width="3"/><circle r="' + (R - 9) + '" fill="none" stroke="#8a8a86" stroke-opacity=".35" stroke-width="1"/></svg>';
+    $('wheel').innerHTML = s;
+    var b = '', NB = 24; for (var j = 0; j < NB; j++) { var an = j / NB * 2 * Math.PI; b += '<i style="transform:translate(' + (Math.cos(an) * 47.2).toFixed(2) + 'cqw,' + (Math.sin(an) * 47.2).toFixed(2) + 'cqw)"></i>'; }
+    $('bulbs').innerHTML = b; $('bulbs').style.containerType = 'size';
+  }
+  try { drawWheel(); } catch (e) { } renderOdds(WP);
+
+  /* ค่าที่แอดมินตั้ง (รูป/ข้อความ/%/ความเร็ว) — ขั้นของระดับรางวัลคิดจาก % อัตโนมัติ */
+  function applyWheelCfg(c) {
+    if (!c || !Array.isArray(c.prizes) || c.prizes.length !== WP.length) return false;
+    var tot = 0; c.prizes.forEach(function (q) { tot += Math.max(0, +q.w || 0); });
+    if (!(tot > 0)) return false;
+    c.prizes.forEach(function (q, k) {
+      var w = Math.max(0, +q.w || 0), pc = w / tot * 100, t = WP[k];
+      t.w = w; t.s = typeof q.s === 'string' ? q.s : t.s;
+      t.name = q.name || q.s || ('รางวัลช่อง ' + (k + 1));
+      t.img = imgOk(q.img) ? q.img : ''; t.imgU = '';
+      t.t = pc < 1 ? 3 : pc <= 5 ? 2 : pc <= 15 ? 1 : 0;
+    });
+    SPEED = Math.min(10, Math.max(1, Math.round(+c.speed || 6)));
+    WCFG.price = Math.max(0, Math.round(+c.price || 0));
+    var pt = c.pity || {}, sl = Array.isArray(pt.slots) ? pt.slots.filter(function (n) { return n >= 0 && n < WP.length; }) : [];
+    WCFG.pity = { on: pt.on === true && sl.length > 0, every: Math.max(2, Math.round(+pt.every || 0)), slots: sl };
+    return true;
+  }
+  /* ความเร็ว 1-10: ช้าสุด ~9.5 วินาที · เร็วสุด ~2.5 วินาที (ค่า 6 = 5.6 วินาที เท่าเดิม) */
+  function spinMs() { return Math.round(9500 - (SPEED - 1) * 7000 / 9); }
+  function spinTurns() { return Math.round(4 + SPEED * 0.5); }
+
+  var rot = 0, wheel = $('wheel'), ptr = $('ptr'), hub = $('hub');
+  /* มีราคา/การันตี = ให้เซิร์ฟเวอร์สุ่ม+หักเงิน (กันโกง) · ไม่มี = สุ่มในเครื่องเหมือนเดิม */
+  function needServer() { return WCFG.price > 0 || WCFG.pity.on; }
+  function money(n) { return '\u20ad' + Number(n || 0).toLocaleString('en-US'); }
+  function wMsg(t, link) {
+    var m = $('wiMsg'); if (!t) { m.hidden = true; m.textContent = ''; return; }
+    m.textContent = t;
+    if (link) { var a = document.createElement('a'); a.href = link.href; a.textContent = link.text; m.appendChild(a); }
+    m.hidden = false; $('wInfo').hidden = false;
+  }
+  function wInfo(st) {
+    var box = $('wInfo'), pr = WCFG.price, pt = WCFG.pity;
+    $('wPlay').querySelector('span').textContent = pr > 0 ? 'หมุนวงล้อ · ' + money(pr) : 'หมุนวงล้อ';
+    box.hidden = !(pr > 0 || pt.on || !$('wiMsg').hidden);
+    var h = '';
+    if (pr > 0) { h = 'ราคา <b>' + money(pr) + '</b> / ครั้ง'; if (st && st.balance != null) h += ' · ยอดคงเหลือ <b>' + money(st.balance) + '</b>'; }
+    $('wiPrice').innerHTML = h;
+    var pe = $('wiPity'); pe.hidden = !pt.on;
+    if (pt.on) {
+      var left = st && st.pity && st.pity.on ? st.pity.left : null;
+      if (left == null) { $('wiFill').style.width = '0%'; $('wiTxt').textContent = 'การันตีรางวัลใหญ่ทุก ' + pt.every + ' ครั้ง' + (WLOG ? '' : ' · เข้าสู่ระบบเพื่อสะสมครั้ง'); pe.classList.remove('ready'); }
+      else {
+        $('wiFill').style.width = Math.max(0, Math.min(100, (pt.every - left) / pt.every * 100)) + '%';
+        pe.classList.toggle('ready', left <= 1);
+        $('wiTxt').textContent = left <= 1 ? 'ครั้งต่อไปได้รางวัลใหญ่แน่นอน!' : 'การันตีรางวัลใหญ่ในอีก ' + left + ' ครั้ง';
+      }
+    }
+  }
+  function wApi(method) {
+    return fetch('/api/wheel/spin', { method: method, credentials: 'same-origin', cache: 'no-store' })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) { var e = new Error(j.error || 'error'); e.code = j.code || ''; throw e; } return j; }); });
+  }
+  function wLoad() {
+    if (!needServer()) { wInfo(null); return; }
+    wApi('GET').then(function (j) { WLOG = !!j.loggedIn; wInfo(j); if (!WLOG) wMsg('เข้าสู่ระบบก่อนถึงจะหมุนได้', { href: 'login.html?next=minigame-box.html', text: 'เข้าสู่ระบบ' }); })
+      .catch(function () { wInfo(null); });
+  }
+  function wFail(e) {
+    var c = e && e.code;
+    if (c === 'LOGIN') wMsg('กรุณาเข้าสู่ระบบก่อนหมุน', { href: 'login.html?next=minigame-box.html', text: 'เข้าสู่ระบบ' });
+    else if (c === 'NO_BALANCE') wMsg('ยอดเงินไม่พอสำหรับหมุน', { href: 'topup.html', text: 'เติมเงิน' });
+    else if (c === 'OFF') wMsg('ขณะนี้ปิดวงล้ออยู่');
+    else if (c === 'BUSY' || c === 'TOO_FAST') wMsg('รอสักครู่แล้วกดหมุนอีกครั้ง');
+    else if (c === 'CHARGE_FAILED') wMsg('หักเงินไม่สำเร็จ กรุณาลองใหม่อีกครั้ง');
+    else wMsg('เชื่อมต่อไม่ได้ กรุณาลองใหม่อีกครั้ง');
+  }
+  function spinWheel() {
+    if (busy) return;
+    if (!needServer()) { runSpin(pickW()); return; }
+    lock(true); $('wPlay').disabled = true; wMsg('');
+    wApi('POST').then(function (j) { WLOG = true; runSpin(j.index, j); })
+      .catch(function (e) { lock(false); $('wPlay').disabled = false; wFail(e); });
+  }
+  function runSpin(k, srv) {
+    lock(true); $('wPlay').disabled = true; $('wbox').classList.add('spinning');
+    var jit = (Math.random() - .5) * SEG * 0.7;
+    var want = ((-k * SEG + jit) % 360 + 360) % 360, m = ((rot % 360) + 360) % 360, d = want - m; if (d < 0) d += 360;
+    var from = rot, to = rot + 360 * (RM ? 2 : spinTurns()) + d, lastSeg = Math.floor((from + SEG / 2) / SEG), kick = 0;
+    tween(RM ? 1500 : spinMs(), function (e) {
+      rot = from + (to - from) * e;
+      wheel.style.transform = 'translateZ(0) rotate(' + rot.toFixed(3) + 'deg)';
+      var sg = Math.floor((rot + SEG / 2) / SEG); if (sg !== lastSeg) { lastSeg = sg; kick = 1; }
+      kick *= 0.82; ptr.style.transform = 'rotate(' + (-22 * kick).toFixed(2) + 'deg)';
+      hub.style.transform = 'translate(-50%,-50%) rotate(' + (-rot * 0.6).toFixed(2) + 'deg)';
+    }, function () {
+      ptr.style.transform = ''; $('wbox').classList.remove('spinning');
+      var ww = $('wwin'); ww.setAttribute('transform', 'rotate(' + (k * SEG) + ')'); ww.classList.remove('go'); void ww.getBBox(); ww.classList.add('go');
+      ['ink1', 'ink2'].forEach(function (id) { var n = $(id); n.classList.remove('go'); void n.offsetWidth; n.classList.add('go'); });
+      setTimeout(function () { lock(false); $('wPlay').disabled = false; if (srv) wInfo(srv); show(k, spinWheel, WP); }, 650);
+    });
+  }
+  $('wPlay').onclick = spinWheel;
+
+  /* โหลดค่าวงล้อจากเซิร์ฟเวอร์ (ถ้ายังไม่เคยตั้ง/โหลดไม่ได้ = ใช้ค่าเริ่มต้นเดิม) */
+  window.__wheelCfgP = (function () {
+    var ac = window.AbortController ? new AbortController() : null, tm = ac ? setTimeout(function () { ac.abort(); }, 15000) : 0;
+    return fetch('/api/public/wheel', { cache: 'no-store', credentials: 'same-origin', signal: ac ? ac.signal : undefined })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .catch(function () { return null; })
+      .then(function (j) {
+        if (tm) clearTimeout(tm);
+        try {
+          if (j && !busy && applyWheelCfg(j.wheel)) { drawWheel(); if (cur === 'wheel') renderOdds(WP); loadWheelImgs(); }
+        } catch (e) { try { drawWheel(); } catch (x) { } }
+        try { wLoad(); } catch (e) { }
+      })
+      .catch(function () { });
+  })();
+
+  /* ---------- ฉากเปิดรางวัลหยินหยาง: เขย่า → หมุนเร็ว → ควันขาวดำ → หยินหยางใหญ่เด้ง → รางวัลค่อยๆ ชัด ---------- */
+  var yy = $('yy'), sm = $('smoke'), sx = sm.getContext('2d'), puffs = [], smRun = false, smFade = 1, smTarget = 1, spawnUntil = 0, org = { x: 0, y: 0 }, yyT = [];
+  function sprite(c) {
+    var cv = document.createElement('canvas'); cv.width = cv.height = 128;
+    var g = cv.getContext('2d'), gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+    gr.addColorStop(0, c + '.85)'); gr.addColorStop(.5, c + '.38)'); gr.addColorStop(1, c + '0)');
+    g.fillStyle = gr; g.fillRect(0, 0, 128, 128); return cv;
+  }
+  var SPR = [sprite('rgba(16,16,16,'), sprite('rgba(250,250,248,')];
+  function smokeStart(x, y) {
+    sm.width = innerWidth; sm.height = innerHeight; /* ควันเบลออยู่แล้ว ใช้ความละเอียด 1x ให้ลื่นบนมือถือ */
+    puffs = []; smFade = 1; smTarget = 1; org = { x: x, y: y }; spawnUntil = performance.now() + 950;
+    if (!smRun) { smRun = true; requestAnimationFrame(smTick); }
+  }
+  function smTick(ts) {
+    var W = sm.width, H = sm.height, cx0 = W / 2, cy0 = H * .4, maxR = Math.hypot(W, H) * .55;
+    org.x += (cx0 - org.x) * .04; org.y += (cy0 - org.y) * .04;
+    if (ts < spawnUntil && puffs.length < 110) for (var j = 0; j < 4; j++) puffs.push({ k: j % 2, ang: Math.random() * 6.283, r: Math.random() * 18, vr: 5 + Math.random() * 7, w: .018 + Math.random() * .022, s: 50 + Math.random() * 60, a: 0 });
+    smFade += (smTarget - smFade) * .05;
+    sx.clearRect(0, 0, W, H);
+    for (var q = 0; q < puffs.length; q++) {
+      var p = puffs[q];
+      p.r = Math.min(maxR, p.r + p.vr); p.vr *= .975; p.ang += p.w; p.w *= .995;
+      p.s = Math.min(Math.max(W, H) * .55, p.s + 3.2); p.a = Math.min(1, p.a + .06);
+      sx.globalAlpha = p.a * smFade;
+      sx.drawImage(SPR[p.k], org.x + Math.cos(p.ang) * p.r - p.s / 2, org.y + Math.sin(p.ang) * p.r - p.s / 2, p.s, p.s);
+    }
+    if (smFade < .01 && smTarget === 0) { smRun = false; sx.clearRect(0, 0, W, H); puffs = []; return; }
+    requestAnimationFrame(smTick);
+  }
+  function later(ms, fn) { yyT.push(setTimeout(fn, RM ? Math.min(ms, 200) : ms)); }
+  function yyReveal(k, g) {
+    var bx = g === 'box';
+    var p = P[k], c = col(p), wb = $('wbox'), tj = $('yyTj'), sp = $('yySp'), pr = $('yyP');
+    again.fn = bx ? openBox : spinWheel; $('yyA').textContent = bx ? 'เปิดกล่องอีกครั้ง' : 'หมุนอีกครั้ง'; addHist(p);
+    yy.style.setProperty('--c', c);
+    pr.style.setProperty('--c2', p.t ? c : '#151515');
+    pr.querySelector('b').textContent = p.s;
+    $('yyT').textContent = p.name;
+    yy.className = 'yy' + (p.t === 3 ? ' lg' : ''); tj.className = 'yy-tj'; $('yyC').className = 'yy-card';
+    if (!RM) wb.classList.add('wshake');
+    /* 1) เขย่า แล้วหมุนเร็วขึ้นเรื่อยๆ */
+    later(600, function () {
+      wb.classList.remove('wshake');
+      if (RM || bx) return;
+      var h0 = -rot * .6;
+      var t0 = 0; (function f(ts) { if (!t0) t0 = ts; var t = Math.min(1, (ts - t0) / 1000); hub.style.transform = 'translate(-50%,-50%) rotate(' + (h0 - 2200 * t * t) + 'deg)'; if (t < 1) requestAnimationFrame(f); })(performance.now());
+    });
+    /* 2) ควันขาวดำพุ่งออกมาบังจอ */
+    later(850, function () {
+      var r = (bx ? $('mbox') : hub).getBoundingClientRect();
+      yy.classList.add('on'); smokeStart(r.left + r.width / 2, r.top + r.height / 2);
+      later(350, function () { yy.classList.add('cover'); });
+    });
+    /* 3) หยินหยางใหญ่ขยายจากกลางวงล้อ หมุนแล้วเด้งเข้าที่ */
+    later(1550, function () {
+      var r = (bx ? $('mbox') : hub).getBoundingClientRect(), b = tj.getBoundingClientRect();
+      if (!bx) hub.style.visibility = 'hidden';
+      var dx = r.left + r.width / 2 - (b.left + b.width / 2), dy = r.top + r.height / 2 - (b.top + b.height / 2), sc = r.width / b.width;
+      tj.style.opacity = 1;
+      tj.animate([
+        { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + sc + ')' },
+        { transform: 'translate(0,0) scale(1.16)', offset: .62 },
+        { transform: 'scale(.95)', offset: .82 },
+        { transform: 'scale(1)' }
+      ], { duration: RM ? 1 : 1150, easing: 'cubic-bezier(.3,.6,.2,1)', fill: 'both' });
+      sp.animate([{ transform: 'rotate(0deg)' }, { transform: 'rotate(1080deg)' }], { duration: RM ? 1 : 1500, easing: 'cubic-bezier(.15,.6,.25,1)', fill: 'both' });
+      later(1500, function () { tj.classList.add('idle'); });
+    });
+    /* 4) รางวัลค่อยๆ ชัดขึ้นกลางหยินหยาง + ควันจางลง */
+    later(2600, function () {
+      tj.classList.add('got'); smTarget = .35;
+      if (p.t >= 2) { var fl = $('flash'); fl.style.setProperty('--c', c); fl.classList.remove('go'); void fl.offsetWidth; fl.classList.add('go'); }
+    });
+    later(3150, function () {
+      $('yyC').classList.add('go'); lock(false); $('wPlay').disabled = false; $('bPlay').disabled = false; $('yyA').focus({ preventScroll: true });
+      if (p.t >= 1) confetti(p.t);
+    });
+  }
+  function yyClose(next) {
+    if (!yy.classList.contains('on')) return;
+    yyT.forEach(clearTimeout); yyT = []; smTarget = 0;
+    yy.classList.add('out');
+    setTimeout(function () {
+      yy.className = 'yy'; $('yyTj').style.opacity = 0; $('yyTj').getAnimations().forEach(function (a) { a.cancel(); }); $('yySp').getAnimations().forEach(function (a) { a.cancel(); });
+      hub.style.visibility = ''; lock(false); $('wPlay').disabled = false; $('bPlay').disabled = false; resetBox();
+      if (next) setTimeout(next, 120);
+    }, 420);
+  }
+  $('yyX').onclick = function () { yyClose(); };
+  $('yyA').onclick = function () { yyClose(spinWheel); };
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('yyC').classList.contains('go')) yyClose(); });
+
+  /* ---------- 2) สุ่มเลื่อน ---------- */
+  var STEP = 118, CNT = 64, WIN = 54, strip = $('strip'), rx = 0;
+  var TG = [7, 3, 5, 1, 6, 2, 4, 0];
+  function card(k) { var p = P[k], t = ''; for (var l = 0; l < 3; l++) t += (TG[k] >> (2 - l) & 1) ? '<div><u></u></div>' : '<div class="s"><u></u><u></u></div>'; return '<div class="it' + (p.t === 3 ? ' gold' : '') + '" style="--c:' + col(p) + '"><i class="tg">' + t + '</i><b>' + p.s + '</b></div>'; }
+  function buildStrip(winK, keep) {
+    var h = '';
+    for (var j = 0; j < CNT; j++) {
+      var k;
+      if (j === WIN && winK != null) k = winK;
+      else if (keep && j < keep.length) k = keep[j];
+      else k = Math.random() < .3 ? [1, 3, 5, 6, 7][Math.floor(Math.random() * 5)] : pick(); /* โชว์ของดีให้เห็นบ่อย */
+      h += card(k); strip.dataset['k' + j] = k;
+    }
+    strip.innerHTML = h;
+  }
+  function centerX(j) { return $('reel').clientWidth / 2 - (j * STEP + 54); }
+  buildStrip(null); rx = centerX(2); strip.style.transform = 'translate3d(' + rx + 'px,0,0)';
+  function spinReel() {
+    if (busy) return; lock(true); $('rPlay').disabled = true;
+    var k = pick();
+    /* ให้ 5 ชิ้นแรกเหมือนที่เห็นอยู่ จะได้ไม่เห็นการกระโดด */
+    var vis = Math.max(2, Math.round(($('reel').clientWidth / 2 - rx - 54) / STEP)), keep = [];
+    for (var j = 0; j < 6; j++) keep.push(+strip.dataset['k' + Math.max(0, vis - 2 + j)]);
+    buildStrip(k, keep);
+    rx += (vis - 2) * STEP;
+    strip.style.transform = 'translate3d(' + rx + 'px,0,0)';
+    var from = rx, to = centerX(WIN) + (Math.random() - .5) * 84, mark = $('mark'), last = -1;
+    tween(RM ? 1600 : 6200, function (e) {
+      rx = from + (to - from) * e;
+      strip.style.transform = 'translate3d(' + rx.toFixed(2) + 'px,0,0)';
+      var c = Math.floor(($('reel').clientWidth / 2 - rx + 5) / STEP);
+      if (c !== last) { last = c; mark.classList.remove('kick'); void mark.offsetWidth; mark.classList.add('kick'); }
+    }, function () {
+      strip.children[WIN].classList.add('win');
+      setTimeout(function () { lock(false); $('rPlay').disabled = false; show(k, spinReel); }, 450);
+    });
+  }
+  $('rPlay').onclick = spinReel;
+  addEventListener('resize', function () { if (!busy && cur === 'reel') { var w = strip.querySelector('.win'); var j = w ? [].indexOf.call(strip.children, w) : 2; rx = centerX(j); strip.style.transform = 'translate3d(' + rx + 'px,0,0)'; } });
+
+  /* ---------- 3) การ์ดสุ่ม ---------- */
+  var cstage = $('cstage'), cds = $('cds'), cdw = $('cdw'), cfx = $('cfx'), hint = $('cHint'), cEls = [], ord = [0, 1, 2], phase = 'idle';
+  function T(ms, fn) { setTimeout(fn, RM ? ms * .4 : ms); }
+  function bt(t) { $('bPlay').querySelector('span').textContent = t; }
+  function backSVG(dk) {
+    var fg = dk ? '#f1eee6' : '#151515', pa = dk ? '#151515' : '#f6f4ee', bg = dk ? '#171717' : '#f4f2ec', g = '#c8901a', B = [7, 3, 5, 1, 6, 2, 4, 0], t = '';
+    for (var k = 0; k < 8; k++) { var gs = ''; for (var l = 0; l < 3; l++) { var y = -70 + l * 7; gs += (B[k] >> (2 - l) & 1) ? '<rect x="-10" y="' + y + '" width="20" height="3.6" rx=".8"/>' : '<rect x="-10" y="' + y + '" width="8.4" height="3.6" rx=".8"/><rect x="1.6" y="' + y + '" width="8.4" height="3.6" rx=".8"/>'; } t += '<g transform="rotate(' + (k * 45) + ')">' + gs + '</g>'; }
+    return '<svg viewBox="0 0 200 300" aria-hidden="true"><rect width="200" height="300" fill="' + bg + '"/>' +
+      '<rect x="7" y="7" width="186" height="286" rx="9" fill="none" stroke="' + fg + '" stroke-width="2.4"/><rect x="13" y="13" width="174" height="274" rx="5" fill="none" stroke="' + g + '" stroke-width="1.2"/>' +
+      '<g fill="none" stroke="' + g + '" stroke-width="2.4"><path d="M13 40V13H40"/><path d="M187 40V13H160"/><path d="M13 260v27h27"/><path d="M187 260v27h-27"/></g>' +
+      '<g fill="' + g + '"><path d="M100 24l6 6-6 6-6-6z"/><path d="M78 30l4 4-4 4-4-4z"/><path d="M122 30l4 4-4 4-4-4z"/></g><path d="M50 30H68M132 30H150M52 262H80M120 262H148" stroke="' + g + '" stroke-width="1.4"/>' +
+      '<g transform="translate(100 150)"><circle r="80" fill="none" stroke="' + fg + '" stroke-width="1.6"/><circle r="77" fill="none" stroke="' + g + '" stroke-dasharray="1.5 4"/><g class="trg" fill="' + fg + '">' + t + '</g>' +
+      '<circle r="49" fill="none" stroke="' + g + '" stroke-width="1.6"/><circle r="45" fill="' + pa + '" stroke="' + fg + '" stroke-width="1.6"/>' +
+      '<g class="tjr"><circle r="38" fill="#f6f4ee"/><path d="M0-38A38 38 0 0 1 0 38A19 19 0 0 1 0 0A19 19 0 0 0 0-38z" fill="#151515"/><circle cy="-19" r="5.4" fill="#151515"/><circle cy="19" r="5.4" fill="#f6f4ee"/></g></g>' +
+      '<g transform="translate(100 262)"><rect x="-13" y="-13" width="26" height="26" rx="3" fill="#bb1100"/><text y="6.5" text-anchor="middle" font-size="18" font-weight="700" fill="#fff" font-family="Noto Serif SC,Songti SC,STSong,serif">福</text></g></svg>';
+  }
+  function frameSVG(c) {
+    return '<svg class="fr" viewBox="0 0 200 300" aria-hidden="true"><rect x="7" y="7" width="186" height="286" rx="9" fill="none" stroke="' + c + '" stroke-width="3.6"/><rect x="13" y="13" width="174" height="274" rx="5" fill="none" stroke="#151515" stroke-width="1.2"/>' +
+      '<g fill="none" stroke="#151515" stroke-width="2.4"><path d="M13 40V13H40"/><path d="M187 40V13H160"/><path d="M13 260v27h27"/><path d="M187 260v27h-27"/></g>' +
+      '<g fill="' + c + '"><path d="M100 22l7 7-7 7-7-7z"/><path d="M76 29l4 4-4 4-4-4z"/><path d="M124 29l4 4-4 4-4-4z"/></g></svg>';
+  }
+  (function build() {
+    var th = ''; for (var z = -2; z <= 2; z++) th += '<i class="th" style="transform:translateZ(' + z + 'px)"></i>';
+    for (var i = 0; i < 3; i++) {
+      var b = document.createElement('div'); b.className = 'cd'; b.tabIndex = 0; b.setAttribute('role', 'button'); b.setAttribute('aria-label', 'การ์ดที่ ' + (i + 1)); b.style.setProperty('--s', i);
+      b.innerHTML = '<i class="sdw"></i><div class="ci2">' + th + '<div class="fb">' + backSVG(i === 1) + '</div><div class="ff"></div></div>';
+      b.onclick = (function (k) { return function () { pickCard(k); }; })(i);
+      b.onkeydown = (function (k) { return function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pickCard(k); } }; })(i);
+      cdw.appendChild(b); cEls.push(b);
+    }
+  })();
+  function S(i, o, d, e) { var c = cEls[i]; c.style.setProperty('--d', (d || .2) + 's'); c.style.setProperty('--e', e || 'cubic-bezier(.4,0,.2,1)'); for (var k in o) c.style.setProperty('--' + k, o[k]); }
+  function pile(dd) { ord.forEach(function (ci, idx) { S(ci, { s: 1, y: (-idx * 3) + 'px', z: (idx * 9) + 'px', r: ((Math.random() - .5) * 6) + 'deg', rx: '12deg', ry: '0deg' }, dd); }); }
+  function ripple() { ['cink1', 'cink2'].forEach(function (id) { var n = $(id); n.classList.remove('go'); void n.offsetWidth; n.classList.add('go'); }); }
+  function fly(el, ox, oy, x, y, fall, rt, dur, delay) {
+    el.style.left = ox + 'px'; el.style.top = oy + 'px'; cfx.appendChild(el);
+    el.animate([
+      { transform: 'translate(0,0) scale(.3)', opacity: 1, easing: 'cubic-bezier(.1,.75,.3,1)' },
+      { transform: 'translate(' + x + 'px,' + y + 'px) scale(1) rotate(' + rt / 2 + 'deg)', opacity: 1, offset: .42, easing: 'cubic-bezier(.55,0,.9,.55)' },
+      { transform: 'translate(' + x * 1.3 + 'px,' + (y + fall) + 'px) scale(.8) rotate(' + rt + 'deg)', opacity: 0 }
+    ], { duration: dur, delay: delay || 0, fill: 'both' }).onfinish = function () { el.remove(); };
+  }
+  function burst(el, p) {
+    if (RM) return; var s = cstage.getBoundingClientRect(), r = el.getBoundingClientRect(), ox = r.left + r.width / 2 - s.left, oy = r.top + r.height * .4 - s.top, m = Math.random;
+    var C = ['#fff', '#f5b324', '#ffe08a', col(p), '#151515'];
+    for (var j = 0; j < 34; j++) { var q2 = document.createElement('i'); q2.className = 'sq'; q2.style.background = C[j % 5]; var b = -Math.PI / 2 + (m() - .5) * 2.6, w = 110 + m() * 190; fly(q2, ox, oy, Math.cos(b) * w, Math.sin(b) * w, 100 + m() * 100, 0, 800 + m() * 500, m() * 200); }
+  }
+  function fill(i, p) { var f = cEls[i].querySelector('.ff'), c = col(p); f.style.setProperty('--c', c); f.innerHTML = frameSVG(c) + '<b>' + p.name + '</b>'; }
+  /* สับการ์ด: รวมเป็นกอง → สะบัดออกซ้าย/ขวาแล้วสอดกลับใต้กอง → แจกเด้งกลับเข้าที่ */
+  function shuffle() {
+    if (busy || phase !== 'idle') return;
+    lock(true); phase = 'shuffle'; $('bPlay').disabled = true; bt('กำลังสับ…'); hint.textContent = 'กำลังสับการ์ด…';
+    cds.classList.add('shf'); ord = [0, 1, 2].sort(function () { return Math.random() - .5; }); pile(.55); ripple();
+    var hop = 0, hops = 11;
+    setTimeout(function next() {
+      if (hop >= hops) { deal(); return; }
+      var top = ord[2], side = Math.random() < .5 ? -1 : 1, dd = hop < 3 ? .2 : .14;
+      S(top, { s: side < 0 ? -.25 : 2.25, y: '-36px', z: '120px', r: (side * -14) + 'deg', ry: (side * 28) + 'deg', rx: '6deg' }, dd);
+      setTimeout(function () { ord.unshift(ord.pop()); pile(dd); }, dd * 800);
+      hop++; setTimeout(next, dd * 1550);
+    }, RM ? 200 : 700);
+  }
+  function deal() {
+    var perm = [0, 1, 2].sort(function () { return Math.random() - .5; }); ripple();
+    ord.slice().reverse().forEach(function (ci, n) {
+      setTimeout(function () { S(ci, { s: perm[ci], y: '0px', z: '0px', r: '0deg', rx: '8deg', ry: '0deg' }, .65, 'cubic-bezier(.2,1.35,.4,1)'); }, n * 130);
+    });
+    T(1050, function () { cds.classList.remove('shf'); phase = 'pick'; cds.classList.add('pick'); lock(false); bt('เลือกการ์ด 1 ใบ'); hint.textContent = 'แตะการ์ด 1 ใบที่ใช่เลย'; });
+  }
+  function pickCard(i) {
+    if (phase !== 'pick') return; phase = 'reveal'; lock(true); cds.classList.remove('pick'); hint.textContent = ''; $('bPlay').disabled = true;
+    var k = pick(), p = P[k], c = col(p);
+    fill(i, p); cEls.forEach(function (e, j) { if (j !== i) fill(j, P[pick()]); });
+    S(i, { s: cEls[i].style.getPropertyValue('--s') }, .5); cEls[i].classList.add('flip', 'win');
+    T(450, function () {
+      burst(cEls[i], p);
+      if (p.t >= 2) { var fl = $('flash'); fl.style.setProperty('--c', c); fl.classList.remove('go'); void fl.offsetWidth; fl.classList.add('go'); }
+    });
+    T(1200, function () { cEls.forEach(function (e, j) { if (j !== i) e.classList.add('flip', 'lose'); }); });
+    T(1800, function () {
+      hint.textContent = 'ได้ ' + p.name;
+      lock(false); phase = 'done'; $('bPlay').disabled = false; bt('เล่นอีกครั้ง');
+      show(k, function () { resetBox(); $('bPlay').disabled = true; T(900, shuffle); });
+    });
+  }
+  function resetBox() {
+    if (phase === 'shuffle' || phase === 'reveal') return; phase = 'idle'; cds.classList.remove('pick', 'shf');
+    cEls.forEach(function (e, i) { e.classList.remove('flip', 'win', 'lose'); S(i, { s: i, y: '0px', z: '0px', r: '0deg', rx: '8deg', ry: '0deg' }, .5); });
+    bt('สับการ์ด'); hint.textContent = 'กดสับการ์ด แล้วเลือกมา 1 ใบ'; $('bPlay').disabled = false;
+  }
+  $('bPlay').onclick = function () { if (phase === 'done') { resetBox(); $('bPlay').disabled = true; T(900, shuffle); } else shuffle(); };
+
+  /* ---------- 4) บัตรขูด ---------- */
+  var sc = $('sc'), cv = $('scC'), cx = cv.getContext('2d', { willReadFrequently: true }), sK = 0, done = false, drawing = false, lp = null, moves = 0;
+  function newCard() {
+    if (busy) return;
+    sK = pick(); done = false; var p = P[sK];
+    $('scPrize').style.setProperty('--c', col(p));
+    $('scPrize').innerHTML = '<div><b>' + p.name + '</b></div>';
+    var d = Math.min(devicePixelRatio || 1, 2), w = sc.clientWidth, h = sc.clientHeight;
+    cv.width = w * d; cv.height = h * d; cx.setTransform(d, 0, 0, d, 0, 0);
+    cx.globalCompositeOperation = 'source-over';
+    var g = cx.createLinearGradient(0, 0, w, h); g.addColorStop(0, '#3d3d3d'); g.addColorStop(.35, '#141414'); g.addColorStop(.55, '#2a2a2a'); g.addColorStop(1, '#090909');
+    cx.fillStyle = g; cx.fillRect(0, 0, w, h);
+    cx.globalAlpha = .07; cx.strokeStyle = '#fff'; cx.lineWidth = 1;
+    for (var x = -h; x < w; x += 6) { cx.beginPath(); cx.moveTo(x, h); cx.lineTo(x + h, 0); cx.stroke(); }
+    cx.globalAlpha = 1;
+    var ox = w * .27, oy = h / 2, r = h * .27, L = '#e9e9e6', D = '#141414';
+    cx.strokeStyle = 'rgba(233,233,230,.55)'; cx.lineWidth = 1; cx.strokeRect(8.5, 8.5, w - 17, h - 17);
+    cx.beginPath(); cx.arc(ox, oy, r * 1.62, 0, 6.2832); cx.stroke();
+    var TG = [7, 3, 5, 1, 6, 2, 4, 0];
+    for (var q = 0; q < 8; q++) {
+      cx.save(); cx.translate(ox, oy); cx.rotate(q * Math.PI / 4); cx.fillStyle = L;
+      for (var l = 0; l < 3; l++) {
+        var yy = -(r * 1.2 + l * 6), bw = r * .3;
+        if (TG[q] >> (2 - l) & 1) cx.fillRect(-bw / 2, yy, bw, 2.6);
+        else { cx.fillRect(-bw / 2, yy, bw * .42, 2.6); cx.fillRect(bw / 2 - bw * .42, yy, bw * .42, 2.6); }
+      }
+      cx.restore();
+    }
+    cx.fillStyle = L; cx.beginPath(); cx.arc(ox, oy, r, 0, 6.2832); cx.fill();
+    cx.fillStyle = D; cx.beginPath(); cx.arc(ox, oy, r, -Math.PI / 2, Math.PI / 2, false); cx.arc(ox, oy + r / 2, r / 2, Math.PI / 2, -Math.PI / 2, true); cx.arc(ox, oy - r / 2, r / 2, Math.PI / 2, -Math.PI / 2, false); cx.closePath(); cx.fill();
+    cx.fillStyle = L; cx.beginPath(); cx.arc(ox, oy - r / 2, r / 7, 0, 6.2832); cx.fill();
+    cx.fillStyle = D; cx.beginPath(); cx.arc(ox, oy + r / 2, r / 7, 0, 6.2832); cx.fill();
+    cx.strokeStyle = L; cx.lineWidth = 2; cx.beginPath(); cx.arc(ox, oy, r, 0, 6.2832); cx.stroke();
+    cx.fillStyle = L; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+    var tx = w * .65;
+    cx.font = '700 ' + Math.round(w * .05) + 'px "IBM Plex Sans Thai",sans-serif'; cx.fillText('ขูดตรงนี้', tx, h / 2 - w * .045);
+    cx.fillText('เพื่อลุ้นรางวัล', tx, h / 2 + w * .02);
+    cx.globalAlpha = .6; cx.font = '600 ' + Math.round(w * .03) + 'px "Chakra Petch",sans-serif'; cx.fillText('LUCKY  SCRATCH', tx, h / 2 + w * .085); cx.globalAlpha = 1;
+    cv.classList.remove('gone'); $('scM').style.transform = 'scaleX(0)';
+  }
+  function pos(e) { var r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+  function scratch(a, b) {
+    cx.globalCompositeOperation = 'destination-out'; cx.lineCap = 'round'; cx.lineJoin = 'round'; cx.lineWidth = Math.max(30, sc.clientWidth * .09);
+    cx.beginPath(); cx.moveTo(a.x, a.y); cx.lineTo(b.x, b.y); cx.stroke();
+  }
+  function measure() {
+    var data = cx.getImageData(0, 0, cv.width, cv.height).data, clear = 0, tot = 0;
+    for (var j = 3; j < data.length; j += 64) { tot++; if (data[j] === 0) clear++; }
+    var pc = clear / tot; $('scM').style.transform = 'scaleX(' + Math.min(1, pc / .5).toFixed(3) + ')';
+    if (pc > .5) reveal();
+  }
+  function reveal() {
+    if (done) return; done = true; cv.classList.add('gone'); $('scM').style.transform = 'scaleX(1)';
+    setTimeout(function () { show(sK, newCard); }, 500);
+  }
+  cv.addEventListener('pointerdown', function (e) { if (done) return; drawing = true; lp = pos(e); cv.setPointerCapture(e.pointerId); scratch(lp, { x: lp.x + .1, y: lp.y }); });
+  cv.addEventListener('pointermove', function (e) {
+    if (!drawing || done) return;
+    var evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+    evs.forEach(function (ev) { var p = pos(ev); scratch(lp, p); lp = p; });
+    if (++moves % 6 === 0) measure();
+  });
+  function up() { if (drawing) { drawing = false; if (!done) measure(); } }
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  $('sAll').onclick = function () { if (!done) reveal(); };
+  $('sNew').onclick = newCard;
+})();
+</script>
+
+<script>
+/* สวิตช์เปิด/ปิดเกม (หน้าแยกเกม) — อ่านค่าจาก /api/public/minigames (แอดมินตั้งที่ shop-minigames.html)
+   เกมนี้เปิด = เปิดแท็บของเกมนี้ · ปิด = ขึ้นข้อความ "ปิดชั่วคราว" + ลิงก์กลับหน้าแรก */
+(function () {
+  var G = window.__MG_GAME, root = document.documentElement;
+  var gp = fetch('/api/public/minigames', { cache: 'no-store', credentials: 'same-origin' })
+    .then(function (r) { return r.ok ? r.json() : {}; })
+    .catch(function () { return {}; });
+  Promise.all([gp, window.__wheelCfgP]).then(function (a) {
+    var cfg = (a[0] && a[0].games) || {};
+    if (cfg[G] === false) {
+      [].forEach.call(document.querySelectorAll('.panel'), function (p) { p.hidden = true; });
+      document.body.classList.add('mg-off');
+      var d = document.createElement('div'); d.className = 'mg-closed';
+      d.innerHTML = '<b>เกมนี้ปิดชั่วคราว</b><span>กลับมาลุ้นรางวัลกันใหม่เร็วๆ นี้ · ลองเล่นเกมอื่นด้านล่างได้เลย</span>';
+      var h = document.querySelector('header'); h.parentNode.insertBefore(d, h.nextSibling);
+      return;
+    }
+    if (G !== 'wheel') { var t = document.querySelector('.tab[data-g="' + G + '"]'); if (t) t.click(); }
+  }).catch(function () { }).then(function () { root.classList.remove('mg-wait'); });
+})();
+</script>
+
+
+</body></html>
+
+<script src="minigame-extras.js"></script>

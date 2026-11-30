@@ -1,0 +1,37 @@
+/* minigame-extras.css — ส่วนเสริมของหน้ามินิเกมแยกเกม (minigame-wheel/reel/box/scratch.html)
+   ปุ่มกลับ · สถิติ+ประวัติถาวร · วิธีเล่น · สลับไปเกมอื่น · เสียง/สั่น */
+.tabs{display:none!important}
+body.mg-off .card{display:none!important}
+
+.mgx-back{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px 0 10px;margin-bottom:14px;border-radius:99px;border:1px solid #262626;background:#0d0d0d;color:#d6d6da;font-size:13.5px;font-weight:500;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.mgx-back:active{transform:scale(.97)}
+.mgx-back svg{width:16px;height:16px}
+
+.mgx-how ol{margin:0;padding:0 18px 16px 38px;color:#b9b9be;font-size:14px;line-height:1.7}
+.mgx-how li::marker{color:var(--red-hi);font-weight:700}
+.mgx-how .tip{margin:0;padding:12px 18px 16px;border-top:1px solid #141414;color:var(--dim);font-size:13px;line-height:1.55}
+
+.mgx-st h3 small{color:var(--faint);font-size:12px;font-weight:400}
+.mgx-sum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:0 18px}
+.mgx-sum div{border-radius:14px;border:1px solid color-mix(in srgb,var(--c) 35%,#1a1a1a);background:color-mix(in srgb,var(--c) 7%,#060606);padding:10px 4px;text-align:center}
+.mgx-sum b{display:block;font-family:var(--f-num);font-size:20px;color:var(--c);line-height:1.2}
+.mgx-sum span{display:block;margin-top:2px;font-size:11.5px;color:var(--dim)}
+.mgx-line{margin:12px 18px 0;color:#b9b9be;font-size:13.5px;line-height:1.6}
+.mgx-line b{color:#fff}
+.mgx-log{list-style:none;margin:10px 0 0;padding:0 18px}
+.mgx-log li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid #141414;font-size:13.5px}
+.mgx-log li span:first-child{display:flex;align-items:center;gap:8px;min-width:0}
+.mgx-log i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--c)}
+.mgx-log em{font-style:normal;color:var(--faint);font-size:12px;white-space:nowrap}
+.mgx-none{padding:0 18px;color:var(--faint);font-size:13.5px}
+.mgx-ctl{display:flex;flex-wrap:wrap;gap:8px;padding:14px 18px 18px}
+.mgx-ctl button{height:36px;padding:0 14px;border-radius:11px;border:1px solid #2a2a2a;background:#0d0d0d;color:#d6d6da;font-size:13px;cursor:pointer}
+.mgx-ctl button[aria-pressed=true]{border-color:#d6d6da;background:#f4f4f2;color:#111;font-weight:600}
+.mgx-ctl .clr{margin-left:auto;color:#ff7a66;border-color:#3a1510}
+
+.mgx-sw{margin-top:22px}
+.mgx-sw h3{margin:0 0 10px;font-size:15px;font-weight:600;color:#d6d6da}
+.mgx-sw div{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.mgx-sw a{display:flex;align-items:center;justify-content:center;height:50px;border-radius:14px;border:1px solid #212121;background:#101010;color:#e4e4e8;font-size:14px;font-weight:500;text-decoration:none;text-align:center;-webkit-tap-highlight-color:transparent}
+.mgx-sw a:active{transform:scale(.97)}
+.mgx-sw a[hidden]{display:none}
