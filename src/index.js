@@ -244,6 +244,9 @@ async function route(request, env, ctx) {
     if (url.pathname === '/api/account/reseller-status') {
       return handleResellerStatusGet(request, env);
     }
+    if (url.pathname === '/api/topup/redeem-code') {
+      return handleRedeemTopupCode(request, env);
+    }
     if (url.pathname === '/api/account/redeem-reseller-key') {
       return handleRedeemResellerKey(request, env);
     }
@@ -3659,6 +3662,59 @@ async function handleResellerStatusGet(request, env) {
     console.error('handleResellerStatusGet failed:', err);
     return json({ ok: true, status: null });
   }
+}
+
+/* ---------- POST /api/topup/redeem-code  { code } ----------
+   โค้ดเติมเงินฟรี: จองสิทธิ์ผ่าน RPC claim_topup_code (atomic, 1 บัญชีต่อ 1 โค้ด) แล้วเติมเงินด้วย admin_adjust_balance
+   ถ้าเติมไม่สำเร็จจะคืนสิทธิ์ผ่าน unclaim_topup_code · ตาราง/ฟังก์ชันอยู่ใน sql/topup_codes.sql */
+async function handleRedeemTopupCode(request, env) {
+  if (request.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
+  const user = await getSessionUser(request, env);
+  if (!user) return json({ error: 'ກະລຸນາລ໋ອກອິນກ່ອນ', requireLogin: true }, 401);
+  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
+    return json({ error: 'Worker ຍັງບໍ່ໄດ້ຕັ້ງຄ່າ SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY' }, 500);
+  }
+  let body = {};
+  try { body = await request.json(); } catch { /* ว่าง -> โดน validate ด้านล่าง */ }
+  const code = body.code ? String(body.code).trim().toUpperCase() : '';
+  if (!code) return json({ error: 'ກະລຸນາໃສ່ໂຄ້ດ' }, 400);
+  if (!/^[A-Z0-9_-]{3,40}$/.test(code)) return json({ error: 'ຮູບແບບໂຄ້ດບໍ່ຖືກຕ້ອງ' }, 400);
+
+  const rlKey = `topupcodelimit:${user.id}`;
+  if (await isRateLimited(env, rlKey, 10, 15 * 60)) {
+    return json({ error: 'ລອງໃສ່ໂຄ້ດຫຼາຍເທື່ອເກີນໄປ ກະລຸນາລໍຖ້າ 15 ນາທີແລ້ວລອງໃໝ່' }, 429);
+  }
+  const ERROR_LABEL = {
+    CODE_NOT_FOUND: 'ບໍ່ພົບໂຄ້ດນີ້ ກະລຸນາກວດສອບອີກຄັ້ງ',
+    CODE_EXPIRED: 'ໂຄ້ດນີ້ໝົດອາຍຸແລ້ວ',
+    CODE_USED_UP: 'ໂຄ້ດນີ້ຖືກໃຊ້ຄົບຈຳນວນແລ້ວ',
+    CODE_ALREADY_USED: 'ທ່ານໃຊ້ໂຄ້ດນີ້ໄປແລ້ວ',
+  };
+  const uid = String(user.id);
+  let amount;
+  try {
+    amount = Number(await supabaseRpcStrict(env, 'claim_topup_code', { p_user_id: uid, p_code: code }));
+  } catch (err) {
+    const msg = String((err && err.message) || '');
+    const key = Object.keys(ERROR_LABEL).find((k) => msg.includes(k));
+    await bumpRateLimit(env, rlKey, 15 * 60);
+    if (!key) console.error('claim_topup_code failed:', err);
+    return json({ error: key ? ERROR_LABEL[key] : 'ໃຊ້ໂຄ້ດບໍ່ສຳເລັດ, ລອງໃໝ່ພາຍຫຼັງ' }, key ? 400 : 500);
+  }
+  if (!Number.isFinite(amount) || amount <= 0) {
+    await supabaseRpc(env, 'unclaim_topup_code', { p_user_id: uid, p_code: code });
+    return json({ error: 'ໃຊ້ໂຄ້ດບໍ່ສຳເລັດ, ລອງໃໝ່ພາຍຫຼັງ' }, 500);
+  }
+  try {
+    await supabaseRpcStrict(env, 'admin_adjust_balance', {
+      p_user_id: user.id, p_delta: amount, p_reason: 'ໂຄ້ດເຕີມເງິນຟຣີ: ' + code, p_admin: 'topup-code', p_email: user.email || null,
+    });
+  } catch (err) {
+    console.error('redeem topup code: adjust balance failed:', err);
+    await supabaseRpc(env, 'unclaim_topup_code', { p_user_id: uid, p_code: code });
+    return json({ error: 'ເຕີມເງິນບໍ່ສຳເລັດ, ລອງໃໝ່ພາຍຫຼັງ' }, 500);
+  }
+  return json({ ok: true, amount });
 }
 
 /* ---------- 14) POST /api/account/redeem-reseller-key ----------
