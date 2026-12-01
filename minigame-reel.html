@@ -406,7 +406,7 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--red-hi);outli
 #g-scratch .ghost{background:linear-gradient(180deg,#fff,#e6e6e2);border-color:#bdbdb9;color:#151515;box-shadow:inset 0 1px 0 #fff,0 6px 14px -8px rgba(0,0,0,.3)}
 #g-scratch .hint{color:#6f6f72}
 /* สวิตช์เปิด/ปิดเกม: ซ่อนเนื้อหาไว้จนกว่าจะโหลดค่าจากแอดมินเสร็จ กันเกมที่ปิดไว้แวบขึ้นมา */
-html.mg-wait .tabs,html.mg-wait .panel{visibility:hidden}
+html.mg-wait .tabs,html.mg-wait .panel{opacity:0;pointer-events:none}
 .mg-closed{margin-top:22px;padding:34px 20px;border-radius:24px;border:1px solid var(--line-r);background:#070707;text-align:center}
 .mg-closed b{display:block;font-size:19px;margin-bottom:8px}
 .mg-closed span{color:var(--dim);font-size:14px;line-height:1.6}
@@ -694,6 +694,7 @@ html.mg-wait .tabs,html.mg-wait .panel{visibility:hidden}
     $('bulbs').innerHTML = b; $('bulbs').style.containerType = 'size';
   }
   try { drawWheel(); } catch (e) { } renderOdds(WP);
+  window.__mgRedraw = function () { if (!busy) { try { drawWheel(); } catch (e) { } } };
 
   /* ค่าที่แอดมินตั้ง (รูป/ข้อความ/%/ความเร็ว) — ขั้นของระดับรางวัลคิดจาก % อัตโนมัติ */
   function applyWheelCfg(c) {
@@ -1105,6 +1106,7 @@ html.mg-wait .tabs,html.mg-wait .panel{visibility:hidden}
    เกมนี้เปิด = เปิดแท็บของเกมนี้ · ปิด = ขึ้นข้อความ "ปิดชั่วคราว" + ลิงก์กลับหน้าแรก */
 (function () {
   var G = window.__MG_GAME, root = document.documentElement;
+  if (G !== 'wheel') { var t0 = document.querySelector('.tab[data-g="' + G + '"]'); if (t0) t0.click(); }
   var gp = fetch('/api/public/minigames', { cache: 'no-store', credentials: 'same-origin' })
     .then(function (r) { return r.ok ? r.json() : {}; })
     .catch(function () { return {}; });
@@ -1118,8 +1120,7 @@ html.mg-wait .tabs,html.mg-wait .panel{visibility:hidden}
       var h = document.querySelector('header'); h.parentNode.insertBefore(d, h.nextSibling);
       return;
     }
-    if (G !== 'wheel') { var t = document.querySelector('.tab[data-g="' + G + '"]'); if (t) t.click(); }
-  }).catch(function () { }).then(function () { root.classList.remove('mg-wait'); });
+  }).catch(function () { }).then(function () { root.classList.remove('mg-wait'); if (window.__mgRedraw) setTimeout(window.__mgRedraw, 60); });
 })();
 </script>
 
