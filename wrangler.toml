@@ -41,7 +41,7 @@ SLIP_RECEIVER_NAME = "ANNA"
 
 # GOOGLE_CLIENT_ID ไม่ใช่ข้อมูลลับ ใส่ในนี้ได้เลย (เอามาจาก Google Cloud Console
 # หลังสร้าง OAuth client ID แบบ "Web application" — ดูขั้นตอนเต็มในคู่มือที่แชท)
-GOOGLE_CLIENT_ID = "1036820411886-uhinuuq1aae4sf2fjdfm4b8uric57p56.apps.googleusercontent.com"
+GOOGLE_CLIENT_ID = "1055937759897-uotnceoborvf1ch1pgksuk96k40cd2h5.apps.googleusercontent.com"
 
 # ⚠️ GOOGLE_CLIENT_SECRET ห้ามใส่ในไฟล์นี้เด็ดขาด (จะเข้า git ทันที) ตั้งแยกด้วยคำสั่ง:
 #   wrangler secret put GOOGLE_CLIENT_SECRET
