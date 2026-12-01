@@ -34,22 +34,25 @@
     const prods = productsOf(pr, all);
     if (!prods.length) return '';
     const off = offLabel(pr, prods);
-    const shown = prods.slice(0, 6);
+    // แสดงสูงสุด 6 ช่อง: ถ้ามีเกิน 6 ให้โชว์ 5 รูป + ช่อง "+N"
+    const many = prods.length > 6;
+    const shown = prods.slice(0, many ? 5 : 6);
     const thumbs = shown.map((p) => `<a class="pm-thumb" href="product.html?pid=${encodeURIComponent(p.id)}" title="${esc(p.name)}">${p.image_url ? `<img src="${esc(p.image_url)}" alt="${esc(p.name)}" loading="lazy">` : esc((p.name || '?').slice(0, 1))}</a>`).join('');
-    const more = prods.length > shown.length ? `<span class="pm-more">+${prods.length - shown.length}</span>` : '';
+    const more = many ? `<span class="pm-more">+${prods.length - shown.length}</span>` : '';
     return `<div class="pm-card" data-pm="${esc(pr.id)}" data-end="${esc(pr.endsAt)}">
       <div class="pm-top">
-        <div><span class="pm-tag">${FIRE}PROMOTION</span><div class="pm-title">${esc(pr.title || 'ໂປຣໂມຊັ່ນ')}</div></div>
+        <span class="pm-tag">PROMO</span>
         <div class="pm-off"><small>${off.small}</small><b>${esc(off.big)}</b></div>
       </div>
-      <div class="pm-count"><span class="lbl">ສິ້ນສຸດໃນ</span>
+      <div class="pm-title">${esc(pr.title || 'ໂປຣໂມຊັ່ນ')}</div>
+      <div class="pm-thumbs">${thumbs}${more}</div>
+      <div class="pm-count">
         <div class="pm-box"><b data-u="d">00</b><i>ວັນ</i></div>
         <div class="pm-box"><b data-u="h">00</b><i>ຊົ່ວໂມງ</i></div>
         <div class="pm-box"><b data-u="m">00</b><i>ນາທີ</i></div>
         <div class="pm-box"><b data-u="s">00</b><i>ວິນາທີ</i></div>
+        <a class="pm-cta" href="#all-products">ເບິ່ງໂປຣ (${prods.length})</a>
       </div>
-      <div class="pm-thumbs">${thumbs}${more}</div>
-      <a class="pm-cta" href="#all-products">ເບິ່ງສິນຄ້າໂປຣ (${prods.length})${ARROW}</a>
     </div>`;
   }
 

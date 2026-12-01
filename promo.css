@@ -67,72 +67,47 @@ html.perf-lite .prod-promo-badge .ppb-in::after{ animation:none; display:none; }
   box-shadow:0 3px 8px -2px rgba(var(--t-rgb,255,0,0),.55);
 }
 
-/* ---------- การ์ดโปรโมชั่นหน้าแรก ---------- */
+/* ---------- การ์ดโปรโมชั่นหน้าแรก (แบบ C: ดำสนิท + แดง) ---------- */
 .promo-sec{ padding-top:4px; }
 .pm-list{ display:flex; flex-direction:column; gap:14px; }
 .pm-card{
-  position:relative; overflow:hidden; border-radius:20px; padding:18px 16px 16px;
-  color:#fff; isolation:isolate;
-  background:
-    radial-gradient(120% 90% at 100% 0%, rgba(255,214,102,.28), transparent 55%),
-    radial-gradient(90% 90% at 0% 100%, rgba(var(--t-rgb,255,0,1),.35), transparent 60%),
-    linear-gradient(135deg,#2a0508 0%,var(--t-red-deep,#5a0a10) 55%,var(--t-red-deep,#8a0f14) 100%);
-  border:1px solid rgba(255,200,80,.45);
-  box-shadow:0 18px 40px -18px rgba(var(--t-rgb,255,0,1),.55), 0 0 0 1px rgba(255,200,80,.12) inset, 0 0 28px -8px rgba(255,190,40,.35);
+  position:relative; border-radius:18px; padding:16px; color:#fff;
+  background:#000; border:1px solid #2e1014;
+  display:flex; flex-direction:column; gap:12px;
 }
-.pm-card::before{ /* ลายเส้นทแยงบางๆ */
-  content:""; position:absolute; inset:0; z-index:-1; opacity:.5;
-  background:repeating-linear-gradient(115deg, rgba(255,255,255,.035) 0 2px, transparent 2px 14px);
-}
-.pm-card::after{ /* แสงกวาด */
-  content:""; position:absolute; top:-40%; left:-60%; width:40%; height:180%; z-index:-1;
-  background:linear-gradient(90deg,transparent,rgba(255,235,170,.22),transparent);
-  transform:rotate(20deg); animation:pmSweep 4.5s ease-in-out infinite;
-}
-@keyframes pmSweep{ 0%{left:-60%} 55%,100%{left:130%} }
-.pm-top{ display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+.pm-top{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
 .pm-tag{
-  display:inline-flex; align-items:center; gap:6px; padding:3px 10px 3px 8px; border-radius:99px;
-  background:linear-gradient(135deg,#fff1a8,#ffc83a 55%,#d98a00); color:#4a2a00;
-  font:800 11px/1.4 'Orbitron','Rajdhani',sans-serif; letter-spacing:.08em;
-  box-shadow:0 4px 12px -3px rgba(255,190,40,.7);
+  display:inline-flex; align-items:center; padding:4px 10px; border-radius:99px;
+  background:#e11d2e; color:#fff;
+  font:700 10px/1.4 'Orbitron','Rajdhani',sans-serif; letter-spacing:.2em;
 }
-.pm-tag svg{ width:13px; height:13px; }
-.pm-title{ margin:8px 0 0; font-size:18px; font-weight:800; line-height:1.3; }
-.pm-off{
-  flex:none; text-align:center; min-width:76px; padding:8px 10px; border-radius:16px;
-  background:linear-gradient(160deg,var(--t-red,#ff4a4a),var(--t-red-deep,#c40000)); border:1px solid rgba(255,255,255,.35);
-  box-shadow:0 8px 20px -6px rgba(var(--t-rgb,255,0,0),.7);
-}
-.pm-off small{ display:block; font-size:10.5px; font-weight:700; opacity:.9; }
-.pm-off b{ display:block; font:900 24px/1.1 'Rajdhani','Orbitron',sans-serif; letter-spacing:.01em; }
-.pm-count{ display:flex; align-items:center; gap:8px; margin-top:14px; flex-wrap:wrap; }
-.pm-count > span.lbl{ font-size:12px; font-weight:700; color:#ffe39a; margin-right:2px; }
-.pm-box{
-  min-width:46px; padding:6px 6px 5px; text-align:center; border-radius:11px;
-  background:rgba(0,0,0,.38); border:1px solid rgba(255,200,80,.35);
-}
-.pm-box b{ display:block; font:800 20px/1.1 'Orbitron','Rajdhani',monospace; color:#ffd25a; font-variant-numeric:tabular-nums; }
-.pm-box i{ display:block; margin-top:1px; font-style:normal; font-size:9.5px; opacity:.8; }
-.pm-thumbs{ display:flex; align-items:center; gap:8px; margin-top:14px; overflow-x:auto; scrollbar-width:none; }
-.pm-thumbs::-webkit-scrollbar{ display:none; }
-.pm-thumb{
-  flex:none; width:54px; height:54px; border-radius:12px; overflow:hidden; position:relative;
-  background:rgba(255,255,255,.08); border:1px solid rgba(255,200,80,.35);
-  display:flex; align-items:center; justify-content:center; font-weight:800; color:#ffd25a;
+.pm-off{ display:flex; align-items:baseline; gap:6px; font-size:13px; font-weight:600; }
+.pm-off small{ font-size:13px; font-weight:600; color:#fff; }
+.pm-off b{ font:900 17px/1.1 'Orbitron','Rajdhani',sans-serif; color:#ff3b4a; }
+.pm-title{ margin:0; font-size:14.5px; font-weight:800; line-height:1.35; }
+.pm-thumbs{ display:flex; align-items:center; gap:6px; }
+.pm-thumb, .pm-more{
+  flex:0 0 calc((100% - 30px) / 6); aspect-ratio:1; border-radius:12px; overflow:hidden;
+  display:flex; align-items:center; justify-content:center;
+  background:linear-gradient(145deg,#2b0a0e,#0a0a0a); border:1px solid #5a1a22;
+  font-weight:800; color:#fff; text-decoration:none;
 }
 .pm-thumb img{ width:100%; height:100%; object-fit:cover; display:block; }
-.pm-more{ font-size:12px; font-weight:700; color:#ffe39a; padding:0 4px; white-space:nowrap; }
-.pm-cta{
-  display:flex; align-items:center; justify-content:center; gap:8px; margin-top:14px;
-  width:100%; padding:12px 14px; border-radius:14px; border:0; cursor:pointer;
-  background:linear-gradient(135deg,#fff1a8,#ffc83a 55%,#e29a00); color:#4a2a00;
-  font:800 14px/1 'Noto Sans Lao',sans-serif; text-decoration:none;
-  box-shadow:0 10px 22px -8px rgba(255,190,40,.7);
+.pm-more{ background:#e11d2e; border-color:#e11d2e; font:800 12px/1 'Orbitron','Rajdhani',sans-serif; }
+.pm-count{ display:flex; align-items:stretch; gap:6px; }
+.pm-box{
+  flex:1; min-width:0; padding:6px 0; text-align:center; border-radius:10px;
+  background:#1a0a0c; border:1px solid #3a1217;
 }
-.pm-cta svg{ width:17px; height:17px; }
-.pm-cta:active{ transform:scale(.98); }
-@media (prefers-reduced-motion:reduce){ .pm-card::after{ animation:none; } }
+.pm-box b{ display:block; font:900 17px/1.1 'Orbitron','Rajdhani',monospace; color:#ff3b4a; font-variant-numeric:tabular-nums; }
+.pm-box i{ display:block; margin-top:2px; font-style:normal; font-size:10px; color:#c9a0a4; }
+.pm-cta{
+  flex:1.6; display:flex; align-items:center; justify-content:center; gap:6px; min-height:44px;
+  padding:0 8px; border-radius:10px; border:0; cursor:pointer;
+  background:#e11d2e; color:#fff; font:800 13px/1 'Noto Sans Lao',sans-serif; text-decoration:none; white-space:nowrap;
+}
+.pm-cta svg{ width:15px; height:15px; flex:none; }
+.pm-cta:active{ transform:scale(.97); }
 
 /* ราคาในตัวเลือกไลระเวลา (product.html): ราคาเดิมขีดทับอยู่เหนือราคาใหม่ */
 .opt-price:has(.pp-old){ display:flex; flex-direction:column; align-items:flex-end; line-height:1.2; white-space:nowrap; }
