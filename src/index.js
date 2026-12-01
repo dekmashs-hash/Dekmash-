@@ -4383,7 +4383,7 @@ async function handleSiteSettings(request, env) {
         const o = await putImg(body.logo_orig, 'logo/original.png', 2 * 1024 * 1024);
         if (o.error) return json({ error: o.error }, o.status);
       }
-      const scale = Math.min(100, Math.max(30, Math.round(Number(body.logo_scale) || 100)));
+      const scale = Math.min(150, Math.max(30, Math.round(Number(body.logo_scale) || 100)));
       // ใส่ค่าขนาดไว้ท้ายชื่อไฟล์ (_s65) หน้าตั้งค่าอ่านกลับมาตั้งแถบเลื่อนได้
       const r1 = await putImg(body.logo_data, `logo/${Date.now()}_${Math.random().toString(36).slice(2, 8)}_s${scale}.png`, 1024 * 1024);
       if (r1.error) return json({ error: r1.error }, r1.status);
