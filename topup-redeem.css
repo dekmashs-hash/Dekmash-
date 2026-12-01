@@ -1,0 +1,42 @@
+/* topup-redeem.css — การ์ดโค้ดเติมเงินฟรี + กล่องคำอธิบายด้านล่าง */
+.rdm{position:relative;margin:6px 0 20px;padding:18px 16px 16px;border-radius:22px;overflow:hidden;isolation:isolate;
+  background:linear-gradient(160deg,rgba(255,196,64,.10),rgba(255,255,255,.03) 45%,rgba(34,211,238,.08));
+  border:1px solid rgba(255,214,102,.28);box-shadow:0 10px 30px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.08)}
+.rdm::before{content:"";position:absolute;inset:-40% -20% auto auto;width:200px;height:200px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,196,64,.22),transparent 65%);z-index:-1;pointer-events:none}
+.rdm-head{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.rdm-ico{flex:none;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;color:#2a1a00;
+  background:linear-gradient(145deg,#ffe08a,#ffb020);box-shadow:0 6px 16px rgba(255,176,32,.35)}
+.rdm-ico svg{width:24px;height:24px}
+.rdm-title{margin:0;font-size:17px;font-weight:700;color:#fff;line-height:1.25}
+.rdm-sub{margin:2px 0 0;font-size:12.5px;color:rgba(255,255,255,.62);line-height:1.4}
+.rdm-form{display:flex;gap:8px;align-items:stretch}
+.rdm-input{flex:1;min-width:0;height:50px;padding:0 14px;border-radius:14px;font:600 16px/1 ui-monospace,SFMono-Regular,Menlo,monospace;
+  letter-spacing:.14em;text-transform:uppercase;color:#fff;background:rgba(0,0,0,.35);border:1.5px dashed rgba(255,214,102,.45);
+  outline:none;transition:border-color .2s,box-shadow .2s,background .2s}
+.rdm-input::placeholder{letter-spacing:0;text-transform:none;font-family:inherit;font-weight:400;font-size:14px;color:rgba(255,255,255,.38)}
+.rdm-input:focus{border-style:solid;border-color:#ffd666;background:rgba(0,0,0,.45);box-shadow:0 0 0 4px rgba(255,214,102,.14)}
+.rdm-btn{flex:none;height:50px;padding:0 20px;border:0;border-radius:14px;cursor:pointer;font:700 15px/1 inherit;color:#2a1a00;
+  background:linear-gradient(180deg,#ffe08a,#ffb020);box-shadow:0 4px 0 #b97a08,0 8px 18px rgba(255,176,32,.3);
+  transition:transform .12s,box-shadow .12s,opacity .2s}
+.rdm-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #b97a08}
+.rdm-btn:disabled{opacity:.5;cursor:not-allowed}
+.rdm-btn .rdm-spin{display:none;width:16px;height:16px;border:2.5px solid rgba(42,26,0,.3);border-top-color:#2a1a00;border-radius:50%;animation:rdmSpin .7s linear infinite;margin:0 auto}
+.rdm.loading .rdm-btn span{display:none}.rdm.loading .rdm-btn .rdm-spin{display:block}
+@keyframes rdmSpin{to{transform:rotate(360deg)}}
+.rdm-msg{display:none;margin:12px 0 0;padding:10px 12px;border-radius:12px;font-size:13.5px;line-height:1.45}
+.rdm-msg.show{display:block;animation:rdmPop .35s ease}
+.rdm-msg.ok{color:#86efac;background:rgba(74,222,128,.12);border:1px solid rgba(74,222,128,.35)}
+.rdm-msg.err{color:#fca5a5;background:rgba(248,113,113,.10);border:1px solid rgba(248,113,113,.35)}
+.rdm-msg b{color:#fff}
+@keyframes rdmPop{from{opacity:0;transform:translateY(-4px) scale(.98)}to{opacity:1;transform:none}}
+.rdm.success{animation:rdmGlow 1.2s ease}
+@keyframes rdmGlow{0%,100%{box-shadow:0 10px 30px rgba(0,0,0,.35)}40%{box-shadow:0 0 0 3px rgba(74,222,128,.5),0 0 34px rgba(74,222,128,.4)}}
+
+.tu-info{margin:22px 0 16px;padding:14px 14px 12px;border-radius:18px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);font-size:13.5px;line-height:1.55;color:rgba(255,255,255,.82)}
+.tu-info-title{margin:0 0 10px;font-size:14px;font-weight:700;color:#fff}
+.tu-info .tu-row{display:flex;gap:8px;align-items:flex-start;margin:0 0 8px}
+.tu-info b{color:#fff}
+.tu-info .tu-auto b{color:#4ade80}
+.tu-info .tu-gift b{color:#ffd666}
+.tu-info .tu-warn{margin-bottom:0;padding-top:8px;border-top:1px dashed rgba(255,255,255,.15);color:#fbbf24}
