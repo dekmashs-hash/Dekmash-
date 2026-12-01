@@ -1,37 +1,52 @@
-/* topup-redeem.css — การ์ดโค้ดเติมเงินฟรี + กล่องคำอธิบายด้านล่าง */
+/* topup-redeem.css — การ์ดโค้ดเติมเงินฟรี (ดำสนิท + แดง, อนิเมชันนุ่มๆ) + กล่องคำอธิบายด้านล่าง */
+@property --rdm-a{syntax:"<angle>";inherits:false;initial-value:0deg}
 .rdm{position:relative;margin:6px 0 20px;padding:18px 16px 16px;border-radius:22px;overflow:hidden;isolation:isolate;
-  background:linear-gradient(160deg,rgba(255,196,64,.10),rgba(255,255,255,.03) 45%,rgba(34,211,238,.08));
-  border:1px solid rgba(255,214,102,.28);box-shadow:0 10px 30px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.08)}
-.rdm::before{content:"";position:absolute;inset:-40% -20% auto auto;width:200px;height:200px;border-radius:50%;
-  background:radial-gradient(circle,rgba(255,196,64,.22),transparent 65%);z-index:-1;pointer-events:none}
+  border:1.5px solid transparent;
+  background:linear-gradient(#000,#000) padding-box,
+    conic-gradient(from var(--rdm-a),#2a0a0e 0 55%,#e11d2e 75%,#ff6b76 85%,#e11d2e 92%,#2a0a0e) border-box;
+  box-shadow:0 14px 40px rgba(0,0,0,.6),0 0 30px -10px rgba(225,29,46,.45);
+  animation:rdmIn .6s cubic-bezier(.2,.8,.2,1) both,rdmSpinBorder 7s linear infinite}
+@keyframes rdmSpinBorder{to{--rdm-a:360deg}}
+@keyframes rdmIn{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+.rdm::before{content:"";position:absolute;top:-70px;right:-60px;width:220px;height:220px;border-radius:50%;
+  background:radial-gradient(circle,rgba(225,29,46,.28),transparent 65%);z-index:-1;pointer-events:none;
+  animation:rdmOrb 6s ease-in-out infinite alternate}
+@keyframes rdmOrb{from{transform:translate(0,0) scale(1)}to{transform:translate(-26px,18px) scale(1.15)}}
 .rdm-head{display:flex;align-items:center;gap:12px;margin-bottom:14px}
-.rdm-ico{flex:none;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;color:#2a1a00;
-  background:linear-gradient(145deg,#ffe08a,#ffb020);box-shadow:0 6px 16px rgba(255,176,32,.35)}
+.rdm-ico{flex:none;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;color:#fff;
+  background:linear-gradient(145deg,#ff3b4a,#a30b18);box-shadow:0 6px 18px rgba(225,29,46,.45);
+  animation:rdmFloat 3.2s ease-in-out infinite}
 .rdm-ico svg{width:24px;height:24px}
+@keyframes rdmFloat{0%,100%{transform:translateY(0);box-shadow:0 6px 18px rgba(225,29,46,.4)}50%{transform:translateY(-3px);box-shadow:0 12px 24px rgba(225,29,46,.6)}}
 .rdm-title{margin:0;font-size:17px;font-weight:700;color:#fff;line-height:1.25}
-.rdm-sub{margin:2px 0 0;font-size:12.5px;color:rgba(255,255,255,.62);line-height:1.4}
+.rdm-sub{margin:2px 0 0;font-size:12.5px;color:rgba(255,255,255,.66);line-height:1.4}
 .rdm-form{display:flex;gap:8px;align-items:stretch}
 .rdm-input{flex:1;min-width:0;height:50px;padding:0 14px;border-radius:14px;font:600 16px/1 ui-monospace,SFMono-Regular,Menlo,monospace;
-  letter-spacing:.14em;text-transform:uppercase;color:#fff;background:rgba(0,0,0,.35);border:1.5px dashed rgba(255,214,102,.45);
-  outline:none;transition:border-color .2s,box-shadow .2s,background .2s}
-.rdm-input::placeholder{letter-spacing:0;text-transform:none;font-family:inherit;font-weight:400;font-size:14px;color:rgba(255,255,255,.38)}
-.rdm-input:focus{border-style:solid;border-color:#ffd666;background:rgba(0,0,0,.45);box-shadow:0 0 0 4px rgba(255,214,102,.14)}
-.rdm-btn{flex:none;height:50px;padding:0 20px;border:0;border-radius:14px;cursor:pointer;font:700 15px/1 inherit;color:#2a1a00;
-  background:linear-gradient(180deg,#ffe08a,#ffb020);box-shadow:0 4px 0 #b97a08,0 8px 18px rgba(255,176,32,.3);
-  transition:transform .12s,box-shadow .12s,opacity .2s}
-.rdm-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #b97a08}
-.rdm-btn:disabled{opacity:.5;cursor:not-allowed}
-.rdm-btn .rdm-spin{display:none;width:16px;height:16px;border:2.5px solid rgba(42,26,0,.3);border-top-color:#2a1a00;border-radius:50%;animation:rdmSpin .7s linear infinite;margin:0 auto}
+  letter-spacing:.14em;text-transform:uppercase;color:#fff;background:#0b0b0c;border:1.5px dashed rgba(225,29,46,.55);
+  outline:none;transition:border-color .25s,box-shadow .25s,background .25s,transform .25s}
+.rdm-input::placeholder{letter-spacing:0;text-transform:none;font-family:inherit;font-weight:400;font-size:14px;color:rgba(255,255,255,.42)}
+.rdm-input:focus{border-style:solid;border-color:#ff3b4a;background:#120507;box-shadow:0 0 0 4px rgba(225,29,46,.18),0 0 22px rgba(225,29,46,.25);transform:translateY(-1px)}
+.rdm-btn{position:relative;overflow:hidden;flex:none;height:50px;padding:0 20px;border:0;border-radius:14px;cursor:pointer;font:700 15px/1 inherit;color:#fff;
+  background:linear-gradient(180deg,#ff3b4a,#c4101f);box-shadow:0 4px 0 #7a0c14,0 8px 20px rgba(225,29,46,.4);
+  transition:transform .15s,box-shadow .15s,opacity .2s}
+.rdm-btn::after{content:"";position:absolute;top:0;bottom:0;left:-80%;width:45%;transform:skewX(-20deg);pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);animation:rdmShine 3.8s ease-in-out infinite}
+@keyframes rdmShine{0%,60%{left:-80%}100%{left:140%}}
+.rdm-btn:hover{transform:translateY(-1px)}
+.rdm-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #7a0c14}
+.rdm-btn:disabled{opacity:.55;cursor:not-allowed}
+.rdm-btn .rdm-spin{display:none;width:16px;height:16px;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:rdmSpin .7s linear infinite;margin:0 auto}
 .rdm.loading .rdm-btn span{display:none}.rdm.loading .rdm-btn .rdm-spin{display:block}
 @keyframes rdmSpin{to{transform:rotate(360deg)}}
 .rdm-msg{display:none;margin:12px 0 0;padding:10px 12px;border-radius:12px;font-size:13.5px;line-height:1.45}
-.rdm-msg.show{display:block;animation:rdmPop .35s ease}
+.rdm-msg.show{display:block;animation:rdmPop .4s cubic-bezier(.2,.8,.2,1)}
 .rdm-msg.ok{color:#86efac;background:rgba(74,222,128,.12);border:1px solid rgba(74,222,128,.35)}
-.rdm-msg.err{color:#fca5a5;background:rgba(248,113,113,.10);border:1px solid rgba(248,113,113,.35)}
+.rdm-msg.err{color:#ffb4ba;background:rgba(225,29,46,.14);border:1px solid rgba(225,29,46,.45)}
 .rdm-msg b{color:#fff}
-@keyframes rdmPop{from{opacity:0;transform:translateY(-4px) scale(.98)}to{opacity:1;transform:none}}
-.rdm.success{animation:rdmGlow 1.2s ease}
-@keyframes rdmGlow{0%,100%{box-shadow:0 10px 30px rgba(0,0,0,.35)}40%{box-shadow:0 0 0 3px rgba(74,222,128,.5),0 0 34px rgba(74,222,128,.4)}}
+@keyframes rdmPop{from{opacity:0;transform:translateY(-6px) scale(.98)}to{opacity:1;transform:none}}
+.rdm.success{animation:rdmIn .01s,rdmSpinBorder 7s linear infinite,rdmGlow 1.2s ease}
+@keyframes rdmGlow{0%,100%{box-shadow:0 14px 40px rgba(0,0,0,.6)}40%{box-shadow:0 0 0 3px rgba(74,222,128,.5),0 0 34px rgba(74,222,128,.4)}}
+@media (prefers-reduced-motion:reduce){.rdm,.rdm::before,.rdm-ico,.rdm-btn::after{animation:none!important}}
 
 .tu-info{margin:22px 0 16px;padding:14px 14px 12px;border-radius:18px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);font-size:13.5px;line-height:1.55;color:rgba(255,255,255,.82)}
 .tu-info-title{margin:0 0 10px;font-size:14px;font-weight:700;color:#fff}
