@@ -185,6 +185,11 @@
       var out = new Image(); out.src = t.toDataURL('image/png'); return out;
     } catch (e) { return im; }
   }
+  // ตัดขอบโปร่งใสแล้วค่อยเรียก cb (รอรูปที่ตัดโหลดเสร็จก่อน) — กันโลโก้ที่มีขอบว่างเยอะดูเล็กแม้ปรับสุดแล้ว
+  function trimAsync(im, cb) {
+    var t = trimImg(im);
+    if (t === im || (t.complete && t.naturalWidth)) cb(t); else { t.onload = function () { cb(t); }; t.onerror = function () { cb(im); }; }
+  }
   function baseReady(im, scale) {
     baseImg = im;
     if (baseWait) { baseWait = false; logoImg = baseImg; logoDirty = true; }
@@ -193,9 +198,9 @@
   }
   function preloadSaved(url) {
     baseImg = null; if (!url) return;
-    var m = /_s(\d{2,3})\.\w+$/.exec(url), sc = m ? Math.min(100, Math.max(30, +m[1])) : 100;
+    var m = /_s(\d{2,3})\.\w+$/.exec(url), sc = m ? Math.min(150, Math.max(30, +m[1])) : 100;
     loadBlobImg('/api/admin/site-logo?which=original&t=' + Date.now(), function (im) {
-      if (logoSaved === url) baseReady(im, sc);
+      trimAsync(im, function (t) { if (logoSaved === url) baseReady(t, sc); });
     }, function () {   // โลโก้เก่าที่ไม่มีต้นฉบับ -> ใช้ภาพที่บันทึกไว้ (ตัดขอบโปร่งใสออก) เป็นฐาน 100%
       loadBlobImg('/api/admin/site-logo?which=current&t=' + Date.now(), function (im) {
         if (logoSaved !== url) return;
@@ -240,7 +245,7 @@
       if (!f) return;
       if (!/^image\//.test(f.type)) { toast('กรุณาเลือกไฟล์รูปภาพ'); return; }
       var u = URL.createObjectURL(f), im = new Image();
-      im.onload = function () { logoImg = im; logoDirty = true; origDirty = true; $('ssLogoRange').disabled = false; $('ssLogoRange').value = 100; refreshLogo(); };
+      im.onload = function () { trimAsync(im, function (t) { logoImg = t; logoDirty = true; origDirty = true; $('ssLogoRange').disabled = false; $('ssLogoRange').value = 100; refreshLogo(); }); };
       im.onerror = function () { toast('เปิดไฟล์รูปไม่ได้'); };
       im.src = u;
     });
