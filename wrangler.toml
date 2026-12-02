@@ -49,7 +49,7 @@ GOOGLE_CLIENT_ID = "1055937759897-uotnceoborvf1ch1pgksuk96k40cd2h5.apps.googleus
 
 # ===== ปุ่ม ✅ ❌ อนุมัติเติมเงินในดิส (Edge Function: discord-topup) =====
 # DISCORD_EDGE_URL ไม่ใช่ความลับ ใส่ในนี้ได้ (ถ้าอยากตั้งใน Dashboard ก็ได้ — มี keep_vars = true)
-#   DISCORD_EDGE_URL = "https://spqeulxwiednpjrmqulb.supabase.co/functions/v1/discord-topup"
+DISCORD_EDGE_URL = "https://spqeulxwiednpjrmqulb.supabase.co/functions/v1/discord-topup"
 # ⚠️ BOT_API_SECRET ห้ามใส่ในไฟล์นี้ ตั้งด้วย:  wrangler secret put BOT_API_SECRET
 #    (ค่าเดียวกันต้องตั้งเป็น BOT_API_SECRET ใน Supabase Edge Function secrets ด้วย)
 
