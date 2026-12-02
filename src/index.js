@@ -4108,29 +4108,37 @@ function safeEqual(a, b) {
    ต้องตั้ง DISCORD_EDGE_URL และ BOT_API_SECRET  ถ้าไม่ได้ตั้งหรือส่งไม่สำเร็จ
    จะ fallback ไปแจ้งผ่าน webhook เดิม (ไม่มีปุ่ม) */
 async function sendTopupToDiscord(env, { id, amount, user, slipUrl }) {
-  if (!env.DISCORD_EDGE_URL || !env.BOT_API_SECRET) {
-    console.warn('sendTopupToDiscord: ยังไม่ได้ตั้ง DISCORD_EDGE_URL / BOT_API_SECRET -> ใช้ webhook (ไม่มีปุ่มกด)');
+  // DISCORD_EDGE_URL เป็นตัวแปรธรรมดา (ไม่ลับ) ที่เคยหายตอน deploy ทำให้แจ้งเตือนเงียบ — ถ้าไม่ได้ตั้ง
+  // ให้สร้างจาก SUPABASE_URL อัตโนมัติ (Edge Function ชื่อ discord-topup) จะได้ไม่ต้องพึ่งตัวแปรนี้
+  const edgeUrl = env.DISCORD_EDGE_URL
+    || (env.SUPABASE_URL ? env.SUPABASE_URL.replace(/\/$/, '') + '/functions/v1/discord-topup' : '');
+  if (!edgeUrl || !env.BOT_API_SECRET) {
+    console.error('sendTopupToDiscord: ยังไม่ได้ตั้ง BOT_API_SECRET (หรือไม่มี SUPABASE_URL) -> ใช้ webhook (ไม่มีปุ่มกด)');
   } else if (id == null) {
-    console.warn('sendTopupToDiscord: insert topup_requests ไม่คืน id -> ใช้ webhook (ไม่มีปุ่มกด)');
+    console.error('sendTopupToDiscord: insert topup_requests ไม่คืน id -> ใช้ webhook (ไม่มีปุ่มกด)');
   }
-  if (env.DISCORD_EDGE_URL && env.BOT_API_SECRET && id != null) {
-    try {
-      const res = await fetch(env.DISCORD_EDGE_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-site-secret': env.BOT_API_SECRET },
-        body: JSON.stringify({
-          id: String(id),
-          amount,
-          username: (user && user.username) || '-',
-          email: (user && user.email) || '-',
-          slip_url: slipUrl,
-        }),
-        signal: AbortSignal.timeout(6000),
-      });
-      if (res.ok) return;
-      console.error('sendTopupToDiscord failed:', res.status, await res.text());
-    } catch (err) {
-      console.error('sendTopupToDiscord error:', err);
+  if (edgeUrl && env.BOT_API_SECRET && id != null) {
+    // ลองสูงสุด 2 ครั้ง (เผื่อ Edge Function เพิ่งตื่น/เน็ตสะดุด) ก่อนจะ fallback ไป webhook
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      try {
+        const res = await fetch(edgeUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-site-secret': env.BOT_API_SECRET },
+          body: JSON.stringify({
+            id: String(id),
+            amount,
+            username: (user && user.username) || '-',
+            email: (user && user.email) || '-',
+            slip_url: slipUrl,
+          }),
+          signal: AbortSignal.timeout(6000),
+        });
+        if (res.ok) return;
+        console.error('sendTopupToDiscord failed (try ' + attempt + '):', res.status, await res.text());
+        if (res.status === 401 || res.status === 400) break; // secret ผิด/ข้อมูลผิด ลองซ้ำไม่ช่วย
+      } catch (err) {
+        console.error('sendTopupToDiscord error (try ' + attempt + '):', err);
+      }
     }
   }
   // fallback: webhook เดิม (ไม่มีปุ่ม)
