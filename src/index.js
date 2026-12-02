@@ -1319,23 +1319,22 @@ async function getSessionUser(request, env) {
 
 /* ---------- รายชื่อบัญชีที่ถูกแบน (ตาราง banned_users) — แคชใน isolate 10 วินาที ----------
    ถ้าอ่านฐานข้อมูลไม่ได้ จะใช้รายการเดิมที่แคชไว้ (ไม่ทำให้ลูกค้าทุกคนล็อกอินไม่ได้) */
-let BANNED_CACHE = { at: 0, set: new Set(), pending: null };
+/* หมายเหตุสำคัญ (แก้บั๊ก "ລະບົບຂັດຂ້ອງຊົ່ວຄາວ" ตอนสั่งซื้อ):
+   ห้ามเก็บ Promise ที่กำลัง fetch ไว้ในตัวแปรระดับโมดูลแล้วให้ request อื่นมา await ต่อ —
+   Cloudflare Workers ถือว่า I/O ผูกกับ request ที่สร้างมัน ถ้า request อื่นไป await จะ throw
+   "Cannot perform I/O on behalf of a different request" ซึ่งหลุดไปเป็น route crashed (500)
+   จึงเก็บแค่ "ผลลัพธ์" (Set + เวลา) ไว้แคช ส่วนการ fetch ให้แต่ละ request ทำของตัวเอง */
+let BANNED_CACHE = { at: 0, set: new Set() };
 async function getBannedSet(env) {
   if (Date.now() - BANNED_CACHE.at < 10000) return BANNED_CACHE.set;
-  if (BANNED_CACHE.pending) return BANNED_CACHE.pending;
-  const p = (async () => {
-    try {
-      const rows = await supabaseSelect(env, 'banned_users', { select: 'user_id', limit: '10000' }, { timeoutMs: 4000 });
-      BANNED_CACHE.set = new Set((rows || []).map((r) => String(r.user_id)));
-    } catch (err) {
-      console.error('getBannedSet failed:', err);
-    }
-    BANNED_CACHE.at = Date.now();
-    BANNED_CACHE.pending = null;
-    return BANNED_CACHE.set;
-  })();
-  BANNED_CACHE.pending = p;
-  return p;
+  try {
+    const rows = await supabaseSelect(env, 'banned_users', { select: 'user_id', limit: '10000' }, { timeoutMs: 4000 });
+    BANNED_CACHE.set = new Set((rows || []).map((r) => String(r.user_id)));
+  } catch (err) {
+    console.error('getBannedSet failed:', err);
+  }
+  BANNED_CACHE.at = Date.now();
+  return BANNED_CACHE.set;
 }
 async function isUserBanned(env, userId) {
   if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) return false;
@@ -2496,7 +2495,7 @@ function isHiddenFromLeaderboard(env, userId, email) {
 const TOP_FRESH_MS = 8000;
 const TOP_STALE_MS = 10 * 60 * 1000;
 const TOP_EDGE_KEY = 'https://cache.internal/top-spenders-v1';
-let TOP_SPENDERS_CACHE = { at: 0, items: null, pending: null };
+let TOP_SPENDERS_CACHE = { at: 0, items: null }; // ห้ามเก็บ Promise ข้าม request (Workers: Cannot perform I/O on behalf of a different request)
 let TOP_BACKFILL_BUSY = false;
 
 async function readEdgeTop() {
@@ -2515,18 +2514,13 @@ async function writeEdgeTop(items) {
   } catch { /* ข้าม */ }
 }
 
-function refreshTopSpenders(env, ctx) {
-  if (TOP_SPENDERS_CACHE.pending) return TOP_SPENDERS_CACHE.pending;
-  const p = computeTopSpenders(env, ctx).then(async (items) => {
-    TOP_SPENDERS_CACHE = { at: Date.now(), items, pending: null };
-    await writeEdgeTop(items);
-    return items;
-  }, (err) => {
-    TOP_SPENDERS_CACHE.pending = null;
-    throw err;
-  });
-  TOP_SPENDERS_CACHE.pending = p;
-  return p;
+let TOP_REFRESH_STARTED = 0; // เวลาเริ่มรีเฟรชล่าสุด (ตัวเลข ไม่ใช่ Promise) กันยิงคำนวณซ้ำถี่ๆ
+async function refreshTopSpenders(env, ctx) {
+  TOP_REFRESH_STARTED = Date.now();
+  const items = await computeTopSpenders(env, ctx);
+  TOP_SPENDERS_CACHE = { at: Date.now(), items };
+  await writeEdgeTop(items);
+  return items;
 }
 
 async function getTopSpenders(env, ctx) {
@@ -2535,15 +2529,16 @@ async function getTopSpenders(env, ctx) {
   if (c.items && age < TOP_FRESH_MS) return c.items;
   if (c.items && age < TOP_STALE_MS) {
     // ตอบข้อมูลเก่าทันที แล้วรีเฟรชเบื้องหลัง
-    const bg = refreshTopSpenders(env, ctx).catch((e) => console.error('top-spenders refresh failed:', e));
-    if (ctx && ctx.waitUntil) ctx.waitUntil(bg);
+    if (Date.now() - TOP_REFRESH_STARTED > TOP_FRESH_MS) {
+      const bg = refreshTopSpenders(env, ctx).catch((e) => console.error('top-spenders refresh failed:', e));
+      if (ctx && ctx.waitUntil) ctx.waitUntil(bg);
+    }
     return c.items;
   }
-  if (c.pending) return c.pending;
   // isolate ใหม่/แคชหมดนานแล้ว: ลองอ่านจากแคชกลางของ datacenter ก่อน
   const edge = await readEdgeTop();
   if (edge) {
-    TOP_SPENDERS_CACHE = { at: Date.now(), items: edge, pending: null };
+    TOP_SPENDERS_CACHE = { at: Date.now(), items: edge };
     return edge;
   }
   return refreshTopSpenders(env, ctx);
@@ -3377,7 +3372,14 @@ async function handleTopupHistory(request, env) {
 async function handleOrderCreate(request, env, ctx) {
   if (request.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
 
-  const user = await getSessionUser(request, env);
+  // อ่าน session พลาด (เช่น KV/Supabase สะดุด) ต้องไม่ทำให้ทั้ง route crash — ตอบ 503 ให้ลองใหม่ (ยังไม่ได้แตะเงิน/สต็อก)
+  let user;
+  try {
+    user = await getSessionUser(request, env);
+  } catch (err) {
+    console.error('handleOrderCreate: read session failed:', err);
+    return json({ error: 'ສັ່ງຊື້ບໍ່ສຳເລັດ, ລອງໃໝ່ພາຍຫຼັງ (ຍັງບໍ່ໄດ້ຫັກເງິນ)', retryable: true }, 503);
+  }
   if (!user) {
     return json({ error: 'ກະລຸນາລ໋ອກອິນກ່ອນສັ່ງຊື້', requireLogin: true }, 401);
   }
