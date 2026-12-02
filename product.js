@@ -460,12 +460,20 @@ document.addEventListener('DOMContentLoaded', () => {
       durationId: product.duration_enabled ? d.id : null,
     };
     if (couponCode) payload.couponCode = couponCode;
-    const res = await fetch('/api/orders/create', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    });
-    const data = await res.json().catch(() => ({}));
+    const send = async () => {
+      const r = await fetch('/api/orders/create', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      return { res: r, data: await r.json().catch(() => ({})) };
+    };
+    let { res, data } = await send();
+    // เซิร์ฟเวอร์บอก retryable = ล้มก่อนถึงขั้นหักเงิน/ออกรหัส จึงลองใหม่เองอัตโนมัติ 1 ครั้งได้อย่างปลอดภัย
+    if (data && data.retryable) {
+      await new Promise((r) => setTimeout(r, 600));
+      ({ res, data } = await send());
+    }
 
     if (res.status === 401 || data.requireLogin) {
       { const _n = window.location.pathname + window.location.search; if (window.LoginModal) window.LoginModal.open({ tab: 'login', next: _n }); else window.location.href = '/login.html?next=' + encodeURIComponent(_n); }
