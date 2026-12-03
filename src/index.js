@@ -3181,14 +3181,27 @@ async function callSlipApi(env, { qr, ref }, expectAmount) {
   const body = { expect_amount: expectAmount };
   if (qr) body.qr = qr; else body.ref = ref;
   // ບໍ່ສົ່ງ expect_account: ສະລິບ BCEL ເຊື່ອງເລກບັນຊີ ເຫັນພຽງ 3 ຕົວທ້າຍ (xxxxx907) ຈຶ່ງທຽບ 4 ຕົວບໍ່ໄດ້ -> ກວດເອງດ້ານລຸ່ມ
-  const res = await fetch('https://api.topup.com.la/v1/slip/check', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'X-Api-Key': env.TOPUP_API_KEY },
-    body: JSON.stringify(body),
-    signal: AbortSignal.timeout(25000), // ตามเอกสาร: timeout 25 วินาที
-  });
-  const j = await res.json().catch(() => null);
-  return { status: res.status, json: j };
+  const doCall = async () => {
+    const res = await fetch('https://api.topup.com.la/v1/slip/check', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Api-Key': env.TOPUP_API_KEY },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(25000), // ตามเอกสาร: timeout 25 วินาที
+    });
+    const j = await res.json().catch(() => null);
+    return { status: res.status, json: j };
+  };
+  let r = await doCall();
+  // 503 SLIP_UNAVAILABLE = ระบบตรวจสลิปของผู้ให้บริการล่มชั่วคราว "ไม่คิดเงิน" (ตามข้อความของ API) -> ลองใหม่ 2 ครั้งสั้นๆ
+  // ก่อนจะส่งให้แอดมินกวดเอง (เดิมล้มเลยทันที ทำให้ลูกค้าที่โชคร้ายเจอช่วงล่มวูบเดียวต้องรอแอดมินทั้งที่สลิปปกติ)
+  // ลองซ้ำเฉพาะกรณีที่ API ตอบมาชัดว่าไม่คิดเงิน (ไม่ลองซ้ำเมื่อ timeout/exception เพราะอาจถูกหักเงินไปแล้ว)
+  for (const waitMs of [1500, 3000]) {
+    if (!(r.status === 503 || (r.json && r.json.code === 'SLIP_UNAVAILABLE'))) break;
+    console.error('slip api 503, retry in', waitMs, 'ms');
+    await new Promise((resolve) => setTimeout(resolve, waitMs));
+    r = await doCall();
+  }
+  return r;
 }
 
 // ອ່ານເວລາໃນສະລິບໄດ້ຫຼາຍຮູບແບບ (ເວລາລາວ UTC+7 ຖ້າບໍ່ບອກ timezone): "21/11/2026 22:19:34", "21/11/2026 22:19",
