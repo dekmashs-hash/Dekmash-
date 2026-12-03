@@ -456,6 +456,23 @@ document.addEventListener('DOMContentLoaded', () => {
   function updateRefWrap() {
     const refWrap = document.querySelector('#topupRefWrap');
     if (refWrap) refWrap.classList.toggle('u-hidden', refEnabled[selectedBank] !== true);
+    syncConfirmVisibility();
+  }
+  // ຖ້າຊ່ອງທາງນີ້ເປີດຊ່ອງເລກອ້າງອີງ: ປຸ່ມ "ຢືນຢັນການໂອນເງິນ" ຈະບໍ່ໂຜ່ ຈົນກວ່າຈະໃສ່ເລກອ້າງອີງຄົບ
+  // (ຮູບແບບດຽວກັບທີ່ເຊີບເວີຮັບ: ຕົວເລກ/ຕົວອັກສອນ 6-40 ໂຕ, ຕັດຊ່ອງວ່າງ/ຂີດອອກ)
+  function refIsValid() {
+    const el = document.querySelector('#topupSlipRef');
+    const v = el ? String(el.value || '').replace(/[\s-]+/g, '') : '';
+    return /^[A-Za-z0-9]{6,40}$/.test(v);
+  }
+  function syncConfirmVisibility() {
+    const refWrap = document.querySelector('#topupRefWrap');
+    const refRequired = !!refWrap && !refWrap.classList.contains('u-hidden');
+    confirmBtn.style.display = (refRequired && !refIsValid()) ? 'none' : '';
+  }
+  {
+    const refInputEl = document.querySelector('#topupSlipRef');
+    if (refInputEl) refInputEl.addEventListener('input', syncConfirmVisibility);
   }
   fetch('/api/topup-links', { cache: 'no-store' })
     .then((r) => r.json())
