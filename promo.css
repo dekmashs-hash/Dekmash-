@@ -110,5 +110,5 @@ html.perf-lite .prod-promo-badge .ppb-in::after{ animation:none; display:none; }
 .pm-cta:active{ transform:scale(.97); }
 
 /* ราคาในตัวเลือกไลระเวลา (product.html): ราคาเดิมขีดทับอยู่เหนือราคาใหม่ */
-.opt-price:has(.pp-old){ display:flex; flex-direction:column; align-items:flex-end; line-height:1.2; white-space:nowrap; }
+.opt-price:has(.pp-old){ display:flex; flex-direction:column; align-items:flex-start; line-height:1.2; white-space:nowrap; }
 .opt-price:has(.pp-old) .pp-old{ margin:0; }

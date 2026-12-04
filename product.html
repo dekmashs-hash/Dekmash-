@@ -9,7 +9,7 @@
 <title>ລາຍລະອຽດສິນຄ້າ</title>
 <link href="style.css?v=20261009a" rel="stylesheet"/>
 <link href="tabbar-close-fx.css?v=20261004b" rel="stylesheet"/>
-<link href="product.css?v=20261011a" rel="stylesheet"/>
+<link href="product.css?v=20261205a" rel="stylesheet"/>
 <link href="all-products-trial.css?v=2" rel="stylesheet"/>
 <link href="page-transition.css" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
@@ -17,7 +17,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;500;600;700;800&amp;family=Noto+Sans+Lao+Looped:wght@600;700;800&amp;family=Orbitron:wght@600;700;800;900&amp;family=Rajdhani:wght@500;600;700&amp;family=Lilita+One&amp;display=swap" rel="stylesheet" media="print" onload="this.media='all'"/>
 <noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;500;600;700;800&amp;family=Noto+Sans+Lao+Looped:wght@600;700;800&amp;family=Orbitron:wght@600;700;800;900&amp;family=Rajdhani:wght@500;600;700&amp;family=Lilita+One&amp;display=swap" rel="stylesheet"/></noscript>
 <link href="weather-fx.css?v=20261011a" rel="stylesheet"/>
-<link href="promo.css?v=2" rel="stylesheet"/>
+<link href="promo.css?v=3" rel="stylesheet"/>
 <link href="home-trial.css?v=9" rel="stylesheet"/>
 <script src="home-trial.js?v=2"></script>
 <link href="discord-widget.css" rel="stylesheet"/>
@@ -91,14 +91,12 @@
 <!-- ຕົວເລືອກໄລຍະເວລາ (ສະແດງສະເພາະສິນຄ້າແບບ duration_enabled) -->
 <div class="section u-hidden" id="optionsSection">
 <div class="section-head">
-<span class="section-label">
-<svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="M13 2 3 14h7l-1 8 11-14h-7l1-6Z"></path></svg>
-          ຕົວເລືອກສິນຄ້າ
-          <span class="section-count" id="optCount">0</span>
-</span>
-<span class="section-selected" id="selectedLabel"></span>
+<span class="section-label">ເລືອກຕົວເລືອກ</span>
+<span class="section-selected"><span id="optCount">0</span> ຕົວເລືອກ</span>
+<span id="selectedLabel" hidden></span>
 </div>
 <div class="opt-list" id="optList"></div>
+<div class="opt-foot" id="optFoot"></div>
 </div>
 <hr class="div"/>
 <div class="section">
