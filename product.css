@@ -71,21 +71,21 @@ body.product-page{ padding-bottom:24px; }
 }
 
 /* ตัวเลือกสินค้า — การ์ด 2 คอลัมน์ (จาก Option Cards tuner) */
-.opt-list{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
+.opt-list{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
 .opt-card{
-  display:flex; flex-direction:column; gap:1px; width:100%; text-align:left;
-  padding:6px 8px; border-radius:8px; border:0.5px solid #26262b; background:#131315;
+  display:flex; flex-direction:column; gap:0px; width:100%; text-align:left;
+  padding:6px 6px; border-radius:17px; border:1px solid #26262b; background:#131315;
   color:var(--text); transition:border-color .15s, background .15s;
 }
-.opt-name{ font-size:16px; font-weight:500; color:#f3f3f5; min-width:0; overflow-wrap:anywhere; }
-.opt-price{ font-size:16px; font-weight:400; color:#ff4a40; white-space:nowrap; }
+.opt-name{ font-size:12px; font-weight:400; color:#f3f3f5; min-width:0; overflow-wrap:anywhere; }
+.opt-price{ font-size:17px; font-weight:400; color:#ff4a40; white-space:nowrap; }
 .opt-card.selected{ background:#2a1210; border-color:#ff4a40; }
 .opt-card:disabled{ opacity:.4; }
-.opt-foot{ display:flex; align-items:center; gap:10px; margin-top:14px; font-size:14px; color:var(--text-faint); }
+.opt-foot{ display:flex; align-items:center; gap:10px; margin-top:14px; font-size:16px; color:var(--text-faint); }
 .opt-foot svg{ width:1.4em; height:1.4em; flex:none; }
 #optionsSection .section-head{ align-items:baseline; }
 #optionsSection .section-label{ font-size:21px; font-weight:700; }
-.section-selected, #optionsSection .section-selected{ color:var(--text-faint); font-size:14px; font-weight:500; }
+.section-selected, #optionsSection .section-selected{ color:var(--text-faint); font-size:15px; font-weight:500; }
 
 /* ธีมสว่าง */
 :root[data-theme="light"] .opt-card{ background:#f6f6f8; border-color:#e4e4e9; }
