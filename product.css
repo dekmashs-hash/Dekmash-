@@ -366,7 +366,7 @@ hr.div{ border:none; border-top:1px solid var(--card-border); margin:20px 16px 0
 .pp-buy .buy-btn{ width:100%; margin-top:14px; transition:transform .2s, box-shadow .2s, opacity .2s; }
 .pp-buy .buy-btn:hover:not(:disabled){ transform:translateY(-2px); box-shadow:0 8px 20px -8px rgba(var(--t-rgb,255,0,1),.7); }
 .prod-desc-section{ padding:22px 16px 22px; }
-.pp-card{ animation:ppRise .5s ease both; }
+.pp-card{ animation:ppRise .5s ease; }
 @keyframes ppRise{ from{ opacity:0; transform:translateY(14px); } }
 @media (prefers-reduced-motion:reduce){ .pp-card{ animation:none; } .opt-card, .buy-btn{ transition:none; } }
 :root[data-theme="light"] .pp-stats, :root[data-theme="light"] .pp-card{ background:#fff; }
@@ -375,5 +375,6 @@ hr.div{ border:none; border-top:1px solid var(--card-border); margin:20px 16px 0
 
 /* ซูมรูปสินค้าให้ใหญ่เต็มกรอบ — ปรับตัวเลขได้ที่ --hero-zoom (1 = ไม่ซูม, 2 = ซูม 2 เท่า) */
 .prod-hero{ --hero-zoom:2; }
-.prod-hero img{ width:100%; height:100%; object-fit:cover; transform:scale(var(--hero-zoom)); transform-origin:center; }
+.prod-hero img.u-hidden{ display:none; }  /* กันรูปเปล่าโผล่ค้างตอนยังโหลดข้อมูลไม่เสร็จ (display:block ด้านบนเคยทับ u-hidden) */
+.prod-hero img:not(.u-hidden){ width:100%; height:100%; object-fit:cover; transform:scale(var(--hero-zoom)); transform-origin:center; }
 .prod-hero img.is-logo-fallback{ transform:none; }
