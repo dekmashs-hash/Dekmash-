@@ -1,0 +1,46 @@
+/* =========================================================
+   cat-ref.css — หมวดหมู่แนะนำ ตามรูปอ้างอิง
+   หัวข้อ + เส้นบาง + "ดูทั้งหมด >" / การ์ด: แบนเนอร์ + ชื่อ + จำนวนสินค้า + ปุ่มลูกศร
+   โหลดเป็นไฟล์สุดท้าย (ลบไฟล์นี้ = กลับเป็นแบบเดิม)
+   ========================================================= */
+
+/* ---- หัวข้อ: เส้นตัดบาง + ลิงก์ดูทั้งหมด ---- */
+#categories .section-title::after{ order:1; height:1px; box-shadow:none; filter:none; border-radius:0; margin-left:4px; }
+#categories .sec-all{
+  order:2; flex:0 0 auto; display:inline-flex; align-items:center; gap:2px;
+  font-size:14px; font-weight:700; text-decoration:none; white-space:nowrap;
+  color:var(--t-red-light,#ff5a4d);
+}
+#categories .sec-all svg{ width:16px; height:16px; padding:0; border:0; background:none; box-shadow:none; filter:none; }
+
+/* ---- การ์ด ---- */
+:root .cat-stack .cat-item{
+  padding:10px; border-radius:20px;
+  background:#0d0d0d; border:1px solid rgba(255,255,255,.09);
+  box-shadow:0 10px 22px -16px rgba(0,0,0,.75);
+}
+:root .cat-stack .cat-banner{ border-radius:14px; }
+:root .cat-stack .cat-banner::after{ display:none; }
+:root .cat-stack .cat-meta{
+  margin:0; padding:12px 6px 4px; min-height:0; gap:12px; border:0; border-radius:0;
+  background:none; justify-content:space-between;
+}
+:root .cat-stack .cat-meta::before{ display:none; }
+:root .cat-stack .cat-meta-text{ min-width:0; flex:1; }
+:root .cat-stack .cat-meta-name{
+  display:block; font-size:17px; font-weight:700; line-height:1.3; margin:0;
+  color:#fff; text-shadow:none; text-transform:none;
+}
+:root .cat-stack .cat-meta-count{ font-size:13px; font-weight:500; margin-top:2px; color:#9a9aa3; }
+:root .cat-stack .cat-go{
+  width:42px; height:42px; border-radius:12px; flex:0 0 auto;
+  background:#161616; color:#9a9aa3;
+}
+:root .cat-stack .cat-go svg{ width:16px; height:16px; }
+
+/* ---- ธีมสว่าง ---- */
+:root[data-theme="light"] .cat-stack .cat-item{ background:#fff; border-color:#e6e6ea; box-shadow:0 10px 22px -18px rgba(20,20,40,.3); }
+:root[data-theme="light"] .cat-stack .cat-meta-name{ color:#15151a; }
+:root[data-theme="light"] .cat-stack .cat-meta-count{ color:#7a7a84; }
+:root[data-theme="light"] .cat-stack .cat-go{ background:#f1f1f3; color:#7a7a84; }
+:root[data-theme="light"] #categories .sec-all{ color:#d0001a; }

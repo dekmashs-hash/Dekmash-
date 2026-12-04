@@ -70,10 +70,9 @@ document.addEventListener('DOMContentLoaded', () => {
           <div class="cat-glare"></div>
         </div>
         <div class="cat-meta">
-          <div class="cat-meta-name">${escapeHtml(category.name)}</div>
-          <div class="cat-stats">
-            <div class="cat-st" title="ລາຍການ" aria-label="ລາຍການ ${productCount.toLocaleString('en-US')}"><i></i><b>${productCount.toLocaleString('en-US')}</b></div>
-            <div class="cat-st cat-st-stock" title="ຄົງເຫຼືອ" aria-label="ຄົງເຫຼືອ ${stockCount.toLocaleString('en-US')}"><i></i><b>${stockCount.toLocaleString('en-US')}</b></div>
+          <div class="cat-meta-text">
+            <div class="cat-meta-name">${escapeHtml(category.name)}</div>
+            <div class="cat-meta-count">${productCount.toLocaleString('en-US')} ສິນຄ້າໃນໝວດໝູ່ນີ້</div>
           </div>
           <span class="cat-go" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
