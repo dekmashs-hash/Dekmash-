@@ -338,24 +338,35 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   function renderBadges() {
-    const stock = currentDuration() ? currentDuration().stock : 0;
-    const parts = [];
-    parts.push(`<span class="badge"><span class="dot"></span>ໝວດ: ${escapeHtml(String(product.category || '').split('|').map((c) => c.trim()).filter(Boolean).join(' • '))}</span>`);
-    if (product.paused) {
-      parts.push(`<span class="badge out"><span class="dot"></span>ຢຸດຂາຍຊົ່ວຄາວ${product.paused_note ? ' — ' + escapeHtml(product.paused_note) : ''}</span>`);
-    } else if (stock > 0) {
-      parts.push(`<span class="badge ready"><span class="dot"></span>ພ້ອມສົ່ງ</span>`);
-    } else {
-      parts.push(`<span class="badge out"><span class="dot"></span>ບໍ່ພ້ອມຂາຍ</span>`);
+    const d = currentDuration();
+    const stock = d ? d.stock : 0;
+    const cats = String(product.category || '').split('|').map((c) => c.trim()).filter(Boolean);
+    const elCat = document.getElementById('ppCat');
+    const elStock = document.getElementById('ppStock');
+    const elStatus = document.getElementById('ppStatus');
+    if (elCat) elCat.textContent = cats.join(' • ') || '-';
+    if (elStock) elStock.textContent = stock > 0 ? String(stock) : '0';
+    if (elStatus) {
+      const ok = !product.paused && stock > 0;
+      const txt = product.paused ? 'ຢຸດຂາຍຊົ່ວຄາວ' : (stock > 0 ? 'ພ້ອມຂາຍ' : 'ບໍ່ພ້ອມຂາຍ');
+      elStatus.className = 'v ' + (ok ? 'ready' : 'out');
+      elStatus.innerHTML = '<i class="pp-dot"></i><span>' + txt + '</span>';
     }
-    badgeRow.innerHTML = parts.join('');
   }
 
   function renderOptions() {
+    const ppFrom = document.getElementById('ppFrom');
+    const ppChip = document.getElementById('ppOptChip');
     if (!product.duration_enabled) {
       optionsSection.style.display = 'none';
+      if (ppChip) ppChip.style.display = 'none';
+      if (ppFrom && currentDuration()) ppFrom.textContent = formatKip(currentDuration().price);
       return;
     }
+    if (ppChip) ppChip.style.display = '';
+    const ppChipT = document.getElementById('ppOptChipT');
+    if (ppChipT) ppChipT.textContent = durations.length + ' ຕົວເລືອກ';
+    if (ppFrom && durations.length) ppFrom.textContent = formatKip(Math.min(...durations.map((x) => x.price)));
     optionsSection.style.display = 'block';
     optCount.textContent = durations.length;
     optList.innerHTML = durations.map((d, i) => {

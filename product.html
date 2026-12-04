@@ -9,7 +9,7 @@
 <title>ລາຍລະອຽດສິນຄ້າ</title>
 <link href="style.css?v=20261009a" rel="stylesheet"/>
 <link href="tabbar-close-fx.css?v=20261004b" rel="stylesheet"/>
-<link href="product.css?v=20261205b" rel="stylesheet"/>
+<link href="product.css?v=20261206a" rel="stylesheet"/>
 <link href="all-products-trial.css?v=2" rel="stylesheet"/>
 <link href="page-transition.css" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
@@ -84,11 +84,19 @@
 <svg fill="none" stroke="currentColor" stroke-width="1.6" viewbox="0 0 24 24"><rect height="15" rx="2" width="18" x="3" y="4"></rect><circle cx="8.5" cy="9.5" r="1.5"></circle><path d="M21 15l-5-5-9 9"></path></svg>
 </div>
 </div>
-<div class="prod-title-wrap">
-<div class="prod-title display-lo" id="prodTitle"></div>
+<!-- ===== หน้ายืนยันสั่งซื้อ (ดีไซน์ใหม่) — id ทุกตัวยังผูกกับ product.js เหมือนเดิม ===== -->
+<div class="pp-stats">
+<div class="pp-stat"><small>ໝວດໝູ່</small><span class="v"><span id="ppCat">-</span><svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"></path></svg></span></div>
+<div class="pp-stat"><small>ຄົງເຫຼືອ</small><span class="v" id="ppStock">-</span></div>
+<div class="pp-stat"><small>ສະຖານະ</small><span class="v" id="ppStatus"><i class="pp-dot"></i><span>-</span></span></div>
 </div>
-<div class="badge-row" id="badgeRow"></div>
-<!-- ຕົວເລືອກໄລຍະເວລາ (ສະແດງສະເພາະສິນຄ້າແບບ duration_enabled) -->
+<div class="pp-card">
+<div class="prod-title-wrap"><div class="prod-title display-lo" id="prodTitle"></div></div>
+<div class="pp-chips">
+<span class="pp-chip"><svg fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.6" viewbox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"></path></svg>ຮັບເຄື່ອງທັນທີ</span>
+<span class="pp-chip" id="ppOptChip"><svg fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.6" viewbox="0 0 24 24"><path d="m12 3 9 4.5-9 4.5L3 7.5zM3 12l9 4.5 9-4.5M3 16.5 12 21l9-4.5"></path></svg><span id="ppOptChipT"></span></span>
+</div>
+<div class="pp-from"><span>ເລີ່ມຕົ້ນ</span><b id="ppFrom">₭ 0</b></div>
 <div class="section u-hidden" id="optionsSection">
 <div class="section-head">
 <span class="section-label">ເລືອກຕົວເລືອກ</span>
@@ -98,39 +106,32 @@
 <div class="opt-list" id="optList"></div>
 <div class="opt-foot" id="optFoot"></div>
 </div>
-<hr class="div"/>
-<div class="section">
-<div class="price-label">ລາຄາ</div>
-<div class="price-value" id="priceValue">₭ 0</div>
-</div>
-<div class="section">
-<div class="price-label u-mb-10">ຈຳນວນ</div>
-<div class="qty-row">
-<button class="qty-btn" id="qtyMinus" type="button">−</button>
+<div class="pp-buy">
+<div class="pp-row"><span class="pp-lbl">ຈຳນວນ</span>
+<div class="qty-row pp-qty">
+<button class="qty-btn" id="qtyMinus" type="button" aria-label="ຫຼຸດ">−</button>
 <span class="qty-value" id="qtyValue">1</span>
-<button class="qty-btn" id="qtyPlus" type="button">+</button>
-<!-- ຊ່ອງໃສ່ໂຄ້ດສ່ວນຫຼຸດ (ຕຳແໜ່ງຂ້າງປຸ່ມຈຳນວນ) — ຄວບຄຸມໂດຍ product.js, ຮຽກ POST /api/coupons/validate -->
+<button class="qty-btn" id="qtyPlus" type="button" aria-label="ເພີ່ມ">+</button>
+</div></div>
+<div class="pp-row pp-sub"><span>ລາຄາຕໍ່ອັນ</span><div class="pp-unit"><div class="price-value" id="priceValue">₭ 0</div></div></div>
+<!-- ຊ່ອງໂຄ້ດສ່ວນຫຼຸດ — ຄວບຄຸມໂດຍ product.js (POST /api/coupons/validate) -->
 <div class="coupon-inline" id="couponBox">
 <div class="coupon-field" id="couponField">
 <svg class="coupon-ico" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="M3 9a2 2 0 0 0 0 6v3a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-3a2 2 0 0 1 0-6V6a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1Z"></path><path d="M9 5v14" stroke-dasharray="2 3"></path></svg>
-<input autocapitalize="characters" autocomplete="off" autocorrect="off" class="coupon-input en" id="couponInput" maxlength="32" placeholder="ໂຄ້ດສ່ວນຫຼຸດ" spellcheck="false" type="text"/>
+<input autocapitalize="characters" autocomplete="off" autocorrect="off" class="coupon-input en" id="couponInput" maxlength="32" placeholder="ໃສ່ໂຄ້ດສ່ວນຫຼຸດ" spellcheck="false" type="text"/>
 </div>
 <button class="coupon-btn" id="couponBtn" type="button">ໃຊ້ໂຄ້ດ</button>
 </div>
-</div>
 <div class="coupon-msg" id="couponMsg" role="status"></div>
+<div class="pp-hr"></div>
+<div class="pp-row pp-total"><span>ຍອດຊຳລະ</span>
+<div class="pp-total-v"><span class="old u-hidden" id="totalOld">₭ 0</span><span class="val" id="totalValue">₭ 0</span></div></div>
 <div class="stock-note" id="stockNote"></div>
-</div>
-<div class="buy-bar">
-<div class="buy-bar-total">
-<span class="lbl">ລວມທັງໝົດ</span>
-<span class="old u-hidden" id="totalOld">₭ 0</span>
-<span class="val" id="totalValue">₭ 0</span>
-</div>
 <button class="buy-btn" id="buyBtn" type="button">
 <svg fill="none" viewbox="0 0 24 24"><path d="M3 4h2l2.4 12.2a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 2-1.6L21 8H6.2" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path><circle cx="10" cy="21" fill="#fff" r="1.4"></circle><circle cx="17.5" cy="21" fill="#fff" r="1.4"></circle></svg>
 <span id="buyBtnText">ຊື້ເລີຍ</span>
 </button>
+</div>
 </div>
 <div class="section prod-desc-section">
 <div class="section-head">
@@ -194,7 +195,7 @@
 <script src="storefront-data.js?v=20261116a"></script>
 <script src="header-style.js?v=1"></script>
 <script src="login-success.js?v=5"></script>
-<script src="product.js?v=20261116a"></script>
+<script src="product.js?v=20261206a"></script>
 <script src="all-products-trial.js?v=4"></script>
 <script src="prod-card-beam.js?v=2"></script>
 <script src="tabbar-close-fx.js?v=20261004b"></script>
