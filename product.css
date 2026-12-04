@@ -307,7 +307,7 @@ hr.div{ border:none; border-top:1px solid var(--card-border); margin:20px 16px 0
 /* =========================================================
    หน้ายืนยันสั่งซื้อ — ดีไซน์ใหม่ (pp-*)  ใช้ตัวแปรสีของ style.css
    ========================================================= */
-.prod-hero{ aspect-ratio:16/7; margin:0 16px; }
+.prod-hero{ aspect-ratio:1/1; margin:0 16px; }
 .pp-stats{
   display:grid; grid-template-columns:repeat(3,1fr); margin:14px 16px 0;
   background:var(--card); border:1px solid var(--card-border); border-radius:var(--radius); overflow:hidden;
@@ -372,3 +372,8 @@ hr.div{ border:none; border-top:1px solid var(--card-border); margin:20px 16px 0
 :root[data-theme="light"] .pp-stats, :root[data-theme="light"] .pp-card{ background:#fff; }
 :root[data-theme="light"] .pp-buy{ background:#fafafa; }
 @media (max-width:360px){ .pp-stat{ padding:11px 10px; } .pp-card .prod-title{ font-size:23px; } }
+
+/* ซูมรูปสินค้าให้ใหญ่เต็มกรอบ — ปรับตัวเลขได้ที่ --hero-zoom (1 = ไม่ซูม, 2 = ซูม 2 เท่า) */
+.prod-hero{ --hero-zoom:2; }
+.prod-hero img{ width:100%; height:100%; object-fit:cover; transform:scale(var(--hero-zoom)); transform-origin:center; }
+.prod-hero img.is-logo-fallback{ transform:none; }
