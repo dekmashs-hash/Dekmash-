@@ -42,7 +42,7 @@
 
 /* ---- มือถือ: การ์ดยาวชิดขอบจอซ้าย-ขวา (เหลือช่องไฟ 10px) ---- */
 @media (max-width:640px){
-  :root #categories .cat-stack{ padding-left:0; padding-right:0; margin-left:-19px; margin-right:-19px; }
+  :root #categories .cat-stack{ padding-left:0; padding-right:0; margin-left:-11px; margin-right:-11px; }
 }
 
 /* ---- ธีมสว่าง ---- */
