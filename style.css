@@ -2047,3 +2047,18 @@ html.perf-lite .fav-btn.is-on svg{ animation:none; }
 .topup-mode-btn{padding:12px 8px;border-radius:12px;border:1px solid rgba(128,128,128,.35);background:transparent;color:inherit;font:inherit;font-weight:600;cursor:pointer}
 .topup-mode-btn.active{border-color:#3b82f6;background:rgba(59,130,246,.15)}
 .topup-mode-hint{font-size:13px;opacity:.75;margin:0 0 14px}
+
+/* ===== ແຖບລຸ່ມການ໌ດໝວດໝູ່ v6 — ຊື່ + ຈຸດສີແດງ/ຂຽວ + ຕົວເລກ ຕໍ່ທ້າຍຊື່, ປຸ່ມລູກສອນນ້ອຍ, ແຖບສັ້ນລົງ ===== */
+.cat-meta{ padding:2px 14px 10px; margin-top:-4px; gap:10px; min-height:0; }
+.cat-meta-name{ flex:0 1 auto; font-size:16px; font-weight:700; text-transform:none; }
+.cat-stats{ flex:0 0 auto; flex-direction:row; align-items:center; gap:10px; margin-right:auto; }
+.cat-st{ gap:5px; }
+.cat-st b{ font-size:13px; font-weight:700; }
+.cat-st i{ width:7px; height:7px; }
+.cat-go{
+  flex:0 0 auto; width:30px; height:30px; border-radius:9px;
+  display:grid; place-items:center; color:var(--text-dim,#bdb1b1);
+  background:rgba(128,128,128,.18); transition:background .2s ease, color .2s ease;
+}
+.cat-go svg{ width:14px; height:14px; }
+.cat-item:hover .cat-go, .cat-item:focus-visible .cat-go{ background:var(--t-red,#ff1a1a); color:#fff; }

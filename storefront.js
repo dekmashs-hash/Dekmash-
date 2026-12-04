@@ -72,12 +72,11 @@ document.addEventListener('DOMContentLoaded', () => {
         <div class="cat-meta">
           <div class="cat-meta-name">${escapeHtml(category.name)}</div>
           <div class="cat-stats">
-            <div class="cat-st"><i></i><span><b>${productCount.toLocaleString('en-US')}</b> ລາຍການ</span></div>
-            <div class="cat-st cat-st-stock"><i></i><span>ຄົງເຫຼືອ <b>${stockCount.toLocaleString('en-US')}</b> ຊິ້ນ</span></div>
+            <div class="cat-st" title="ລາຍການ" aria-label="ລາຍການ ${productCount.toLocaleString('en-US')}"><i></i><b>${productCount.toLocaleString('en-US')}</b></div>
+            <div class="cat-st cat-st-stock" title="ຄົງເຫຼືອ" aria-label="ຄົງເຫຼືອ ${stockCount.toLocaleString('en-US')}"><i></i><b>${stockCount.toLocaleString('en-US')}</b></div>
           </div>
-          <span class="cat-cta">
-            <svg viewBox="0 0 32 32" fill="none" stroke="#ffd0d0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 12 14 4M22 12 18 4M3 12h26l-3 14H6L3 12Z"/><path d="M11 16v6M16 16v6M21 16v6"/></svg>
-            <span>ເລືອກເບິ່ງສິນຄ້າ</span>
+          <span class="cat-go" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
           </span>
         </div>
       </a>`;
