@@ -74,7 +74,7 @@ body.product-page{ padding-bottom:24px; }
 .opt-list{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
 .opt-card{
   display:flex; flex-direction:column; gap:0px; width:100%; text-align:left;
-  padding:6px 6px; border-radius:17px; border:1px solid #26262b; background:#131315;
+  padding:6px 6px; border-radius:17px; border:1px solid #26262b; background:#000000;
   color:var(--text); transition:border-color .15s, background .15s;
 }
 .opt-name{ font-size:12px; font-weight:400; color:#f3f3f5; min-width:0; overflow-wrap:anywhere; }
