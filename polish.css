@@ -24,12 +24,11 @@
   box-shadow:0 0 0 3px rgba(var(--t-rgb,255,0,1),.06), 0 4px 16px rgba(var(--t-rgb,255,0,1),.35), inset 0 1px 0 rgba(255,255,255,.18);
   filter:drop-shadow(0 0 4px rgba(var(--t-rgb,255,60,50),.55));
 }
-/* เส้นแสงไล่เฉดต่อท้ายหัวข้อ */
+/* เส้นตัดบางๆ ไล่เฉดจางต่อท้ายหัวข้อ (ไม่มีแสงเบลอ) */
 .section-title::after{
-  content:""; flex:1 1 auto; min-width:18px; height:2px; margin-left:2px;
-  border-radius:2px;
-  background:linear-gradient(90deg, rgba(var(--t-rgb,255,50,40),.75), rgba(var(--t-rgb,255,50,40),.18) 55%, transparent);
-  box-shadow:0 0 10px rgba(var(--t-rgb,255,40,30),.35);
+  content:""; flex:1 1 auto; min-width:18px; height:1px; margin-left:2px;
+  border-radius:0; box-shadow:none; filter:none;
+  background:linear-gradient(90deg, rgba(var(--t-rgb,255,50,40),.55), rgba(var(--t-rgb,255,50,40),.12) 60%, transparent);
 }
 /* คำบรรยายอังกฤษใต้หัวข้อ */
 .section-title + .u-caption-faint,
