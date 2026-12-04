@@ -43,3 +43,9 @@ html.wfx-on body::before{ animation:none; } /* เปิดหิมะอยู
 @media (prefers-reduced-motion:reduce){
   :root:not([data-theme="light"]) body::before{ animation:none; }
 }
+
+/* ===== พื้นหลังดำสนิท #000000 (โหมดมืด) — ปิดแสงเทาและเกรนทั้งหมด ===== */
+:root:not([data-theme="light"]),
+:root:not([data-theme="light"]) body{ background:#000000; }
+:root:not([data-theme="light"]) body::before,
+:root:not([data-theme="light"]) body::after{ display:none; animation:none; }
