@@ -1,0 +1,33 @@
+/* regen-home.css — หน้าแรกดีไซน์ใหม่ (ทดลอง) ตามรูป regenstore: หัวเว็บ+แถบประกาศวิ่ง+แบนเนอร์+การ์ดต้อนรับ สีอ่อน */
+.rg{--rg-red:#c6281c;--rg-ink:#1c1f2e;--rg-mut:#5c6070;--rg-line:#e6e6e8;font-family:"IBM Plex Sans Thai","Noto Sans Lao","Noto Sans Thai",system-ui,sans-serif;color:var(--rg-ink)}
+.site-announcement-bar{display:none!important}
+.rg-hdr{background:#fff;border:1px solid var(--rg-line);border-radius:20px;overflow:hidden;margin-top:2px}
+.rg-top{height:52px;display:flex;align-items:center;gap:10px;padding:0 14px;border-bottom:1px solid var(--rg-line)}
+.rg-logo{width:32px;height:32px;border-radius:9px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.18);overflow:hidden;flex:none;display:grid;place-items:center}
+.rg-logo img{width:100%;height:100%;object-fit:cover;display:block}
+.rg-name{font-size:17px;flex:1;color:var(--rg-ink);text-decoration:none;display:flex;align-items:center;gap:10px;min-width:0}
+.rg-name .brand-name{font-size:17px;font-weight:400;color:var(--rg-ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rg-burger{width:30px;height:30px;display:grid;place-items:center;color:#2a2d3a;background:none;border:0;padding:0;cursor:pointer}
+.rg-mq{height:33px;display:flex;align-items:center;overflow:hidden;white-space:nowrap;color:var(--rg-mut);font-size:14px}
+.rg-mq-track{display:flex;animation:rgMq 18s linear infinite;will-change:transform}
+.rg-mq-item{display:flex;align-items:center;gap:12px;padding-right:56px}
+.rg-mq-item svg{color:var(--rg-red);flex:none}
+@keyframes rgMq{to{transform:translateX(-50%)}}
+.rg-banner{margin:26px 0 0;height:170px;border-radius:20px;overflow:hidden;position:relative;border:1px solid #2b0c0c;background:radial-gradient(120% 90% at 20% 30%,#5a0d0d 0,#1a0405 55%,#070203 100%);box-shadow:0 6px 18px -10px rgba(0,0,0,.5);display:grid;place-items:center}
+.rg-banner img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.rg-banner .rg-ph{color:#e5281d;font:italic 400 34px/1 Anton,Impact,sans-serif;text-shadow:0 0 14px rgba(255,40,30,.45)}
+.rg-card{margin-top:25px;background:#fff;border:1px solid var(--rg-line);border-radius:26px;padding:20px 16px 17px}
+.rg-chip{display:inline-flex;align-items:center;gap:9px;height:22px;padding:0 13px 0 11px;border-radius:12px;background:#f1f1f2;border:1px solid #dcdcde;font-size:13px;color:#2a2d3a}
+.rg-chip i{width:7px;height:7px;border-radius:50%;background:var(--rg-red)}
+.rg-card h1{margin:11px 0 0;font-size:24px;font-weight:400;line-height:1.25;letter-spacing:-.2px;color:var(--rg-ink);text-align:left}
+.rg-card h1 .hl{color:var(--rg-red);background:none;-webkit-text-fill-color:var(--rg-red)}
+.rg-card .sub{margin:5px 0 0;font-size:15px;color:#4d5160;line-height:1.35;text-align:left}
+.rg-hr{height:1px;background:var(--rg-line);margin:17px 0 15px}
+.rg-feats{display:flex;flex-wrap:wrap;gap:11px 19px;font-size:14px;color:var(--rg-mut)}
+.rg-feats div{display:flex;align-items:center;gap:8px}
+.rg-feats svg{color:var(--rg-red);flex:none}
+.rg-btns{display:flex;gap:8px;margin-top:22px}
+.rg-btn{flex:1;height:37px;border-radius:11px;border:1px solid transparent;display:flex;align-items:center;justify-content:center;gap:8px;font:500 14.5px "IBM Plex Sans Thai","Noto Sans Lao",sans-serif;text-decoration:none;transition:transform .15s;white-space:nowrap}
+.rg-btn:active{transform:scale(.97)}
+.rg-btn.p{background:linear-gradient(#cf2c20,#bd2418);color:#fff;box-shadow:0 6px 14px -8px rgba(198,40,28,.8)}
+.rg-btn.s{background:#efeff0;color:#22252f;border-color:#dcdcde}
