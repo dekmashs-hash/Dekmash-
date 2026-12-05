@@ -1,33 +1,41 @@
-/* regen-home.css — หน้าแรกดีไซน์ใหม่ (ทดลอง) ตามรูป regenstore: หัวเว็บ+แถบประกาศวิ่ง+แบนเนอร์+การ์ดต้อนรับ สีอ่อน */
-.rg{--rg-red:#c6281c;--rg-ink:#1c1f2e;--rg-mut:#5c6070;--rg-line:#e6e6e8;font-family:"IBM Plex Sans Thai","Noto Sans Lao","Noto Sans Thai",system-ui,sans-serif;color:var(--rg-ink)}
+/* regen-home.css — หน้าแรกดีไซน์ใหม่: หัวเว็บ + แถบประกาศวิ่ง(แถวล่าง) + แบนเนอร์ + การ์ดต้อนรับ
+   สีใช้ตัวแปรธีมเว็บ (ดำ/แดง) · ธีมสว่างตามสวิตช์ data-theme="light" */
+.rg{--rg-card:var(--card,#0a0a0a);--rg-line:var(--card-border,#1e1e1e);--rg-ink:var(--text,#fff);--rg-mut:var(--text-dim,#999);--rg-red:var(--red,#ff0001);--rg-chip:#1a1a1a;--rg-chip-b:#2a2a2a;--rg-p1:#ff2a2b;--rg-p2:#c40001;
+  width:100%;max-width:100%;box-sizing:border-box;padding:0 10px;color:var(--rg-ink)}
+:root[data-theme="light"] .rg{--rg-card:#fff;--rg-line:#e6e6e8;--rg-ink:#1c1f2e;--rg-mut:#5c6070;--rg-red:var(--t-red,#e00001);--rg-chip:#f1f1f2;--rg-chip-b:#dcdcde;--rg-p1:#cf2c20;--rg-p2:#bd2418}
+.rg *{box-sizing:border-box}
 .site-announcement-bar{display:none!important}
-.rg-hdr{background:#fff;border:1px solid var(--rg-line);border-radius:20px;overflow:hidden;margin-top:2px}
-.rg-top{height:52px;display:flex;align-items:center;gap:10px;padding:0 14px;border-bottom:1px solid var(--rg-line)}
-.rg-logo{width:32px;height:32px;border-radius:9px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.18);overflow:hidden;flex:none;display:grid;place-items:center}
-.rg-logo img{width:100%;height:100%;object-fit:cover;display:block}
-.rg-name{font-size:17px;flex:1;color:var(--rg-ink);text-decoration:none;display:flex;align-items:center;gap:10px;min-width:0}
-.rg-name .brand-name{font-size:17px;font-weight:400;color:var(--rg-ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.rg-burger{width:30px;height:30px;display:grid;place-items:center;color:#2a2d3a;background:none;border:0;padding:0;cursor:pointer}
-.rg-mq{height:33px;display:flex;align-items:center;overflow:hidden;white-space:nowrap;color:var(--rg-mut);font-size:14px}
-.rg-mq-track{display:flex;animation:rgMq 18s linear infinite;will-change:transform}
-.rg-mq-item{display:flex;align-items:center;gap:12px;padding-right:56px}
-.rg-mq-item svg{color:var(--rg-red);flex:none}
+/* ใช้ div แทน <header> เพื่อไม่ให้โดนกฎ header ของเว็บ (fixed + flex แถวเดียว) */
+.rg .rg-hdr{display:block;position:relative;width:100%;background:var(--rg-card);border:1px solid var(--rg-line);border-radius:20px;overflow:hidden;margin:2px 0 0;padding:0;top:auto;left:auto;right:auto}
+.rg .rg-top{height:52px;display:flex;align-items:center;gap:10px;padding:0 12px 0 14px;border-bottom:1px solid var(--rg-line)}
+.rg .rg-logo{width:32px;height:32px;margin:0;border-radius:9px;background:#111;box-shadow:0 1px 4px rgba(0,0,0,.35);overflow:hidden;flex:none;display:grid;place-items:center}
+.rg .rg-logo img{width:100%;height:100%;object-fit:cover;display:block}
+.rg .rg-name{flex:1;min-width:0;display:flex;align-items:center;gap:10px;color:var(--rg-ink);text-decoration:none}
+.rg .rg-name .brand-name{font-size:17px;font-weight:500;color:var(--rg-ink);-webkit-text-fill-color:var(--rg-ink);background:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:.2px}
+.rg .rg-burger{width:34px;height:34px;flex:none;margin-left:auto;display:grid;place-items:center;color:var(--rg-ink);background:none;border:0;padding:0;border-radius:10px;cursor:pointer}
+.rg .rg-burger svg{stroke:currentColor}
+.rg .rg-mq{height:33px;display:flex;align-items:center;overflow:hidden;white-space:nowrap;color:var(--rg-mut);font-size:14px}
+.rg .rg-mq-track{display:flex;animation:rgMq 18s linear infinite;will-change:transform}
+.rg .rg-mq-item{display:flex;align-items:center;gap:12px;padding-right:56px}
+.rg .rg-mq-item svg{color:var(--rg-red);flex:none}
 @keyframes rgMq{to{transform:translateX(-50%)}}
-.rg-banner{margin:26px 0 0;height:170px;border-radius:20px;overflow:hidden;position:relative;border:1px solid #2b0c0c;background:radial-gradient(120% 90% at 20% 30%,#5a0d0d 0,#1a0405 55%,#070203 100%);box-shadow:0 6px 18px -10px rgba(0,0,0,.5);display:grid;place-items:center}
-.rg-banner img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-.rg-banner .rg-ph{color:#e5281d;font:italic 400 34px/1 Anton,Impact,sans-serif;text-shadow:0 0 14px rgba(255,40,30,.45)}
-.rg-card{margin-top:25px;background:#fff;border:1px solid var(--rg-line);border-radius:26px;padding:20px 16px 17px}
-.rg-chip{display:inline-flex;align-items:center;gap:9px;height:22px;padding:0 13px 0 11px;border-radius:12px;background:#f1f1f2;border:1px solid #dcdcde;font-size:13px;color:#2a2d3a}
-.rg-chip i{width:7px;height:7px;border-radius:50%;background:var(--rg-red)}
-.rg-card h1{margin:11px 0 0;font-size:24px;font-weight:400;line-height:1.25;letter-spacing:-.2px;color:var(--rg-ink);text-align:left}
-.rg-card h1 .hl{color:var(--rg-red);background:none;-webkit-text-fill-color:var(--rg-red)}
-.rg-card .sub{margin:5px 0 0;font-size:15px;color:#4d5160;line-height:1.35;text-align:left}
-.rg-hr{height:1px;background:var(--rg-line);margin:17px 0 15px}
-.rg-feats{display:flex;flex-wrap:wrap;gap:11px 19px;font-size:14px;color:var(--rg-mut)}
-.rg-feats div{display:flex;align-items:center;gap:8px}
-.rg-feats svg{color:var(--rg-red);flex:none}
-.rg-btns{display:flex;gap:8px;margin-top:22px}
-.rg-btn{flex:1;height:37px;border-radius:11px;border:1px solid transparent;display:flex;align-items:center;justify-content:center;gap:8px;font:500 14.5px "IBM Plex Sans Thai","Noto Sans Lao",sans-serif;text-decoration:none;transition:transform .15s;white-space:nowrap}
-.rg-btn:active{transform:scale(.97)}
-.rg-btn.p{background:linear-gradient(#cf2c20,#bd2418);color:#fff;box-shadow:0 6px 14px -8px rgba(198,40,28,.8)}
-.rg-btn.s{background:#efeff0;color:#22252f;border-color:#dcdcde}
+/* แบนเนอร์: การ์ดมุมมน มีขอบ ไม่ชิดขอบจอ */
+.rg .promo.rg-banner{margin:14px 0 0;padding:0;width:100%;height:auto;min-height:0;aspect-ratio:auto;border-radius:20px;overflow:hidden;position:relative;border:1px solid var(--rg-line);background:radial-gradient(120% 90% at 20% 30%,#5a0d0d 0,#1a0405 55%,#070203 100%);display:block;box-shadow:0 6px 18px -10px rgba(0,0,0,.6)}
+.rg .promo.rg-banner img{position:static;width:100%;height:auto;display:block;border-radius:0}
+.rg .promo.rg-banner:not(.has-image){height:150px;display:grid;place-items:center}
+.rg .rg-ph{color:var(--rg-red);font-size:26px;font-weight:700;letter-spacing:.5px;text-shadow:0 0 14px rgba(255,0,1,.45)}
+.rg .rg-card{margin:18px 0 0;width:100%;min-width:0;background:var(--rg-card);border:1px solid var(--rg-line);border-radius:26px;padding:20px 16px 17px;overflow:hidden}
+.rg .rg-chip{display:inline-flex;align-items:center;gap:9px;height:24px;padding:0 13px 0 11px;border-radius:12px;background:var(--rg-chip);border:1px solid var(--rg-chip-b);font-size:13px;color:var(--rg-ink);max-width:100%}
+.rg .rg-chip i{width:7px;height:7px;border-radius:50%;background:var(--rg-red);flex:none}
+.rg .rg-card h1{margin:11px 0 0;font-size:24px;font-weight:400;line-height:1.25;letter-spacing:-.2px;color:var(--rg-ink);text-align:left}
+.rg .rg-card h1 .hl{color:var(--rg-red);background:none;-webkit-text-fill-color:var(--rg-red)}
+.rg .rg-card .sub{margin:6px 0 0;font-size:15px;color:var(--rg-mut);line-height:1.4;text-align:left;white-space:pre-line}
+.rg .rg-hr{height:1px;background:var(--rg-line);margin:17px 0 15px}
+.rg .rg-feats{display:flex;flex-wrap:wrap;gap:11px 19px;font-size:14px;color:var(--rg-mut)}
+.rg .rg-feats div{display:flex;align-items:center;gap:8px;min-width:0}
+.rg .rg-feats svg{color:var(--rg-red);flex:none}
+.rg .rg-btns{display:flex;gap:8px;margin-top:22px}
+.rg .rg-btn{flex:1 1 0;min-width:0;height:38px;padding:0 6px;border-radius:11px;border:1px solid transparent;display:flex;align-items:center;justify-content:center;gap:7px;font-size:14px;font-weight:500;font-family:inherit;text-decoration:none;transition:transform .15s;white-space:nowrap}
+.rg .rg-btn:active{transform:scale(.97)}
+.rg .rg-btn.p{background:linear-gradient(var(--rg-p1),var(--rg-p2));color:#fff;box-shadow:0 6px 14px -8px rgba(255,0,1,.8)}
+.rg .rg-btn.s{background:var(--rg-chip);color:var(--rg-ink);border-color:var(--rg-chip-b)}
