@@ -387,6 +387,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const chips = document.querySelector('#cat-chips');
         if (hTitle) hTitle.textContent = category.name;
         if (hCount) hCount.textContent = products.length + ' ລາຍການ';
+        if (descEl && !descEl.textContent.trim()) descEl.textContent = 'ພົບ ' + products.length + ' ລາຍການໃນໝວດໝູ່ນີ້';
         const heroSrc = category.image; // รูปปกของหมวดนั้น (ตั้งในห้องแอดมิน) — ไม่มีรูป = ใช้ลายแดงดำแทน
         if (hImg && heroSrc) { hImg.src = heroSrc; hImg.hidden = false; }
         if (!chips) return;
@@ -408,11 +409,70 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const topSellerId = findTopSellerId(products);
 
+      // ---- เรียงลำดับ (ค่าเริ่มต้น / ราคา / ชื่อ) ----
+      let sortMode = 'default';
+      function sortProducts(list) {
+        if (sortMode === 'default') return list;
+        const arr = list.slice();
+        const priceOf = (p) => {
+          const v = window.StorefrontData.productDisplayPrice(p, resellerInfo);
+          return v === null || v === undefined ? Infinity : Number(v);
+        };
+        const nameOf = (p) => String(p.name || '');
+        if (sortMode === 'price-asc') arr.sort((x, y) => priceOf(x) - priceOf(y));
+        else if (sortMode === 'price-desc') arr.sort((x, y) => {
+          const px = priceOf(x), py = priceOf(y);
+          if (px === Infinity && py === Infinity) return 0;
+          if (px === Infinity) return 1;
+          if (py === Infinity) return -1;
+          return py - px;
+        });
+        else if (sortMode === 'name-asc') arr.sort((x, y) => nameOf(x).localeCompare(nameOf(y), 'lo'));
+        else if (sortMode === 'name-desc') arr.sort((x, y) => nameOf(y).localeCompare(nameOf(x), 'lo'));
+        return arr;
+      }
+      (function wireSort() {
+        const dd = document.querySelector('#sortDd');
+        const btn = document.querySelector('#sortBtn');
+        const menu = document.querySelector('#sortMenu');
+        const label = document.querySelector('#sortLabel');
+        if (!dd || !btn || !menu) return;
+        const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+        function setOpen(open) {
+          menu.hidden = !open;
+          dd.classList.toggle('open', open);
+          btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        }
+        function mark() {
+          menu.querySelectorAll('.sort-opt').forEach((o) => {
+            const on = o.dataset.sort === sortMode;
+            o.classList.toggle('on', on);
+            o.setAttribute('aria-selected', on ? 'true' : 'false');
+            const c = o.querySelector('svg');
+            if (on && !c) o.insertAdjacentHTML('beforeend', CHECK);
+            if (!on && c) c.remove();
+          });
+        }
+        mark();
+        btn.addEventListener('click', (e) => { e.stopPropagation(); setOpen(menu.hidden); });
+        menu.addEventListener('click', (e) => {
+          const o = e.target.closest('.sort-opt');
+          if (!o) return;
+          sortMode = o.dataset.sort;
+          label.textContent = o.childNodes[0].textContent.trim();
+          mark();
+          setOpen(false);
+          renderGrid();
+        });
+        document.addEventListener('click', (e) => { if (!dd.contains(e.target)) setOpen(false); });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
+      })();
+
       // ສ້າງກຣິດໃໝ່ (ສິນຄ້າປັກໝຸດຂຶ້ນກ່ອນ) + ຄົງຄ່າຄົ້ນຫາທີ່ພິມຄ້າງໄວ້
       const recHead = document.querySelector('#rec-head');
       function renderGrid() {
         if (recHead) recHead.style.display = products.some(isPinned) ? '' : 'none';
-        grid.innerHTML = orderByFavs(products).map((p) => cardHTML(p, topSellerId)).join('');
+        grid.innerHTML = sortProducts(orderByFavs(products)).map((p) => cardHTML(p, topSellerId)).join('');
         if (emptyEl) emptyEl.style.display = 'none';
         wireBuyButtons(products);
         tintCards(grid);

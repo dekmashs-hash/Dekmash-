@@ -20,14 +20,14 @@
 <link href="discord-widget.css" rel="stylesheet"/>
 <link href="responsive.css?v=20261110a" rel="stylesheet"/>
 <link href="site-bg.css?v=20261111a" rel="stylesheet"/>
-<link href="category-hero.css?v=20261111a" rel="stylesheet"/>
+<link href="category-hero.css?v=20261206a" rel="stylesheet"/>
 <link href="polish.css?v=3" rel="stylesheet"/>
 <link href="prod-press-fx.css?v=10" rel="stylesheet"/>
 <link rel="stylesheet" href="login-modal.css?v=1">
 <link href="header-style.css?v=1" rel="stylesheet"/>
 <script src="site-font.js?v=1"></script>
 </head>
-<body>
+<body class="category-page">
 <div class="shell">
 
   <!-- Header -->
@@ -50,6 +50,22 @@
 </div>
 </header>
 
+  <!-- Back button + Breadcrumb (ปุ่มย้อนกลับสี่เหลี่ยมมน + แถบ breadcrumb) -->
+  <nav class="page-nav" aria-label="breadcrumb">
+    <a class="page-back" href="index.html#categories" id="backLink" aria-label="ກັບຄືນ">
+      <svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><path d="M19 12H5"></path><path d="M12 19l-7-7 7-7"></path></svg>
+    </a>
+    <div class="breadcrumb">
+      <a class="bc-home" href="index.html" aria-label="ໜ້າຫຼັກ">
+        <svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"></path><path d="M5 10v10h14V10"></path></svg>
+      </a>
+      <svg class="bc-sep" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"></path></svg>
+      <a href="index.html#categories">ໝວດໝູ່ສິນຄ້າ</a>
+      <svg class="bc-sep" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"></path></svg>
+      <span class="bc-current" id="breadcrumbCurrent">ກຳລັງໂຫຼດ...</span>
+    </div>
+  </nav>
+
   <!-- Hero: รูปปกหมวด + ชื่อหมวด + จำนวนรายการ (category.js เติมให้) -->
   <section class="cat-hero" aria-label="hero">
     <div class="cat-hero-art" aria-hidden="true"><img id="hero-img" alt="" hidden></div>
@@ -57,23 +73,33 @@
   </section>
   <!-- แถบหมวดหมู่ทั้งหมด (category.js เติมให้) -->
   <nav class="cat-chips" id="cat-chips" aria-label="categories"></nav>
-  <!-- Back link (อยู่เหนือชื่อหมวด ตามภาพตัวอย่าง) -->
-  <a class="page-back" href="index.html#categories">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
-    ກັບໄປເລືອກໝວດໝູ່
-  </a>
-
   <!-- Category title / description (filled in by category.js) -->
   <section class="cat-page-head">
     <h1 class="cat-page-title display-lo is-loading" id="cat-title">ກຳລັງໂຫຼດ...</h1>
     <p class="cat-page-desc is-loading" id="cat-desc">ກຳລັງໂຫຼດ...</p>
   </section>
 
-  <!-- Search within this category -->
-  <div class="search-box">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
-    <input type="text" id="search-input" placeholder="ຄົ້ນຫາສິນຄ້າ...">
+  <!-- Search + Sort (ค้นหาในหมวด + เรียงลำดับ) -->
+  <div class="cat-tools">
+    <div class="search-box">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      <input type="text" id="search-input" placeholder="ຄົ້ນຫາສິນຄ້າໃນໝວດໝູ່ນີ້...">
+    </div>
+    <div class="sort-dd" id="sortDd">
+      <button class="sort-btn" id="sortBtn" type="button" aria-haspopup="listbox" aria-expanded="false">
+        <span id="sortLabel">ຄ່າເລີ່ມຕົ້ນ</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="sort-menu" id="sortMenu" role="listbox" hidden>
+        <button type="button" role="option" class="sort-opt on" data-sort="default" aria-selected="true">ຄ່າເລີ່ມຕົ້ນ</button>
+        <button type="button" role="option" class="sort-opt" data-sort="price-asc" aria-selected="false">ລາຄາ: ຕ່ຳ-ສູງ</button>
+        <button type="button" role="option" class="sort-opt" data-sort="price-desc" aria-selected="false">ລາຄາ: ສູງ-ຕ່ຳ</button>
+        <button type="button" role="option" class="sort-opt" data-sort="name-asc" aria-selected="false">ກ-ຮ</button>
+        <button type="button" role="option" class="sort-opt" data-sort="name-desc" aria-selected="false">ຮ-ກ</button>
+      </div>
+    </div>
   </div>
+  <div class="cat-tools-rule"></div>
 
   <!-- ຫົວຂໍ້ "ສິນຄ້າທີ່ແນະນຳ" — ສະແດງເມື່ອມີສິນຄ້າທີ່ປັກໝຸດ (ສິນຄ້າທີ່ຊື້ເກີນ 2 ຄັ້ງ ແລະ ກົດຫົວໃຈ) -->
   <div class="rec-head" id="rec-head" style="display:none">
@@ -132,7 +158,7 @@
 <script src="page-transition.js?v=2"></script>
 <script src="storefront-data.js?v=20261116a"></script>
 <script src="header-style.js?v=1"></script>
-<script src="category.js?v=20261116a"></script>
+<script src="category.js?v=20261206a"></script>
 <script src="prod-card-beam.js?v=2"></script>
 <script src="prod-press-fx.js?v=10"></script>
 <script src="tabbar-close-fx.js?v=20261004b"></script>
