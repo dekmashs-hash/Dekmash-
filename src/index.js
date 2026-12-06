@@ -3213,7 +3213,14 @@ async function handleTopupConfirm(request, env) {
   if (amount > 100000000) {
     return json({ error: 'ຈຳນວນເງິນສູງເກີນໄປ' }, 400);
   }
-  if (!(slip instanceof File) || slip.size === 0) {
+  const hasSlip = slip instanceof File && slip.size > 0;
+  // โหมดออโต้ = ตรวจด้วย "เลขอ้างอิง" อย่างเดียว (ไม่ต้องมีสลิป/QR) ; โหมดแอดมินตรวจเอง ยังต้องมีสลิปเหมือนเดิม
+  const refClean = String(refText || '').replace(/[\s-]+/g, '');
+  if (wantAuto) {
+    if (!/^[A-Za-z0-9]{6,40}$/.test(refClean)) {
+      return json({ error: 'ກະລຸນາໃສ່ເລກອ້າງອີງໃຫ້ຖືກຕ້ອງ' }, 400);
+    }
+  } else if (!hasSlip) {
     return json({ error: 'ກະລຸນາອັບໂຫຼດຮູບສະລິບກ່ອນ' }, 400);
   }
   // ---- ຄວາມປອດໄພ: ຈຳກັດໃຫ້ອັບໂຫຼດໄດ້ສະເພາະຮູບພາບ ແລະ ຂະໜາດບໍ່ໃຫຍ່ເກີນໄປ ----
@@ -3222,23 +3229,28 @@ async function handleTopupConfirm(request, env) {
   // ເປັນ public ຢູ່ (topup-slips) ແລ້ວແຊຣ໌ລິ້ງນັ້ນອອກໄປໄດ້ — ຈຳກັດ MIME type ໄວ້ກັນໄວ້ກ່ອນ
   const ALLOWED_SLIP_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif']);
   const MAX_SLIP_BYTES = 8 * 1024 * 1024; // 8MB
-  if (slip.type && !ALLOWED_SLIP_TYPES.has(slip.type)) {
+  if (hasSlip && slip.type && !ALLOWED_SLIP_TYPES.has(slip.type)) {
     return json({ error: 'ຮອງຮັບສະເພາະໄຟລ໌ຮູບພາບ (jpg/png/webp/gif) ເທົ່ານັ້ນ' }, 400);
   }
-  if (slip.size > MAX_SLIP_BYTES) {
+  if (hasSlip && slip.size > MAX_SLIP_BYTES) {
     return json({ error: 'ໄຟລ໌ຮູບໃຫຍ່ເກີນໄປ (ຈຳກັດ 8MB)' }, 400);
   }
 
   let slipUrl = null;
-  try {
+  // อัพโหลดสลิปขึ้น storage "ตอนจำเป็นเท่านั้น" (ต้องส่งให้แอดมินตรวจใน Discord) — ถ้าตรวจเลขอ้างอิงผ่านออโต้ จะไม่แตะ storage เลย
+  const uploadSlip = async () => {
+    if (slipUrl || !hasSlip) return slipUrl;
     const SAFE_EXT_BY_TYPE = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif' };
     const extMatch = /\.([a-zA-Z0-9]{1,8})$/.exec(slip.name || '');
     const rawExt = extMatch ? extMatch[1].toLowerCase() : null;
     const ext = SAFE_EXT_BY_TYPE[slip.type]
       || (rawExt && /^(jpg|jpeg|png|webp|gif)$/.test(rawExt) ? rawExt : 'jpg');
     const objectPath = `${user.id}/${Date.now()}-${crypto.randomUUID()}.${ext}`;
-
     slipUrl = await uploadToSupabaseStorage(env, 'topup-slips', objectPath, slip);
+    return slipUrl;
+  };
+  try {
+    if (!wantAuto) await uploadSlip();
 
     // ໝາຍເຫດ: ບໍ່ໃສ່ຄໍລໍາ "bank" ໃນນີ້ ເພາະຕາຕະລາງ topup_requests ທີ່ໃຊ້ຢູ່ (ອ້າງອີງ
     // ຈາກ admin.js) ບໍ່ໄດ້ອ່ານ/ໂຊວ໌ຄ່ານີ້ຢູ່ແລ້ວ — ຖ້າ column ບໍ່ມີໃນ Supabase ຈິງ ການ
@@ -3247,17 +3259,17 @@ async function handleTopupConfirm(request, env) {
     // ---- ໂໝດອັດຕະໂນມັດ: ກວດສະລິບດ້ວຍ API ແລ້ວເຕີມເງິນເອງ (ຖ້າກວດບໍ່ໄດ້ -> ຕົກໄປໃຫ້ແອດມິນກວດຄືເກົ່າ) ----
     let fallbackReason = null, fallbackDebug = '';
     if (wantAuto) {
-      const auto = await handleAutoSlipTopup(env, { user, amount, slip, slipUrl, qr: qrText, ref: refText });
+      const auto = await handleAutoSlipTopup(env, { user, amount, ref: refClean, uploadSlip });
       if (auto.response) {
         let em = ''; try { const j = await auto.response.clone().json(); em = (j && j.error) || ''; } catch { /* ข้าม */ }
-        await whNotifyTopupFail(env, { user: user.email || user.id, amount, reason: em || 'ສະລິບບໍ່ຜ່ານ', ref: refText, detail: 'HTTP ' + auto.response.status + (em ? ' · ' + em : '') });
+        await whNotifyTopupFail(env, { user: user.email || user.id, amount, reason: em || 'ເລກອ້າງອີງບໍ່ຜ່ານ', ref: refClean, detail: 'HTTP ' + auto.response.status + (em ? ' · ' + em : '') });
         await deleteTopupSlip(env, slipUrl); return auto.response;
-      } // สลิปไม่ผ่าน/ซ้ำ -> ไม่มีแถวให้เก็บ ลบไฟล์ทิ้ง
+      } // เลขอ้างอิงไม่ผ่าน/ซ้ำ -> ไม่มีแถวให้เก็บ (ไม่ได้อัพโหลดสลิปด้วยซ้ำ ; ถ้าเผลออัพโหลดไว้ก็ลบทิ้ง)
       if (auto.rows) {
         // ອັດຕະໂນມັດເຕີມສຳເລັດແລ້ວ (approved) -> ບໍ່ຕ້ອງສົ່ງການແຈ້ງເຕືອນ "ໃຫ້ແອດມິນກົດຢືນຢັນ" ອີກ (ມີ embed ແຈ້ງຜົນອັດຕະໂນມັດສົ່ງແລ້ວ)
         // ຖ້າຍັງ pending (ຍອດບໍ່ຕົງ/ສະລິບເກົ່າ/ເຕີມບໍ່ສຳເລັດ) ຍັງຕ້ອງສົ່ງໃຫ້ແອດມິນກົດຢືນຢັນຄືເດີມ
         if (auto.status !== 'approved') {
-          await sendTopupToDiscord(env, { id: auto.rows[0] && auto.rows[0].id, amount, user, slipUrl });
+          await sendTopupToDiscord(env, { id: auto.rows[0] && auto.rows[0].id, amount, user, slipUrl: auto.slipUrl || null, ref: refClean });
         }
         return json({ ok: true, id: auto.rows[0] && auto.rows[0].id, auto: true, status: auto.status, note: auto.note || null });
       }
@@ -3265,11 +3277,12 @@ async function handleTopupConfirm(request, env) {
       fallbackReason = auto.reason || 'unknown';
       fallbackDebug = auto.debug || '';
       console.error('auto slip fallback:', fallbackReason);
+      await uploadSlip(); // ต้องส่งให้แอดมินตรวจเอง -> เก็บสลิป (ถ้าลูกค้าแนบมา) ไว้ให้แอดมินดูใน Discord
       try {
         await sendDiscordAlert(env, { title: '⚠️ ເຕີມເງິນອັດຕະໂນມັດບໍ່ໄດ້ — ສົ່ງໃຫ້ແອດມິນ', color: 0xf1c40f,
           fields: [{ name: 'ເຫດຜົນ', value: String(fallbackReason).slice(0, 200), inline: false }, { name: 'ລູກຄ້າ', value: user.email || '-', inline: true }] });
       } catch { /* ຂ້າມ */ }
-      await whNotifyTopupFail(env, { user: user.email || user.id, amount, reason: whTopupReasonLao(fallbackReason), ref: refText, handed: true, detail: String(fallbackReason).slice(0, 200) });
+      await whNotifyTopupFail(env, { user: user.email || user.id, amount, reason: whTopupReasonLao(fallbackReason), ref: refClean, handed: true, detail: String(fallbackReason).slice(0, 200) });
     }
 
     const rows = await supabaseInsert(env, 'topup_requests', {
@@ -3279,15 +3292,16 @@ async function handleTopupConfirm(request, env) {
       slip_url: slipUrl,
       status: 'pending',
       // ບັນທຶກເຫດຜົນທີ່ຕົກມາໃຫ້ແອດມິນກວດ (ໃຊ້ວິເຄາະບັນຫາ; ຄໍລຳ auto_debug ຕ້ອງມີໃນຕາຕະລາງ)
-      auto_debug: wantAuto ? (String(fallbackReason || 'no reason') + (fallbackDebug ? ' | ' + fallbackDebug : '')).slice(0, 900) : 'mode=' + (String(form.get('mode') || '') || 'none') + ' (not auto)',
+      auto_debug: wantAuto ? ('ref=' + refClean + ' | ' + String(fallbackReason || 'no reason') + (fallbackDebug ? ' | ' + fallbackDebug : '')).slice(0, 900) : 'mode=' + (String(form.get('mode') || '') || 'none') + ' (not auto)',
     });
 
-    // ---- แจ้งเตือนเข้า Discord: มีคนส่งสลิปเติมเงินเข้ามา รอแอดมินตรวจสอบ ----
+    // ---- แจ้งเตือนเข้า Discord: มีคนส่งรายการเติมเงินเข้ามา รอแอดมินตรวจสอบ ----
     await sendTopupToDiscord(env, {
       id: rows && rows[0] && rows[0].id,
       amount,
       user,
       slipUrl,
+      ref: refClean || null,
     });
 
     return json({ ok: true, id: (rows && rows[0] && rows[0].id) || null, note: fallbackReason ? 'ກວດອັດຕະໂນມັດບໍ່ໄດ້ — ສົ່ງໃຫ້ແອດມິນກວດ [' + fallbackReason.slice(0, 60) + ']' : null });
@@ -3359,11 +3373,13 @@ function parseSlipTime(t) {
 }
 
 /* ຄືນ {response} = ຕອບ error ທັນທີ | {rows,status,note} = ບັນທຶກແລ້ວ | {fallback:true} = ໃຫ້ແອດມິນກວດ */
-async function handleAutoSlipTopup(env, { user, amount, slip, slipUrl, qr, ref }) {
+async function handleAutoSlipTopup(env, { user, amount, ref, uploadSlip }) {
   if (!env.TOPUP_API_KEY) return { fallback: true, reason: 'no TOPUP_API_KEY' };
+  // ตรวจด้วย "เลขอ้างอิง" อย่างเดียว (ไม่ใช้ QR/รูปสลิปอีกแล้ว)
   // ເລກອ້າງອີງ: ຕົວເລກ ຫຼື ຕົວອັກສອນ+ຕົວເລກ (ເຊັ່ນ 202611221740117 ຫຼື Ticket BFTQ1B9FGXRV) — ຕັດຊ່ອງວ່າງ/ຂີດອອກກ່ອນກວດ
+  const qr = '';
   if (ref) ref = String(ref).replace(/[\s-]+/g, '');
-  if (!qr && !(ref && /^[A-Za-z0-9]{6,40}$/.test(ref))) return { fallback: true, reason: 'no QR and ref missing/invalid format' };
+  if (!(ref && /^[A-Za-z0-9]{6,40}$/.test(ref))) return { fallback: true, reason: 'ref missing/invalid format' };
 
   // ---- fail-closed: ຕ້ອງຕັ້ງບັນຊີ/ຊື່ຜູ້ຮັບຢ່າງໜ້ອຍອັນໃດອັນໜຶ່ງ ບໍ່ຢ່າງນັ້ນສະລິບທີ່ໂອນເຂົ້າບັນຊີ BCEL ຂອງໃຜກໍ່ຜ່ານໄດ້ ----
   const wants = String(env.SLIP_RECEIVER_ACCOUNT || '').split(',').map((x) => x.replace(/\D/g, '').slice(-2)).filter((x) => x.length === 2);
@@ -3437,7 +3453,7 @@ async function handleAutoSlipTopup(env, { user, amount, slip, slipUrl, qr, ref }
   try {
     rows = await supabaseInsert(env, 'topup_requests', {
       user_id: user.id, user_email: user.email || null, amount,
-      slip_url: slipUrl, status: 'pending', method: 'auto', slip_ref: slipRef,
+      slip_url: null, status: 'pending', method: 'auto', slip_ref: slipRef, // เก็บแค่ข้อมูลใน DB (เลขอ้างอิง/ยอด/ผู้ใช้) ไม่เก็บรูปสลิป
     });
   } catch (e) {
     if (/23505|duplicate key/i.test(String(e.message))) {
@@ -3446,14 +3462,28 @@ async function handleAutoSlipTopup(env, { user, amount, slip, slipUrl, qr, ref }
     throw e;
   }
 
+  // ต้องให้แอดมินตรวจเอง -> ค่อยอัพโหลดสลิปที่ลูกค้าแนบมา (ถ้ามี) ไว้ให้ดูใน Discord แล้วผูกกับแถวนี้
+  const attachSlipForAdmin = async () => {
+    let su = null;
+    try {
+      su = await uploadSlip();
+      if (su && rows && rows[0] && rows[0].id != null) {
+        await sbRaw(env, 'PATCH', `topup_requests?id=eq.${encodeURIComponent(String(rows[0].id))}`, { slip_url: su });
+      }
+    } catch (e) { console.error('attachSlipForAdmin failed', e); }
+    return su;
+  };
+
   if (!amountOk || tooOld || refOverCap) {
-    return { rows, status: 'pending', note: !amountOk ? 'ຍອດໃນສະລິບບໍ່ຕົງກັບທີ່ເລືອກ — ສົ່ງໃຫ້ແອດມິນກວດ' : refOverCap ? 'ຍອດສູງ — ສົ່ງໃຫ້ແອດມິນກວດ' : 'ສະລິບເກົ່າເກີນໄປ — ສົ່ງໃຫ້ແອດມິນກວດ' };
+    const su = await attachSlipForAdmin();
+    return { rows, slipUrl: su, status: 'pending', note: !amountOk ? 'ຍອດໃນສະລິບບໍ່ຕົງກັບທີ່ເລືອກ — ສົ່ງໃຫ້ແອດມິນກວດ' : refOverCap ? 'ຍອດສູງ — ສົ່ງໃຫ້ແອດມິນກວດ' : 'ສະລິບເກົ່າເກີນໄປ — ສົ່ງໃຫ້ແອດມິນກວດ' };
   }
 
   // ຜ່ານຄົບ -> ໃຊ້ logic atomic ເດີມ (ຈອງ pending -> approved ແລ້ວບວກກະເປົ໋າ ຄັ້ງດຽວ)
   const id = rows[0] && rows[0].id;
   const ap = await applyTopupDecision(env, id, 'approved');
   if (ap.status === 200) {
+    // เติมออโต้ผ่านแล้ว = ตรวจเสร็จ ไม่เก็บอะไรเพิ่ม (ไม่ได้อัพโหลดสลิปเลย ; ที่เก็บ 24 ชม. ใช้เฉพาะรายการที่แอดมินกดในดิส)
     try {
       await sendDiscordAlert(env, {
         title: '🤖 ເຕີມເງິນອັດຕະໂນມັດ (ກວດສະລິບຜ່ານ)', color: 0x3498db,
@@ -3467,7 +3497,8 @@ async function handleAutoSlipTopup(env, { user, amount, slip, slipUrl, qr, ref }
     } catch { /* ຂ້າມ */ }
     return { rows, status: 'approved' };
   }
-  return { rows, status: 'pending', note: 'ເຕີມອັດຕະໂນມັດບໍ່ສຳເລັດ — ສົ່ງໃຫ້ແອດມິນກວດ' };
+  const su2 = await attachSlipForAdmin();
+  return { rows, slipUrl: su2, status: 'pending', note: 'ເຕີມອັດຕະໂນມັດບໍ່ສຳເລັດ — ສົ່ງໃຫ້ແອດມິນກວດ' };
 }
 
 /* ---------- 9) GET /api/topup/history ----------
@@ -4209,7 +4240,8 @@ async function uploadToSupabaseStorage(env, bucket, path, file) {
   return `${env.SUPABASE_URL.replace(/\/$/, '')}/storage/v1/object/public/${bucket}/${path}`;
 }
 
-/* ลบสลิปออกจาก Storage ทันทีเมื่อใช้งานเสร็จ (ไม่เก็บไว้ — กันโควตา Storage เต็ม)
+/* ลบสลิปออกจาก Storage (กันโควตา Storage เต็ม) — กรณีสลิปไม่ผ่าน/บันทึกไม่สำเร็จลบทันที
+   ส่วนสลิปที่ถูกอนุมัติ/ปฏิเสธแล้ว cron (cleanupDecidedSlips) จะเรียกลบเมื่อครบ 24 ชม.
    รับ public URL ของสลิป -> ลบไฟล์ใน bucket topup-slips แล้วเคลียร์ slip_url ในแถว (ถ้าส่ง topupId มา)
    best-effort: ล้มเหลวไม่กระทบการเติมเงิน แค่ log ไว้ */
 async function deleteTopupSlip(env, slipUrl, topupId) {
@@ -4233,6 +4265,24 @@ async function deleteTopupSlip(env, slipUrl, topupId) {
 }
 
 
+/* ลบสลิปของรายการที่ตัดสินแล้ว (อนุมัติ/ปฏิเสธ) และเก็บครบ SLIP_KEEP_HOURS (ค่าเริ่มต้น 24 ชม.) แล้ว
+   เรียกจาก cron รายชั่วโมง (whCron) — นับจาก decided_at ; รายการเก่าที่ไม่มี decided_at ใช้ created_at แทน
+   best-effort: พลาดรอบนี้ก็ถูกลบในรอบถัดไป (slip_url ยังไม่ถูกเคลียร์จนกว่าไฟล์จะถูกลบจริง) */
+async function cleanupDecidedSlips(env) {
+  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) return;
+  const hours = Math.max(1, Number(env.SLIP_KEEP_HOURS) || 24);
+  const cutoff = new Date(Date.now() - hours * 3600 * 1000).toISOString();
+  const queries = [
+    `topup_requests?select=id,slip_url&slip_url=not.is.null&decided_at=lt.${encodeURIComponent(cutoff)}&limit=200`,
+    `topup_requests?select=id,slip_url&slip_url=not.is.null&decided_at=is.null&status=in.(approved,rejected)&created_at=lt.${encodeURIComponent(cutoff)}&limit=200`,
+  ];
+  for (const q of queries) {
+    const r = await sbRaw(env, 'GET', q);
+    if (!r.ok || !Array.isArray(r.data)) { console.error('cleanupDecidedSlips query failed', r.status, String(r.text).slice(0, 200)); continue; }
+    for (const row of r.data) await deleteTopupSlip(env, row.slip_url, row.id);
+  }
+}
+
 /* เทียบ secret แบบกัน timing attack */
 function safeEqual(a, b) {
   const enc = new TextEncoder();
@@ -4247,7 +4297,7 @@ function safeEqual(a, b) {
 /* ส่งสลิปใหม่ไปที่ Edge Function เดิม -> โพสต์เข้าห้องแอดมินพร้อมปุ่ม ✅ ❌
    ต้องตั้ง DISCORD_EDGE_URL และ BOT_API_SECRET  ถ้าไม่ได้ตั้งหรือส่งไม่สำเร็จ
    จะ fallback ไปแจ้งผ่าน webhook เดิม (ไม่มีปุ่ม) */
-async function sendTopupToDiscord(env, { id, amount, user, slipUrl }) {
+async function sendTopupToDiscord(env, { id, amount, user, slipUrl, ref }) {
   // DISCORD_EDGE_URL เป็นตัวแปรธรรมดา (ไม่ลับ) ที่เคยหายตอน deploy ทำให้แจ้งเตือนเงียบ — ถ้าไม่ได้ตั้ง
   // ให้สร้างจาก SUPABASE_URL อัตโนมัติ (Edge Function ชื่อ discord-topup) จะได้ไม่ต้องพึ่งตัวแปรนี้
   const edgeUrl = env.DISCORD_EDGE_URL
@@ -4270,6 +4320,7 @@ async function sendTopupToDiscord(env, { id, amount, user, slipUrl }) {
             username: (user && user.username) || '-',
             email: (user && user.email) || '-',
             slip_url: slipUrl,
+            ref: ref || null,
           }),
           signal: AbortSignal.timeout(6000),
         });
@@ -4290,7 +4341,8 @@ async function sendTopupToDiscord(env, { id, amount, user, slipUrl }) {
       { name: 'ผู้ใช้', value: (user && user.username) || '-', inline: true },
       { name: 'อีเมล', value: (user && user.email) || '-', inline: true },
       { name: 'จำนวนเงิน', value: `${Number(amount).toLocaleString()} กีบ`, inline: true },
-      { name: 'สลิป', value: `[ดูรูป](${slipUrl})`, inline: false },
+      { name: 'สลิป', value: slipUrl ? `[ดูรูป](${slipUrl})` : '(ไม่ได้แนบสลิป)', inline: false },
+      { name: 'เลขอ้างอิง', value: ref ? String(ref).slice(0, 40) : '-', inline: false },
     ],
   });
 }
@@ -4366,7 +4418,7 @@ async function applyTopupDecision(env, rawTopupId, decision) {
     // 1) "จอง" รายการ: เปลี่ยนสถานะได้เฉพาะแถวที่ยัง pending เท่านั้น
     const claim = await sbRaw(
       env, 'PATCH', `topup_requests?id=eq.${idQ}&status=eq.pending`,
-      { status: decision }, { prefer: 'return=representation' }
+      { status: decision, decided_at: new Date().toISOString() }, { prefer: 'return=representation' }
     );
     if (!claim.ok) {
       console.error('topup claim failed', claim.status, claim.text);
@@ -4388,13 +4440,14 @@ async function applyTopupDecision(env, rawTopupId, decision) {
         });
       } catch (err) {
         console.error('increment_wallet_balance failed', err);
-        try { await sbRaw(env, 'PATCH', `topup_requests?id=eq.${idQ}`, { status: 'pending' }); } catch { /* ข้าม */ }
+        try { await sbRaw(env, 'PATCH', `topup_requests?id=eq.${idQ}`, { status: 'pending', decided_at: null }); } catch { /* ข้าม */ }
         return json({ error: 'เติมเงินเข้ากระเป๋าไม่สำเร็จ: ' + err.message }, 502);
       }
     }
 
-    // 3) ตัดสินแล้ว (อนุมัติ/ปฏิเสธ — ทั้งปุ่มหน้าเว็บ, ปุ่ม Discord, และเติมออโต้ API) -> ลบสลิปทิ้งทันที
-    await deleteTopupSlip(env, row.slip_url, row.id || topupId);
+    // 3) ตัดสินแล้ว (อนุมัติ/ปฏิเสธ — ทั้งปุ่มหน้าเว็บ, ปุ่ม Discord, และเติมออโต้ API)
+    //    เดิมลบสลิปทิ้งทันที -> ตอนนี้เก็บไว้ SLIP_KEEP_HOURS (ค่าเริ่มต้น 24 ชม.) แล้วให้ cron รายชั่วโมง
+    //    (cleanupDecidedSlips) ลบให้เอง นับจาก decided_at — รูปในดิสจึงยังเปิดดูย้อนหลังได้ระหว่างนั้น
 
     return json({
       ok: true,
@@ -4948,6 +5001,7 @@ function whTopupReasonLao(r) {
 
 /* ---------- cron (ทุกชั่วโมง): รายงานรายวัน + ตรวจสต็อก ---------- */
 async function whCron(env) {
+  try { await cleanupDecidedSlips(env); } catch (e) { console.error('whCron slip cleanup', e); }
   try { await whCheckStock(env); } catch (e) { console.error('whCron stock', e); }
   try {
     const cfg = await whGetCfg(env, true);
