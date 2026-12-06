@@ -34,3 +34,9 @@
 :root #categories .cat-stack .cat-go{ width:28px; height:28px; border-radius:9px; flex:none; background:var(--cp-btn); border:0; color:var(--cp-ink); display:grid; place-items:center; }
 :root #categories .cat-stack .cat-go svg{ width:13px; height:13px; }
 :root #categories .cat-stack .cat-item:active .cat-go{ background:var(--cp-acc); color:#fff; }
+
+/* ---- ເອົາເອັບເຟັກເສັ້ນສີເລື່ອນຮອບຂອບການ໌ດອອກ (ຂອບນິ່ງ) ---- */
+:root #categories .cat-stack .cat-item::before,
+:root #categories .cat-stack .cat-item::after{ display:none !important; animation:none !important; content:none !important; }
+:root #categories .cat-stack .cat-item:hover,
+:root #categories .cat-stack .cat-item:focus-visible{ border-color:var(--cp-line); box-shadow:none; }
