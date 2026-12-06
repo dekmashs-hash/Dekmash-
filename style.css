@@ -356,7 +356,7 @@
     display:flex; align-items:center; gap:4px; white-space:nowrap;
   }
   .wb-sold svg{ width:11px; height:11px; color:var(--red-glow); flex-shrink:0; }
-  .wb-track > .prod-card.wb-pc{ flex:0 0 calc((100% - 12px) / 2); min-width:0; width:auto; }
+  
   .wb-wrap{ position:relative; }
   .wb-nav{
     position:absolute; z-index:2;
@@ -629,7 +629,6 @@
   .cat-meta-arrow svg{ width:14px; height:14px; color:var(--text-dim); transition:color .3s ease; }
   .empty-note{ font-size:12.5px; color:var(--text-faint); padding:14px 4px; text-align:center; }
 
-
   /* ---------- Product rail — v6: dark glass body + traveling light-beam
      border (signature effect). The beam is a thin conic-gradient comet
      masked down to a 1px ring (mask-composite:exclude) so only a ring
@@ -789,10 +788,7 @@
   }
   @media (prefers-reduced-motion: reduce){ .sold-badge svg{ animation:none; } }
 
-  .prod-body{
-    padding:11px 13px 12px; display:flex; flex-direction:column; gap:6px; flex:1;
-    margin-top:-1px;
-  }
+  
   .prod-name{
     font-size:14px; font-weight:800; line-height:1.3;
     background:linear-gradient(90deg,#fff,#ffd9b8 65%,var(--gold));
@@ -807,63 +803,32 @@
     filter:drop-shadow(0 0 5px rgba(var(--t-rgb,255,0,1),.4));
   }
   .prod-price .from{ font-size:11px; color:var(--text-faint); font-weight:500; -webkit-text-fill-color:var(--text-faint); }
-  .prod-price-reseller-tag{
-    display:inline-block; margin-left:6px; font-size:10px; font-weight:700;
-    color:var(--red-glow); -webkit-text-fill-color:var(--red-glow);
-    border:1px solid var(--red-glow); border-radius:5px; padding:1px 5px; vertical-align:middle;
-    text-shadow:0 0 6px rgba(var(--t-rgb,255,0,1),.5);
-  }
+  
 
   /* thin divider so price/name and stock/button read as two distinct groups */
-  .prod-body::after{
-    content:""; order:2; height:1px; margin:1px 0 2px;
-    background:linear-gradient(90deg, rgba(var(--t-rgb,232,80,68),.22), rgba(var(--t-rgb,232,80,68),.02));
-  }
+  
   .prod-name{ order:0; } .prod-price{ order:1; }
-  .prod-status{ order:3; } .buy-btn{ order:4; }
+   .buy-btn{ order:4; }
 
-  .prod-status{ font-size:11.5px; display:flex; align-items:center; gap:5px; font-weight:600; color:var(--text-dim); }
-  .prod-status .stock{ color:var(--text-faint); font-weight:500; }
-  .prod-status.out{ color:var(--text-faint); }
-  .prod-status.out .dot{ background:var(--text-faint); box-shadow:none; }
+  
+  
+  
+  
   .dot{ width:7px; height:7px; border-radius:50%; background:var(--red-glow); display:inline-block; box-shadow:0 0 6px rgba(var(--t-rgb,255,0,1),.7); }
   /* "ພ້ອມຂາຍ" (in-stock) status uses a green dot, not red — matches the
      reference video; paused/soldout keep the neutral gray dot above */
-  .prod-status:not(.out) .dot{ background:var(--green); box-shadow:0 0 6px rgba(46,204,113,.65); }
+  
 
   /* ============ ຕາປັ໊ມ "ຂາຍດີ!" ເທິງຮູບສິນຄ້າ (ສະເພາະສິນຄ້າທີ່ soldCount ສູງສຸດໃນ grid) ============ */
-  .prod-stamp{
-    position:absolute; top:10px; right:10px; z-index:3;
-    padding:4px 11px;
-    border-radius:6px;
-    background:linear-gradient(135deg, var(--t-red,#ff5a4d), var(--red-deep));
-    color:#fff;
-    font-weight:800;
-    font-size:11.5px;
-    letter-spacing:.02em;
-    transform:rotate(-9deg);
-    box-shadow:0 3px 10px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.15);
-    pointer-events:none;
-  }
+  
   .prod-card.is-top-seller{
     border-color:rgba(232,179,74,.35);
     box-shadow:0 10px 28px -12px rgba(0,0,0,.75), 0 0 0 1px rgba(232,179,74,.1), 0 0 22px -6px rgba(232,179,74,.25), inset 0 1px 0 rgba(255,255,255,.05);
   }
 
   /* ============ ປ້າຍ "ຂາຍແລ້ວ X ອັນ" (ໂຊວ໌ໃນທຸກສິນຄ້າທີ່ soldCount > 0) ============ */
-  .prod-sold-tag{
-    order:3;
-    display:inline-flex; align-items:center; gap:5px;
-    align-self:flex-start;
-    padding:3.5px 9px;
-    border-radius:6px;
-    background:rgba(232,179,74,.12);
-    border:1px solid rgba(232,179,74,.3);
-    color:var(--gold);
-    font-size:11px;
-    font-weight:600;
-  }
-  .prod-sold-tag svg{ width:11px; height:11px; flex-shrink:0; }
+  
+  
 
   .buy-btn{
     margin-top:auto; width:100%; padding:11px; border-radius:13px;
@@ -1093,7 +1058,7 @@
     display:grid; grid-template-columns:1fr 1fr; gap:14px;
     padding:22px 20px 30px; position:relative; z-index:1;
   }
-  .prod-card.grid-card{ width:auto; }
+  
 
   .empty-state{
     display:none; flex-direction:column; align-items:center; justify-content:center;
@@ -1477,8 +1442,6 @@
   .topup-waiting-info .row b{ color:var(--text); font-weight:700; }
   .topup-waiting-info .row.status b{ color:var(--tu-amber); }
 
-
-
   /* ---------- Contact modal (popup ຕອນກົດ chat FAB) ---------- */
   body.contact-modal-open{ overflow:hidden; }
   .contact-modal-overlay{
@@ -1536,7 +1499,6 @@
   .contact-link:hover .contact-link-icon{ transform:scale(1.06); }
   .contact-link-icon{ transition:transform .15s ease; }
   .contact-modal-empty{ font-size:13px; color:var(--text-faint); line-height:1.7; padding:8px 4px 2px; }
-
 
   /* ---------- Promo popup (ໂຊວ໌ຕອນເປີດໜ້າຫຼັກ, ຮູບຕັ້ງຄ່າຈາກຫ້ອງແອດມິນ) ---------- */
   body.promo-popup-open{ overflow:hidden; }
@@ -1617,7 +1579,6 @@
   border: 1px solid var(--card-border);
 }
 
-
 /* ---------- Lite mode: เครื่องสเปกต่ำ / ผู้ใช้เปิดโหมดประหยัดข้อมูล ----------
    page-transition.js เติม class perf-lite บน <html> ให้อัตโนมัติ
    ปิดแอนิเมชั่นตกแต่งที่วนไม่รู้จบ (ไม่กระทบการใช้งาน) */
@@ -1627,7 +1588,6 @@ html.perf-lite .prod-media svg,
 html.perf-lite .sold-badge svg,
 html.perf-lite .cat-img-placeholder svg{ animation:none !important; }
 html.perf-lite .prod-card{ transition:none; }
-
 
 /* ---------- กันเว็บซูมเอง (ทุกหน้า) ---------- */
 html{ -webkit-text-size-adjust:100%; text-size-adjust:100%; touch-action:manipulation; }
@@ -1783,7 +1743,6 @@ input, select, textarea{ font-size:16px !important; }
   .acct-ripple.r2{ animation-delay:.16s; }
   @media (prefers-reduced-motion: reduce){ .acct-embers, .acct-ripple{ display:none; } .acct-card.show{ animation:none; } }
 
-
   /* =========================================================
      ปุ่ม "จัดอันดับยอดเติม" ในการ์ดบัญชี + แอนิเมชั่นเปิดหน้าอันดับ
      ========================================================= */
@@ -1839,54 +1798,17 @@ input, select, textarea{ font-size:16px !important; }
 
 /* ===== การ์ดสินค้า v3 (กะทัดรัด): รูป > ชื่อ > ราคา+คงเหลือ > ปุ่มซื้อ > ขายไปแล้ว · ป้ายส้ม "ขายดี" มุมขวาบน ===== */
 .prod-grid{gap:10px;padding:16px 12px 26px}
-.prod-card.grid-card{border-radius:16px;overflow:hidden;background:var(--pc-bg,linear-gradient(175deg,#1b1818,#0b0909));border:1px solid var(--pc-bd,rgba(255,255,255,.09));box-shadow:0 8px 20px -12px rgba(0,0,0,.8)}
-.prod-card.grid-card .prod-media{aspect-ratio:1/.86;border-radius:0}
-.prod-card.grid-card .prod-media::before,.prod-card.grid-card .prod-media::after{display:none}
-.prod-card.grid-card .prod-media img.prod-img{border:0}
-.prod-card.grid-card .prod-body{padding:9px 10px 10px;gap:7px;margin-top:0}
-.prod-card.grid-card .prod-body::after{display:none}
-.prod-card.grid-card .prod-name{order:0;font-size:13px;font-weight:800;line-height:1.3;background:none;filter:none;-webkit-text-fill-color:var(--pc-name,#fff);color:var(--pc-name,#fff);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
 .prod-row{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:2px 6px}
-.prod-card.grid-card .prod-price{font-size:17px;font-weight:800;line-height:1.15;white-space:nowrap;background:none;filter:none;-webkit-text-fill-color:var(--pc-price,var(--t-red,#ff2a2a));color:var(--pc-price,var(--t-red,#ff2a2a))}
-.prod-card.grid-card .prod-price-reseller-tag{font-size:9px;padding:1px 5px;vertical-align:middle}
-.prod-card.grid-card .prod-status{order:0;font-size:11px;font-weight:500;white-space:nowrap;color:var(--pc-dim,#9a9a9a)}
-.prod-card.grid-card .prod-status.out{white-space:normal}
-.prod-card.grid-card .buy-btn{margin-top:0;padding:9px 10px;border-radius:12px;color:#fff;font-size:13.5px;background:linear-gradient(180deg,var(--t-red,#ff2a1c),var(--t-red,#c80000));box-shadow:0 6px 14px -6px rgba(var(--t-rgb,255,0,1),.7),inset 0 1px 0 rgba(255,255,255,.28)}
-.prod-card.grid-card .buy-btn:disabled{background:rgba(255,255,255,.08);color:var(--text-faint,#777);box-shadow:none}
-.prod-card.grid-card .prod-sold-tag{order:0;align-self:center;background:none;border:0;padding:0;margin-top:1px;font-size:11px;color:var(--pc-dim,#9a9a9a);gap:5px}
-.prod-card.grid-card .prod-sold-tag svg{width:13px;height:13px;color:#ff7a1a}
-.prod-card.grid-card .prod-stamp{top:8px;right:8px;display:flex;align-items:center;gap:4px;padding:4px 10px 4px 7px;border-radius:99px;font-size:11px;font-weight:800;color:#fff;background:linear-gradient(135deg,#ffb020,#ff5a00);box-shadow:0 4px 12px -3px rgba(255,90,0,.7)}
-.prod-card.grid-card .prod-stamp svg{width:12px;height:12px}
-.prod-card.grid-card .prod-stamp.is-hot{top:3px;right:2px;padding:0;gap:0;border-radius:0;background:none;box-shadow:none;width:62px;transform:rotate(-5deg);transform-origin:100% 0;opacity:1;filter:drop-shadow(0 4px 8px rgba(255,90,0,.55));animation:hotGlow 1.3s ease-in-out infinite}
-.prod-card.grid-card .prod-stamp.is-hot .hot-badge{width:100%;height:auto;display:block}
+
 /* .prod-media svg (placeholder icon: opacity .28 + media-idle fade/scale) must not touch the HOT badge */
-.prod-card .prod-media .prod-stamp.is-hot .hot-badge,
-.prod-card:active .prod-media .prod-stamp.is-hot .hot-badge{opacity:1 !important;animation:none !important;transform:none !important;position:static !important;z-index:auto !important;color:inherit;width:100% !important;height:auto !important}
-html.perf-lite .prod-media .prod-stamp.is-hot .hot-badge .hb-t{animation:hbFlick .8s ease-in-out infinite alternate !important}
+
 @keyframes hotGlow{0%,100%{filter:drop-shadow(0 3px 6px rgba(255,90,0,.45))}50%{filter:drop-shadow(0 4px 12px rgba(255,150,20,.85))}}
-.hot-badge .hb-t{transform-box:fill-box;transform-origin:0% 60%;animation:hbFlick .8s ease-in-out infinite alternate;will-change:transform}
-.hot-badge .hb-t1{animation-duration:.62s}
-.hot-badge .hb-t2{animation-duration:.78s;animation-delay:-.3s}
-.hot-badge .hb-t3{animation-duration:.55s;animation-delay:-.15s}
-.hot-badge .hb-t4{animation-duration:.9s;animation-delay:-.5s}
+
 @keyframes hbFlick{0%{transform:scale(1,1) skewY(0)}35%{transform:scale(1.14,.88) skewY(-7deg)}70%{transform:scale(.9,1.12) skewY(6deg)}100%{transform:scale(1.08,1) skewY(-3deg)}}
-@media (prefers-reduced-motion:reduce){.prod-card.grid-card .prod-stamp.is-hot,.hot-badge .hb-t{animation:none}}
-.prod-card.grid-card .prod-sold-tag svg{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.prod-card.grid-card .prod-price{order:0}
-.prod-card.grid-card .prod-status{order:1}
-.prod-card.grid-card .buy-btn{margin-top:auto}
-.prod-card.grid-card .prod-row{margin-bottom:1px}
-.prod-card.grid-card .buy-btn{order:2}
-.prod-card.grid-card .prod-sold-tag{order:3}
 
 /* ---------- ป้าย HOT ของสินค้าขายดีอันดับ 1: วางคร่อมขอบการ์ดมุมขวาบน เอียงซ้ายเล็กน้อย ---------- */
 .wb-viewport{ margin-top:-4px; padding-top:22px; }
-.prod-card.grid-card.wb-pc.is-top-seller{ overflow:visible; }
-.prod-card.grid-card.wb-pc.is-top-seller > .prod-media{ border-radius:15px 15px 0 0; }
-.prod-card.grid-card.wb-pc > .prod-stamp.is-hot{ top:-13px; right:-9px; z-index:5; transform:rotate(-12deg); transform-origin:50% 50%; }
-.prod-card.grid-card.wb-pc > .prod-stamp.is-hot .hot-badge{ width:100%; height:auto; display:block; }
-html.perf-lite .prod-card > .prod-stamp.is-hot .hot-badge .hb-t{ animation:hbFlick .8s ease-in-out infinite alternate !important; }
-
 
 /* =========================================================
    ການ໌ດໝວດໝູ່ v5 — ຮູບແບນເນີ່ເຕັມຄວາມກວ້າງ + ແຖບລຸ່ມ (ຊື່ໝວດ / ຈຳນວນ / ປຸ່ມ)
@@ -1960,31 +1882,11 @@ html.perf-lite .prod-card > .prod-stamp.is-hot .hot-badge .hb-t{ animation:hbFli
   .cat-cta svg{ display:none; }
 }
 
-
 /* =========================================================
    ສິນຄ້າທີ່ແນະນຳ + ປຸ່ມຫົວໃຈປັກໝຸດ (category.html)
    ========================================================= */
-.rec-head{ display:flex; align-items:center; gap:8px; padding:6px 20px 0; scroll-margin-top:96px; }
-.rec-head svg{ width:18px; height:18px; fill:var(--t-red,#ff1427); stroke:var(--t-red,#ff1427); stroke-width:1.5; stroke-linejoin:round; filter:drop-shadow(0 0 6px rgba(var(--t-rgb,255,20,39),.6)); flex-shrink:0; }
-.rec-head span{ font-size:16px; font-weight:800; color:#fff; }
-.rec-head::after{ content:""; flex:1; height:1px; background:linear-gradient(90deg,rgba(var(--t-rgb,255,0,1),.5),transparent); }
 
-.fav-btn{
-  position:absolute; top:8px; left:8px; z-index:6;
-  width:32px; height:32px; padding:0; border-radius:50%;
-  display:flex; align-items:center; justify-content:center; cursor:pointer;
-  color:#fff; background:rgba(0,0,0,.5); border:1px solid rgba(255,255,255,.2);
-  -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px);
-  -webkit-tap-highlight-color:transparent;
-  transition:background .25s ease, border-color .25s ease, color .25s ease, transform .15s ease;
-}
-.fav-btn:active{ transform:scale(.9); }
-.fav-btn svg{ width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
-.fav-btn.is-on{ color:var(--t-red,#ff2a3c); background:rgba(var(--t-rgb,255,0,1),.18); border-color:rgba(var(--t-rgb,255,60,70),.75); }
-.fav-btn.is-on svg{ fill:currentColor; animation:fav-pop .38s cubic-bezier(.22,1,.36,1); }
 @keyframes fav-pop{ 0%{ transform:scale(.55); } 60%{ transform:scale(1.3); } 100%{ transform:scale(1); } }
-.prod-card.is-fav{ border-color:rgba(var(--t-rgb,255,50,60),.4); }
-html.perf-lite .fav-btn.is-on svg{ animation:none; }
 
 /* ການ໌ດໝວດໝູ່ປັບຂະໜາດຕາມຮູບເອງ — ກວ້າງ = ເຕັມກອບໜ້າຈໍ (ບໍ່ເກີນຂອບ), ສູງ = ຕາມສັດສ່ວນຮູບຈິງ (ຂະຫຍາຍຂຶ້ນ/ລົງໄດ້)
    ຕອນຍັງໂຫຼດຮູບບໍ່ແລ້ວ ຈະຈອງພື້ນທີ່ຕາມສັດສ່ວນ 757:265 ກ່ອນ ເພື່ອບໍ່ໃຫ້ໜ້າກະຕຸກ */
@@ -1994,53 +1896,15 @@ html.perf-lite .fav-btn.is-on svg{ animation:none; }
 .cat-banner.fit-img .cat-banner-media img{ width:100%; max-width:100%; height:auto; aspect-ratio:auto 757/265; object-fit:contain; display:block; }
 
 /* ປ້າຍ "ສິນຄ້າທີ່ແນະນຳ" + ຫົວໃຈ (ແບບ pill) ສຳລັບສິນຄ້າທີ່ຊື້ເກີນ 2 ຄັ້ງ */
-.fav-btn{ width:auto; height:28px; padding:0 10px 0 8px; border-radius:999px; gap:5px; font:700 10.5px/1 inherit; font-family:inherit; white-space:nowrap; }
-.fav-btn svg{ width:14px; height:14px; }
-.fav-btn span{ font-size:10.5px; font-weight:700; letter-spacing:0; }
 
 /* ===== ການ໌ດສິນຄ້າ: ຄວາມສູງປັບອັດຕະໂນມັດຕາມເນື້ອຫາ, ຄວາມກວ້າງຄົງທີ່ (ຍືດໄດ້ແຕ່ຂຶ້ນ-ລົງ) ===== */
 .prod-grid{ grid-template-columns:repeat(2, minmax(0, 1fr)); align-items:start; }
-.prod-card.grid-card{ min-width:0; max-width:100%; height:auto; align-self:start; }
-.prod-card.grid-card .prod-body{ min-width:0; }
-.prod-card.grid-card .prod-name{
-  white-space:normal; overflow:visible; text-overflow:clip;
-  overflow-wrap:anywhere; word-break:break-word; min-width:0;
-}
-.prod-card.grid-card .prod-status{ white-space:normal; overflow-wrap:anywhere; min-width:0; }
-.prod-card.grid-card .prod-row{ min-width:0; }
 
 /* ===== ການ໌ດສິນຄ້າ: ເສັ້ນຕັດລະຫວ່າງຮູບກັບເນື້ອຫາ -> ຈາງ/ເບລີ ແບບການ໌ດໝວດໝູ່ ===== */
-.prod-card.grid-card .prod-media{ box-shadow:none; }
-.prod-card.grid-card .prod-media img.prod-img{
-  border:0;
-  -webkit-mask-image:linear-gradient(to bottom, #000 55%, transparent 100%);
-  mask-image:linear-gradient(to bottom, #000 55%, transparent 100%);
-}
 
 /* ===== v2: ຮູບສິນຄ້າສູງອັດຕະໂນມັດຕາມສັດສ່ວນຮູບ (ກວ້າງຄົງທີ່) + ລຶບເສັ້ນຕັດລະຫວ່າງຮູບກັບເນື້ອຫາ ===== */
-.prod-card.grid-card .prod-media{
-  min-height:110px;
-  -webkit-mask-image:linear-gradient(to bottom, #000 70%, transparent 100%);
-  mask-image:linear-gradient(to bottom, #000 70%, transparent 100%);
-}
-.prod-card.grid-card .prod-media:has(> img.prod-img){
-  aspect-ratio:auto; display:block; background:none; box-shadow:none;
-}
-.prod-card.grid-card .prod-media img.prod-img{
-  display:block; width:100%; height:auto; max-width:100%;
-  -webkit-mask-image:none; mask-image:none;
-}
-.prod-card.grid-card .prod-body{ margin-top:0; }
-
 
 /* ປ້າຍຫົວໃຈ — ສິນຄ້າທີ່ແອດມິນປັກໝຸດ (ບໍ່ກົດໄດ້) */
-.admin-pin-badge{
-  position:absolute; top:8px; left:8px; z-index:6; height:28px; padding:0 10px 0 8px; border-radius:999px;
-  display:flex; align-items:center; gap:5px; color:var(--t-red,#ff2a3c); background:rgba(var(--t-rgb,255,0,1),.18);
-  border:1px solid rgba(var(--t-rgb,255,60,70),.75); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px);
-  font-size:10.5px; font-weight:700; line-height:1; white-space:nowrap; pointer-events:none;
-}
-.admin-pin-badge svg{ width:14px; height:14px; fill:currentColor; }
 
 /* ສະຫຼັບໂໝດເຕີມເງິນ: ແອດມິນຢືນຢັນ / ອັດຕະໂນມັດ */
 .topup-mode{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 6px}

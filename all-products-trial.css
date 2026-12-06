@@ -144,3 +144,7 @@
 .apc-btn:disabled{ background:var(--apc-off-bg); color:var(--apc-dim); text-shadow:none; cursor:default; filter:none; }
 
 @media (prefers-reduced-motion:reduce){ .apc.prod-card, .apc-nm{ transition:none; } }
+
+/* ---------- หน้าหมวดหมู่: ใช้การ์ดดีไซน์เดียวกับหน้าหลัก แต่จัดเป็นตาราง 2 คอลัมน์ (มือถือ) ---------- */
+.prod-grid.ap-grid{ margin:0; align-items:stretch; }
+.prod-grid.ap-grid > .apc{ width:auto; min-width:0; cursor:pointer; }

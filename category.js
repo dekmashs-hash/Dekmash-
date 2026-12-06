@@ -52,9 +52,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const GEAR_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 13.5a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.04 1.56V19.5a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 8.96 17.85a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1.04H2.5a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.15 6.99a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H8.6a1.7 1.7 0 0 0 1.04-1.56V.5a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.04 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V6.6a1.7 1.7 0 0 0 1.56 1.04h.09a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.56 1.04Z"/></svg>`;
   const WRENCH_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L2 19l3 3 7.3-7.3a4 4 0 0 0 5.4-5.4l-2.8 2.8-2-2Z"/></svg>`;
   const LOCK_SVG = `<svg class="soldout-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>`;
-  // ໝາຍເຫດ: stroke ໃຊ້ currentColor (ບໍ່ hardcode #fff ອີກຕໍ່ໄປ) ເພື່ອໃຫ້ໄອຄອນປ່ຽນສີ
-  // ຕາມ .buy-btn ອັດຕະໂນມັດ — ດຳຕອນປົກກະຕິ (ພື້ນຫຼັງແດງ), ເທົາຕອນ disabled
-  const CART_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>`;
   // ໄອຄອນເປວໄຟ ໃຊ້ໃນປ້າຍ "ຂາຍແລ້ວ" — SVG ລ້ວນ, ບໍ່ໃຊ້ emoji
   const FLAME_SVG = `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c1 3-2 4-2 7a3 3 0 0 0 6 0c2 2 3 4 3 6.5A7 7 0 1 1 8 15.5c0-2 1-3 2-4.5.5 1 1.5 1.5 2 1 1-1 0-2.5-1-4.5C10 5.5 11 3.5 12 2Z"/></svg>`;
 
@@ -114,39 +111,10 @@ document.addEventListener('DOMContentLoaded', () => {
     return mediaHTML(product);
   }
 
-  function statusHTML(product, stock, state) {
-    if (state === 'paused') {
-      return `<div class="prod-status out">ຄັງ ${stock.toLocaleString('en-US')}</div>`;
-    }
-    if (state === 'soldout') {
-      return `<div class="prod-status out">ຄັງ 0</div>`;
-    }
-    return `<div class="prod-status">ເຫຼືອ ${stock.toLocaleString('en-US')} ອັນ</div>`;
-  }
-
   function buyLabel(state) {
     if (state === 'paused') return 'ກຳລັງປັບປຸງ';
     if (state === 'soldout') return 'ສິນຄ້າໝົດ';
-    return 'ຊື້ເລີຍ';
-  }
-
-  const UP_ARROW_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V6M6 11l6-6 6 6"/></svg>`;
-  const X_CIRCLE_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M5.5 5.5l13 13"/></svg>`;
-
-  function buyIconHTML(state) {
-    if (state === 'paused') return UP_ARROW_SVG;
-    if (state === 'soldout') return X_CIRCLE_SVG;
-    return CART_SVG;
-  }
-
-  function priceHTML(product) {
-    const price = window.StorefrontData.productDisplayPrice(product, resellerInfo);
-    if (price === null) return `<div class="prod-price todo">₭ 0</div>`;
-    const pp = window.StorefrontData.productPromo(product, resellerInfo);
-    if (pp) return window.StorefrontData.promoPriceHTML(pp);
-    const tag = resellerInfo.isReseller ? '<span class="prod-price-reseller-tag">ຕົວແທນ</span>' : '';
-    const priceClass = resellerInfo.isReseller ? 'prod-price is-reseller-glow' : 'prod-price';
-    return `<div class="${priceClass}">${window.StorefrontData.formatKip(price)}${tag}</div>`;
+    return 'ລາຍລະອຽດ';
   }
 
   // ຫາສິນຄ້າທີ່ "ຂາຍດີສຸດ" ໃນລາຍການທີ່ກຳລັງໂຊວ໌ (soldCount ສູງສຸດ ແລະ ຕ້ອງ > 0 ຈຶ່ງຈະຕິດປ້າຍ) —
@@ -161,120 +129,13 @@ document.addEventListener('DOMContentLoaded', () => {
     return topId;
   }
 
-  function soldTagHTML(product) {
-    const count = Number(product.soldCount) || 0;
-    if (count <= 0) return '';
-    return `<div class="prod-sold-tag">${FLAME_SVG}ຂາຍແລ້ວ ${count.toLocaleString('en-US')} ອັນ</div>`;
-  }
-
-  // ---------- ປັກໝຸດສິນຄ້າ (ຫົວໃຈ) — ເກັບໃນເຄື່ອງລູກຄ້າເອງ (localStorage), ໃໝ່ສຸດຢູ່ໜ້າສຸດ ----------
-  const FAV_KEY = 'fav_products_v1';
-  const HEART_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`;
-  function loadFavs() {
-    try {
-      const arr = JSON.parse(localStorage.getItem(FAV_KEY) || '[]');
-      return Array.isArray(arr) ? arr.map(String) : [];
-    } catch (e) { return []; }
-  }
-  function saveFavs(arr) {
-    try { localStorage.setItem(FAV_KEY, JSON.stringify(arr.slice(0, 200))); } catch (e) { /* ເກັບບໍ່ໄດ້ກໍປ່ອຍຜ່ານ */ }
-  }
-  let favs = loadFavs();
-
-  // ສິນຄ້າທີ່ລູກຄ້າຄົນນີ້ "ຊື້ເກີນ 2 ຄັ້ງ" (ຄືຊື້ 3 ຄັ້ງຂຶ້ນໄປ) = ສິນຄ້າທີ່ແນະນຳ -> ຈຶ່ງມີຫົວໃຈໃຫ້ຕິກປັກໝຸດ
-  // ນັບຈາກປະຫວັດການສັ່ງຊື້ຈິງ (GET /api/orders/history) ຖ້າຍັງບໍ່ໄດ້ login ຫຼືດຶງບໍ່ໄດ້ = ບໍ່ມີປ້າຍ/ຫົວໃຈ
-  const REC_MIN_BUYS = 3;
-  const BATCH_WINDOW_MS = 90 * 1000; // ຊື້ຫຼາຍຈຳນວນໃນການກົດ "ຊື້ເລີຍ" ຄັ້ງດຽວ (ຫຼາຍແຖວໃກ້ກັນ) ນັບເປັນ 1 ຄັ້ງ — ຄືກັນກັບໜ້າ orders.js
-  let recNames = new Set();
-  const isRec = (p) => recNames.has(String(p.name || ''));
-  async function fetchRecommendedNames() {
-    try {
-      const res = await fetch('/api/orders/history', { cache: 'no-store' });
-      if (!res.ok) return new Set();
-      const data = await res.json().catch(() => ({}));
-      if (!data || !data.ok) return new Set();
-      const count = {};
-      const lastAt = {};
-      (data.items || []).forEach((r) => {
-        if (r.status && r.status !== 'completed') return;
-        const name = String(r.product_name || '');
-        if (!name) return;
-        const t = new Date(r.created_at).getTime();
-        if (!(name in lastAt) || Math.abs(lastAt[name] - t) > BATCH_WINDOW_MS) count[name] = (count[name] || 0) + 1;
-        lastAt[name] = t;
-      });
-      return new Set(Object.keys(count).filter((n) => count[n] >= REC_MIN_BUYS));
-    } catch (e) { return new Set(); }
-  }
-  const isFav = (id) => favs.includes(String(id));
-  function toggleFav(id) {
-    id = String(id);
-    favs = isFav(id) ? favs.filter((x) => x !== id) : [id, ...favs];
-    saveFavs(favs);
-    return isFav(id);
-  }
-  // ---------- ປັບສີພື້ນການ໌ດໃຫ້ເຂົ້າກັບຮູບສິນຄ້າອັດຕະໂນມັດ ----------
-  // ສຸ່ມສີເສັ້ນລຸ່ມຂອງຮູບ (canvas) -> ເຮັດໃຫ້ມືດລົງພໍດີ -> ໃສ່ເປັນພື້ນການ໌ດ ຮູບຈຶ່ງຄ່ອຍໆຈາງເຂົ້າພື້ນສີດຽວກັນ
-  // ຖ້າເຊີບເວີຮູບບໍ່ອະນຸຍາດ CORS ຈະອ່ານສີບໍ່ໄດ້ -> ປ່ອຍພື້ນດຳເດີມ (ບໍ່ກະທົບການສະແດງຮູບ)
-  const tintCache = new Map();
-  function sampleEdgeColor(url) {
-    if (tintCache.has(url)) return tintCache.get(url);
-    const p = new Promise((resolve) => {
-      const im = new Image();
-      im.crossOrigin = 'anonymous';
-      im.onload = () => {
-        try {
-          const w = im.naturalWidth, h = im.naturalHeight;
-          if (!w || !h) return resolve(null);
-          const c = document.createElement('canvas');
-          c.width = 24; c.height = 6;
-          const ctx = c.getContext('2d', { willReadFrequently: true });
-          ctx.drawImage(im, 0, Math.floor(h * 0.82), w, Math.max(1, Math.floor(h * 0.18)), 0, 0, 24, 6);
-          const d = ctx.getImageData(0, 0, 24, 6).data;
-          let r = 0, g = 0, b = 0, n = 0;
-          for (let i = 0; i < d.length; i += 4) {
-            if (d[i + 3] < 40) continue;
-            r += d[i]; g += d[i + 1]; b += d[i + 2]; n++;
-          }
-          if (!n) return resolve(null);
-          resolve([r / n, g / n, b / n]);
-        } catch (e) { resolve(null); }
-      };
-      im.onerror = () => resolve(null);
-      im.src = url;
-    });
-    tintCache.set(url, p);
-    return p;
-  }
-  function tintCards(root) {
-    root.querySelectorAll('.prod-card[data-pid] img.prod-img').forEach((img) => {
-      const card = img.closest('.prod-card');
-      const url = img.getAttribute('src');
-      if (!card || !url) return;
-      sampleEdgeColor(url).then((rgb) => {
-        if (!rgb) return;
-        // ຮັກສາໂທນມືດ ໃຫ້ຕົວໜັງສືຂາວອ່ານງ່າຍ: ຈຳກັດຄວາມສະຫວ່າງສູງສຸດ ~72
-        const mx = Math.max(rgb[0], rgb[1], rgb[2]) || 1;
-        const k = Math.min(1, 72 / mx);
-        const top = rgb.map((v) => Math.round(v * k));
-        const bot = top.map((v) => Math.round(v * 0.55));
-        card.style.setProperty('--pc-bg', `linear-gradient(180deg, rgb(${top.join(',')}) 0%, rgb(${top.join(',')}) 45%, rgb(${bot.join(',')}) 100%)`);
-        card.style.setProperty('--pc-bd', `rgba(${Math.min(255, top[0] * 2 + 20)},${Math.min(255, top[1] * 2 + 20)},${Math.min(255, top[2] * 2 + 20)},.28)`);
-      });
-    });
-  }
-
-  // ສິນຄ້າທີ່ປັກໝຸດຂຶ້ນກ່ອນ (ອັນທີ່ກົດຫຼ້າສຸດຢູ່ເທິງສຸດ) ແລ້ວຕາມດ້ວຍສິນຄ້າທີ່ເຫຼືອຕາມລຳດັບເດີມ
-  // ແອດມິນປັກໝຸດ (ຕິກຫົວໃຈໃນຫ້ອງແອດມິນ) ຂຶ້ນເທິງສຸດກ່ອນທຸກຢ່າງ — ລຳດັບຕາມທີ່ server ສົ່ງມາ (ໃໝ່ສຸດກ່ອນ)
+  // ລຳດັບສິນຄ້າ: ແອດມິນປັກໝຸດ (featured) ຂຶ້ນກ່ອນ -> ຂາຍດີ (soldCount ຫຼາຍ) -> ສະຕັອກຫຼາຍ -> ລຳດັບເດີມ
   const isAdminPinned = (p) => !!p.featured;
-  const isPinned = (p) => isAdminPinned(p) || (isFav(p.id) && isRec(p));
-  function orderByFavs(products) {
+  function orderProducts(products) {
     const adminPinned = products.filter(isAdminPinned);
-    const pinned = favs.map((id) => products.find((p) => String(p.id) === id)).filter((p) => p && isRec(p) && !isAdminPinned(p));
-    // ສິນຄ້າທີ່ເຫຼືອ: ຂາຍດີ (soldCount ຫຼາຍ) ຢູ່ເທິງສຸດ -> ຖ້າຂາຍເທົ່າກັນ ໃຫ້ສິນຄ້າທີ່ມີສະຕັອກຫຼາຍກວ່າມາກ່ອນ -> ຖ້າຍັງເທົ່າກັນ ຮັກສາລຳດັບເດີມ
     const rest = products
       .map((p, i) => ({ p, i }))
-      .filter((x) => !isPinned(x.p))
+      .filter((x) => !isAdminPinned(x.p))
       .sort((a, b) => {
         const sa = Number(a.p.soldCount) || 0;
         const sb = Number(b.p.soldCount) || 0;
@@ -285,14 +146,30 @@ document.addEventListener('DOMContentLoaded', () => {
         return a.i - b.i;
       })
       .map((x) => x.p);
-    return [...adminPinned, ...pinned, ...rest];
+    return [...adminPinned, ...rest];
   }
-  // ປ້າຍ "ສິນຄ້າທີ່ແນະນຳ" + ຫົວໃຈ — ສະແດງສະເພາະສິນຄ້າທີ່ຊື້ເກີນ 2 ຄັ້ງ
-  function favBtnHTML(product) {
-    if (isAdminPinned(product)) return `<div class="admin-pin-badge" aria-label="ສິນຄ້າປັກໝຸດ">${HEART_SVG}<span>ແນະນຳ</span></div>`;
-    if (!isRec(product)) return '';
-    const on = isFav(product.id);
-    return `<button type="button" class="fav-btn${on ? ' is-on' : ''}" data-fav="${escapeHtml(product.id)}" aria-pressed="${on}" aria-label="ສິນຄ້າທີ່ແນະນຳ — ປັກໝຸດ">${HEART_SVG}<span>ສິນຄ້າທີ່ແນະນຳ</span></button>`;
+
+
+  // ===== การ์ดสินค้าดีไซน์ใหม่ (เหมือนหน้าหลัก "สินค้าทั้งหมด" / all-products-trial.js) =====
+  const CHEV_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>`;
+  const nfmt = (v) => Number(v || 0).toLocaleString('en-US');
+
+  function newPriceHTML(product) {
+    const SD = window.StorefrontData;
+    const price = SD.productDisplayPrice(product, resellerInfo);
+    if (price === null) return `<b>₭ 0</b>`;
+    const pp = SD.productPromo(product, resellerInfo);
+    if (pp) return `<b>${SD.formatKip(pp.newPrice)}</b><s class="apc-old">${SD.formatKip(pp.oldPrice)}</s>`;
+    const from = product.duration_enabled ? '<small>ເລີ່ມ</small>' : '';
+    const tag = resellerInfo.isReseller ? '<span class="apc-tag">ຕົວແທນ</span>' : '';
+    return `${from}<b>${SD.formatKip(price)}</b>${tag}`;
+  }
+
+  function saleChipHTML(product) {
+    const pp = window.StorefrontData.productPromo(product, resellerInfo);
+    if (!pp) return '';
+    const txt = pp.pct >= 1 ? `${pp.upTo ? 'ເຖິງ ' : ''}-${pp.pct}%` : pp.label;
+    return `<span class="apc-sale">${escapeHtml(txt)}</span>`;
   }
 
   function cardHTML(product, topSellerId) {
@@ -300,42 +177,32 @@ document.addEventListener('DOMContentLoaded', () => {
     const buyable = window.StorefrontData.isProductBuyable(product);
     const state = stockState(product, stock);
     const mediaClass = state === 'ok' ? 'prod-media' : `prod-media is-${state}`;
-    const isTopSeller = topSellerId && product.id === topSellerId;
-    const cardClass = [
-      'prod-card', 'grid-card',
-      resellerInfo.isReseller ? 'is-reseller' : '',
-      isTopSeller ? 'is-top-seller wb-pc' : '', // wb-pc = ใช้สไตล์ป้าย HOT คร่อมมุมการ์ดเหมือน "สินค้าขายดีประจำสัปดาห์"
-      isPinned(product) ? 'is-fav' : '',
-    ].filter(Boolean).join(' ');
-    const stampHTML = isTopSeller ? `<div class="prod-stamp is-hot"><svg class="hot-badge" viewBox="0 0 124 64" role="img" aria-label="HOT" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="hbG" x1="0" y1="0" x2="0.9" y2="1"><stop offset="0" stop-color="#ffb23a"/><stop offset=".55" stop-color="#ff6a12"/><stop offset="1" stop-color="#e83a00"/></linearGradient><linearGradient id="hbT" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff5a0a"/><stop offset=".6" stop-color="#ff9a1f"/><stop offset="1" stop-color="#ffd24a"/></linearGradient><linearGradient id="hbH" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><g class="hb-flames" fill="url(#hbT)" stroke="#a82600" stroke-width="1.4" stroke-linejoin="round"><path class="hb-t hb-t1" d="M76 18C88 18 96 12 100 2C106 10 104 20 96 26C90 30 84 30 76 30Z"/><path class="hb-t hb-t2" d="M76 26C92 24 104 20 114 14C114 24 110 30 102 34C94 38 86 38 76 38Z"/><path class="hb-t hb-t3" d="M76 34C92 34 106 36 118 42C108 46 100 48 90 49C84 50 80 50 76 50Z"/><path class="hb-t hb-t4" d="M76 42C88 46 96 52 100 62C92 60 86 58 76 54Z"/></g><path d="M8 34C8 22 20 15 36 15H62C80 15 88 22 88 34C88 46 80 53 62 53H36C20 53 8 46 8 34Z" fill="url(#hbG)" stroke="#a82600" stroke-width="1.6" stroke-linejoin="round"/><path d="M14 30C16 21 26 18 40 18H62C50 22 30 22 14 30Z" fill="url(#hbH)"/><text x="48" y="42" text-anchor="middle" font-family="'Lilita One','Arial Black',Impact,sans-serif" font-weight="900" font-style="italic" font-size="27" fill="#3a0d00" fill-opacity=".55" transform="translate(2 2) skewX(-8)">HOT</text><text x="48" y="42" text-anchor="middle" font-family="'Lilita One','Arial Black',Impact,sans-serif" font-weight="900" font-style="italic" font-size="27" fill="#fff" stroke="#fff" stroke-width=".6" transform="skewX(-8)">HOT</text></svg></div>` : '';
+    const isTopSeller = !!topSellerId && product.id === topSellerId;
+    const cardClass = ['prod-card', 'apc', state === 'ok' ? '' : `is-${state}`, isTopSeller ? 'is-top-seller' : ''].filter(Boolean).join(' ');
+    const sold = Number(product.soldCount) || 0;
+    const name = escapeHtml(product.name || '');
     return `
-      <article class="${cardClass}" data-pid="${escapeHtml(product.id)}">
-        ${favBtnHTML(product)}
-        ${stampHTML}
-        ${window.StorefrontData.promoBadgeHTML(window.StorefrontData.productPromo(product, resellerInfo))}
-        <div class="${mediaClass}">
-          ${mediaBodyHTML(product, state, product.id)}
-        </div>
-        <div class="prod-body">
- <div class="prod-name" title="${escapeHtml(product.name || '')}">${escapeHtml(product.name || 'ໃສ່ຊື່ສິນຄ້າ')}</div>
- <div class="prod-row">${priceHTML(product)}${statusHTML(product, stock, state)}</div>
- <button type="button" class="buy-btn" ${buyable ? '' : 'disabled'}>
- ${buyIconHTML(state)}
- ${buyLabel(state)}
- </button>
- ${soldTagHTML(product)}
- </div>
- </article>`;
+      <article class="${cardClass}" data-pid="${escapeHtml(product.id)}" data-beam-skip>
+        ${isTopSeller ? `<span class="apc-badge">${FLAME_SVG}ຍອດນິຍົມ</span>` : ''}
+        ${saleChipHTML(product)}
+        <div class="${mediaClass}">${mediaBodyHTML(product, state, product.id)}</div>
+        <div class="apc-nm" title="${name}">${name}</div>
+        <div class="apc-dv"></div>
+        <div class="apc-pr">${newPriceHTML(product)}</div>
+        <div class="apc-st"><span>ຄົງເຫຼືອ <em>${nfmt(stock)}</em></span><i></i><span>ຂາຍແລ້ວ <span class="dm">${nfmt(sold)}</span></span></div>
+        <button type="button" class="apc-btn" ${buyable ? '' : 'disabled'}>${buyLabel(state)}${state === 'ok' ? CHEV_SVG : ''}</button>
+      </article>`;
   }
 
   // ກົດ "ຊື້ເລີຍ" -> ໄປໜ້າ product.html ເພື່ອເລືອກໄລຍະເວລາ/ຈຳນວນ ແລະ ຢືນຢັນສັ່ງຊື້ຢູ່ນັ້ນ
   // (ການສັ່ງຊື້ຈິງ + POST /api/orders/create ຄຸມຢູ່ product.js ແທນ)
   function wireBuyButtons(products) {
-    grid.querySelectorAll('.prod-card[data-pid] .buy-btn:not([disabled])').forEach((btn) => {
-      const card = btn.closest('.prod-card[data-pid]');
-      const pid = card ? card.dataset.pid : null;
-      btn.addEventListener('click', () => {
-        window.location.href = `product.html?pid=${encodeURIComponent(pid)}&cat=${encodeURIComponent(catIndex)}`;
+    grid.querySelectorAll('.prod-card[data-pid]').forEach((card) => {
+      const btn = card.querySelector('.apc-btn');
+      if (btn && btn.disabled) return;
+      card.style.cursor = 'pointer';
+      card.addEventListener('click', () => {
+        window.location.href = `product.html?pid=${encodeURIComponent(card.dataset.pid)}&cat=${encodeURIComponent(catIndex)}`;
       });
     });
   }
@@ -346,7 +213,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const q = searchInput.value.trim().toLowerCase();
       let visibleCount = 0;
       grid.querySelectorAll('.prod-card').forEach((card) => {
-        const name = card.querySelector('.prod-name')?.textContent.toLowerCase() || '';
+        const name = card.querySelector('.apc-nm')?.textContent.toLowerCase() || '';
         const match = name.includes(q);
         card.style.display = match ? '' : 'none';
         if (match) visibleCount++;
@@ -468,54 +335,15 @@ document.addEventListener('DOMContentLoaded', () => {
         document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
       })();
 
-      // ສ້າງກຣິດໃໝ່ (ສິນຄ້າປັກໝຸດຂຶ້ນກ່ອນ) + ຄົງຄ່າຄົ້ນຫາທີ່ພິມຄ້າງໄວ້
-      const recHead = document.querySelector('#rec-head');
+      // ສ້າງກຣິດໃໝ່ (ສິນຄ້າທີ່ແອດມິນປັກໝຸດຂຶ້ນກ່ອນ) + ຄົງຄ່າຄົ້ນຫາທີ່ພິມຄ້າງໄວ້
       function renderGrid() {
-        if (recHead) recHead.style.display = products.some(isPinned) ? '' : 'none';
-        grid.innerHTML = sortProducts(orderByFavs(products)).map((p) => cardHTML(p, topSellerId)).join('');
+        grid.innerHTML = sortProducts(orderProducts(products)).map((p) => cardHTML(p, topSellerId)).join('');
         if (emptyEl) emptyEl.style.display = 'none';
         wireBuyButtons(products);
-        tintCards(grid);
         if (searchInput && searchInput.value.trim()) searchInput.dispatchEvent(new Event('input'));
       }
       renderGrid();
       wireSearch(products);
-
-      // ດຶງປະຫວັດການຊື້ມາຫາສິນຄ້າທີ່ຊື້ເກີນ 2 ຄັ້ງ ແລ້ວວາດໃໝ່ (ບໍ່ບລັອກການສະແດງສິນຄ້າຄັ້ງທຳອິດ)
-      fetchRecommendedNames().then((names) => {
-        if (!names.size) return;
-        recNames = names;
-        renderGrid();
-      });
-
-      // ກົດຫົວໃຈ -> ສິນຄ້າເລື່ອນຂຶ້ນເທິງສຸດ (ກົດອີກຄັ້ງ = ຍົກເລີກປັກໝຸດ)
-      grid.addEventListener('click', (e) => {
-        const btn = e.target.closest('.fav-btn');
-        if (!btn) return;
-        e.preventDefault();
-        e.stopPropagation();
-        const before = {};
-        grid.querySelectorAll('.prod-card[data-pid]').forEach((c) => { before[c.dataset.pid] = c.getBoundingClientRect(); });
-        const nowOn = toggleFav(btn.dataset.fav);
-        renderGrid();
-        const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-          || document.documentElement.classList.contains('perf-lite');
-        if (!calm) {
-          grid.querySelectorAll('.prod-card[data-pid]').forEach((c) => {
-            const b = before[c.dataset.pid];
-            if (!b || !c.animate) return;
-            const a = c.getBoundingClientRect();
-            const dx = b.left - a.left, dy = b.top - a.top;
-            if (!dx && !dy) return;
-            c.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }],
-              { duration: 420, easing: 'cubic-bezier(.22,1,.36,1)' });
-          });
-        }
-        if (nowOn) {
-          const head = document.querySelector('#rec-head');
-          if (head && head.getBoundingClientRect().top < 0) head.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
-        }
-      });
 
       // ---- ຍິງເຊັກລາຄາຕົວແທນຕໍ່ (ບໍ່ບລັອກການເຣນເດີຄັ້ງທຳອິດ) ຖ້າເປັນຕົວແທນຄ່ອຍເຣນເດີການ໌ດໃໝ່ ----
       window.StorefrontData.fetchResellerInfo().then((info) => {

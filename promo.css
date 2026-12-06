@@ -43,8 +43,7 @@
 /* กัน CSS รูปสินค้า (opacity/fade ของ svg ใน .prod-media) มากระทบป้าย */
 .prod-card .prod-promo-badge svg{ opacity:1 !important; }
 /* การ์ดที่มีป้ายลดราคา: ขยับปุ่มหัวใจ/ป้ายแนะนำที่อยู่มุมซ้ายบนเหมือนกัน ให้ไม่ทับริบบิ้น */
-.prod-card:has(> .prod-promo-badge) > .fav-btn,
-.prod-card:has(> .prod-promo-badge) > .admin-pin-badge{ left:62px; }
+
 @media (prefers-reduced-motion:reduce){ .prod-promo-badge .ppb-in::after{ animation:none; display:none; } }
 html.perf-lite .prod-promo-badge .ppb-in::after{ animation:none; display:none; }
 

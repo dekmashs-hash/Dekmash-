@@ -108,7 +108,7 @@
 /* ---------- เอฟเฟกต์เมาส์ชี้ (เฉพาะอุปกรณ์ที่มีเมาส์/ทัชแพด) ---------- */
 @media (hover:hover) and (pointer:fine){
   .cat-item, .prod-card, .why-card, .stat-card, .oh-item, .th-item{ transition:transform .25s ease, box-shadow .25s ease, border-color .25s ease; }
-  .cat-item.cat-in-view:hover, .prod-card.grid-card:hover{ transform:translateY(-4px); }
+  .cat-item.cat-in-view:hover{ transform:translateY(-4px); }
   .cta, .hdr-btn, .sm-item, .sm-topup{ cursor:pointer; }
   .cta:hover{ transform:translateY(-1px); }
   .hdr-btn:hover{ filter:brightness(1.25); }

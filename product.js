@@ -620,10 +620,16 @@ document.addEventListener('DOMContentLoaded', () => {
         breadcrumbCatSep.classList.remove('u-hidden');
       }
 
-      if (product.image_url) {
-        prodImg.src = product.image_url;
+      // รูปหัวหน้า: ต้องถอดคลาส u-hidden ออกด้วย (body.product-page .u-hidden เป็น !important จึงซ่อนรูปตลอดถ้าไม่ถอด)
+      // ไม่มีรูปสินค้า -> ใช้โลโก้ร้านแทน
+      const heroLogo = (window.StorefrontData.storeLogoUrl && window.StorefrontData.storeLogoUrl()) || '';
+      const heroSrc = product.image_url || heroLogo;
+      if (heroSrc) {
+        prodImg.src = heroSrc;
         prodImg.alt = product.name || '';
-        fitHeroImage(product.image_url); // ตัดขอบดำ/ขอบว่างรอบรูปออก ให้รูปเต็มการ์ด
+        if (product.image_url) fitHeroImage(product.image_url); // ตัดขอบดำ/ขอบว่างรอบรูปออก ให้รูปเต็มการ์ด
+        else prodImg.classList.add('is-logo-fallback');
+        prodImg.classList.remove('u-hidden');
         prodImg.style.display = 'block';
         prodImgPlaceholder.style.display = 'none';
       }
