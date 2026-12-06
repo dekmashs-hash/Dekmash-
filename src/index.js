@@ -202,6 +202,9 @@ async function route(request, env, ctx) {
     if (url.pathname === '/api/public/recent-purchases') {
       return withEdgeCache(request, ctx, 45, () => handleRecentPurchases(request, env));
     }
+    if (url.pathname === '/api/public/activity-feed') {
+      return withEdgeCache(request, ctx, 45, () => handleActivityFeed(request, env));
+    }
     if (url.pathname === '/api/public/weekly-best-sellers') {
       return withEdgeCache(request, ctx, 120, () => handleWeeklyBestSellers(request, env));
     }
@@ -2301,6 +2304,130 @@ async function handlePublicStorefront(request, env, opts) {
        ຈຶ່ງເອົາ local-part ຂອງອີເມວ (ກ່ອນ @) ມາປິດບັງບາງສ່ວນ (3 ໂຕທຳອິດ + ***) ກ່ອນສົ່ງອອກ
        ໄປ browser (ບໍ່ສົ່ງອີເມວເຕັມອອກໄປເດັດຂາດ, ນີ້ເປັນ public endpoint ບໍ່ຕ້ອງ login ອ່ານໄດ້)
    ເປັນ public/GET ອย่างเดียว (ไม่ต้อง login) เพราะเป็นข้อมูลโชว์หน้าร้านทั่วไปเหมือน storefront */
+/* ---------- 6b-1) GET /api/public/activity-feed ----------
+   index.html -> activity-feed.js ใช้แสดงการ์ด "ເຕີມສະຕ໋ອກລ່າສຸດ" + "ລາຍການສັ່ງຊື້ລ່າສຸດ"
+   - ເຕີມສະຕ໋ອກ: ເອົາຈາກຕາຕະລາງ product_codes (ແຕ່ລະແຖວ = ສະຕ໋ອກ 1 ຊິ້ນ ທີ່ແອດມິນເພີ່ມ)
+     ຈັດກຸ່ມແຖວທີ່ເປັນສິນຄ້າ/ໄລຍະເວລາດຽວກັນ ແລະ ເພີ່ມຫ່າງກັນບໍ່ເກີນ 30 ນາທີ ເປັນ 1 ຄັ້ງ (ຈຳນວນ = ຈຳນວນຊິ້ນ)
+   - ສັ່ງຊື້: orders status = completed ລ່າສຸດ; ຜູ້ຊື້+ສິນຄ້າ+ໄລຍະເວລາດຽວກັນ ຫ່າງກັນບໍ່ເກີນ 2 ນາທີ ລວມເປັນ x ຈຳນວນ
+   - ບໍ່ສົ່ງລະຫັດສິນຄ້າຈິງ ແລະ ປິດບັງອີເມວຜູ້ຊື້ (ສະແດງ 2 ຕົວທຳອິດ + ****) */
+async function handleActivityFeed(request, env) {
+  if (request.method !== 'GET') return json({ error: 'Method not allowed' }, 405);
+  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
+    return json({ error: 'Worker ຍັງບໍ່ໄດ້ຕັ້ງຄ່າ SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY' }, 500);
+  }
+
+  const STOCK_MAX = 10;
+  const ORDER_MAX = 10;
+  const STOCK_GAP_MS = 30 * 60 * 1000;
+  const ORDER_GAP_MS = 2 * 60 * 1000;
+
+  function maskBuyer(email) {
+    const local = String(email || '').split('@')[0] || '';
+    if (!local) return null;
+    return local.slice(0, 2) + '****';
+  }
+
+  try {
+    const [codeRows, orderRows, products, durations] = await Promise.all([
+      supabaseSelect(env, 'product_codes', {
+        select: 'product_id,duration_id,created_at',
+        order: 'created_at.desc',
+        limit: '600',
+      }),
+      supabaseSelect(env, 'orders', {
+        select: 'product_id,product_name,duration_id,duration_label,user_email,created_at',
+        status: 'eq.completed',
+        order: 'created_at.desc',
+        limit: '80',
+      }),
+      supabaseSelect(env, 'products', { select: 'id,name,image_url,archived' }),
+      supabaseSelect(env, 'product_durations', { select: 'id,label' }),
+    ]);
+
+    const productById = new Map((products || []).map((p) => [p.id, p]));
+    const durationLabelById = new Map((durations || []).map((d) => [d.id, d.label]));
+
+    // ---- ເຕີມສະຕ໋ອກ ----
+    const batches = [];
+    const openByKey = new Map(); // key -> batch ທີ່ຍັງຮັບແຖວເພີ່ມໄດ້
+    (codeRows || []).forEach((row) => {
+      const p = productById.get(row.product_id);
+      if (!p || p.archived) return;
+      const t = new Date(row.created_at).getTime();
+      if (Number.isNaN(t)) return;
+      const key = row.product_id + '|' + (row.duration_id || '');
+      const cur = openByKey.get(key);
+      if (cur && cur.oldest - t <= STOCK_GAP_MS) {
+        cur.qty += 1;
+        cur.oldest = t;
+        return;
+      }
+      const batch = {
+        productName: p.name,
+        durationLabel: (row.duration_id && durationLabelById.get(row.duration_id)) || null,
+        image: p.image_url || null,
+        qty: 1,
+        at: row.created_at,
+        oldest: t,
+      };
+      openByKey.set(key, batch);
+      batches.push(batch);
+    });
+    const stock = batches.slice(0, STOCK_MAX).map((b) => ({
+      productName: b.productName,
+      durationLabel: b.durationLabel,
+      image: b.image,
+      qty: b.qty,
+      at: b.at,
+    }));
+
+    // ---- ສັ່ງຊື້ ----
+    const grouped = [];
+    (orderRows || []).forEach((o) => {
+      const t = new Date(o.created_at).getTime();
+      if (Number.isNaN(t)) return;
+      const last = grouped[grouped.length - 1];
+      if (
+        last &&
+        last.user === o.user_email &&
+        last.pid === o.product_id &&
+        (last.did || '') === (o.duration_id || '') &&
+        last.oldest - t <= ORDER_GAP_MS
+      ) {
+        last.qty += 1;
+        last.oldest = t;
+        return;
+      }
+      const p = productById.get(o.product_id);
+      grouped.push({
+        user: o.user_email,
+        pid: o.product_id,
+        did: o.duration_id,
+        productName: o.product_name || (p && p.name) || 'ສິນຄ້າ',
+        durationLabel: o.duration_label || null,
+        image: (p && p.image_url) || null,
+        buyer: maskBuyer(o.user_email),
+        qty: 1,
+        at: o.created_at,
+        oldest: t,
+      });
+    });
+    const orders = grouped.slice(0, ORDER_MAX).map((g) => ({
+      productName: g.productName,
+      durationLabel: g.durationLabel,
+      image: g.image,
+      buyer: g.buyer,
+      qty: g.qty,
+      at: g.at,
+    }));
+
+    return json({ ok: true, stock, orders });
+  } catch (err) {
+    console.error('handleActivityFeed failed:', err);
+    return json({ error: 'ດຶງຂໍ້ມູນເຕີມສະຕ໋ອກ/ສັ່ງຊື້ລ່າສຸດບໍ່ສຳເລັດ' }, 502);
+  }
+}
+
 async function handleRecentPurchases(request, env) {
   if (request.method !== 'GET') return json({ error: 'Method not allowed' }, 405);
   if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
