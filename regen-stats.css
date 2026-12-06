@@ -1,0 +1,17 @@
+/* regen-stats.css — แถบสถิติ 4 การ์ด (2×2) ดีไซน์ใหม่ สีตามธีมเว็บ (แดง/ดำ · ธีมสว่างเปลี่ยนตามอัตโนมัติ) */
+.rg-stats{--h:62px;--pady:7px;--vgap:2px;--padx:9px;--rad:10px;--gap:9px;--lab:13.5px;--num:23px;--unit:12px;--chip:21px;--wmsz:62px;
+  --st-card:var(--card,#0a0a0a);--st-line:rgba(var(--t-rgb,255,0,1),.2);--st-ink:var(--text,#fff);--st-mut:var(--text-dim,#a0a0a6);--st-red:var(--red,#ff0001);--st-chipbg:rgba(var(--t-rgb,255,0,1),.14)}
+:root[data-theme="light"] .rg-stats{--st-card:#fff;--st-ink:#1c1f2e;--st-mut:#5c5c66;--st-red:var(--t-red,#e00001);--st-chipbg:#ffeaea}
+.rg-stats.stats{display:grid!important;grid-template-columns:1fr 1fr!important;gap:var(--gap)!important;padding:0 10px!important;margin:14px 0 0!important}
+.rg-stats .stat-card.rg-stat{position:relative!important;overflow:hidden!important;display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:stretch!important;gap:0!important;
+  height:var(--h)!important;min-height:0!important;padding:var(--pady) var(--padx)!important;background:var(--st-card)!important;border:1px solid var(--st-line)!important;border-radius:var(--rad)!important;box-shadow:none!important;transform:none!important}
+.rg-stats .stat-card.rg-stat::before,.rg-stats .stat-card.rg-stat::after{display:none!important}
+.rg-stats .stat-card canvas{display:none!important}
+.rg-stats .rg-st-h{position:relative;z-index:1;display:flex;align-items:center;gap:9px;line-height:1}
+.rg-stats .rg-st-chip{width:var(--chip);height:var(--chip);flex:none;border-radius:calc(var(--chip)*.33);background:var(--st-chipbg);color:var(--st-red);display:grid;place-items:center}
+.rg-stats .rg-st-chip svg{width:62%;height:62%}
+.rg-stats .stat-label{margin:0!important;font-size:var(--lab)!important;font-weight:400!important;color:var(--st-mut)!important;text-shadow:none!important;line-height:1!important}
+.rg-stats .stat-value{position:relative;z-index:1;margin:var(--vgap) 0 0!important;display:flex!important;align-items:baseline;gap:6px;font-size:var(--num)!important;font-weight:500!important;line-height:1.1!important;letter-spacing:-.3px;background:none!important;-webkit-text-fill-color:var(--st-red)!important;color:var(--st-red)!important;font-variant-numeric:tabular-nums;text-shadow:none!important}
+.rg-stats .stat-value .unit{font-size:var(--unit)!important;font-weight:400!important;-webkit-text-fill-color:var(--st-mut)!important;color:var(--st-mut)!important}
+.rg-stats .rg-st-wm{position:absolute;right:-9px;bottom:-12px;width:var(--wmsz);height:var(--wmsz);color:var(--st-red);opacity:.1;pointer-events:none}
+.rg-stats .rg-st-wm svg{width:100%;height:100%}
