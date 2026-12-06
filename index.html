@@ -33,6 +33,7 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500&family=Anton&display=swap" rel="stylesheet"/>
 <link href="regen-home.css?v=6" rel="stylesheet"/>
 <link href="regen-stats.css?v=1" rel="stylesheet"/>
+<link href="activity-feed.css?v=1" rel="stylesheet"/>
 </head>
 <body>
 <div class="shell">
@@ -87,17 +88,17 @@
 <div class="rg-st-wm"><svg fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12.2 2.8 2.8L16.5 9"/></svg></div>
 </div>
 </div>
-<!-- Recent purchases -->
-<section class="section">
-<div class="section-title">
-<svg fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 24 24"><path d="M20 7L12 3 4 7l8 4 8-4Z"></path><path d="M4 7v10l8 4 8-4V7"></path></svg>
-      ສິນຄ້າທີ່ຊື້ລ່າສຸດ
-    </div>
-<div class="en u-caption-faint">Recent Purchases</div>
-<!-- ແຖບ carousel ຖືກສ້າງ/ອັບເດດໂດຍ recent-purchases.js ຈາກຂໍ້ມູນຈິງ
-         (GET /api/public/recent-purchases) — ຖ້າຍັງບໍ່ມີການສັ່ງຊື້ຈິງເລີຍ ທັງ section ນີ້ຈະຖືກເຊື່ອງ -->
-<div class="rp-carousel u-hidden" id="rpCarousel">
-<div class="rp-track" id="rpTrack"></div>
+<!-- เติมสต็อกล่าสุด + รายการสั่งซื้อล่าสุด (activity-feed.js · GET /api/public/activity-feed) — ถ้ายังไม่มีข้อมูลจริงจะซ่อนทั้งการ์ด -->
+<section class="section af-wrap" hidden>
+<div class="af" id="afRoot">
+<div class="af-sec s" hidden>
+<div class="af-hd"><i></i><h2>ເຕີມສະຕ໋ອກລ່າສຸດ</h2><span class="af-pill"><b></b>UPDATE</span></div>
+<div id="afStock"><div class="af-win"><div class="af-track"></div></div></div>
+</div>
+<div class="af-sec o" hidden>
+<div class="af-hd"><i></i><h2>ລາຍການສັ່ງຊື້ລ່າສຸດ</h2><span class="af-pill"><b></b>LIVE</span></div>
+<div id="afOrders"><div class="af-win"><div class="af-track"></div></div></div>
+</div>
 </div>
 </section>
 <!-- Weekly best sellers: ສະແດງ 2 ການ໌ດ ເລື່ອນໄປຊ້າຍແລ້ວການ໌ດໃໝ່ເຂົ້າມາ ວົນຕໍ່ເນື່ອງ
@@ -199,7 +200,7 @@
 <script src="minigame-home.js"></script>
 <script src="prod-card-beam.js?v=2"></script>
 <script src="prod-press-fx.js?v=10"></script>
-<script src="recent-purchases.js"></script>
+<script src="activity-feed.js?v=1"></script>
 <script src="weekly-best.js?v=20261025a"></script>
 <script src="promo-popup.js"></script>
 <script src="tabbar-close-fx.js?v=20261004b"></script>

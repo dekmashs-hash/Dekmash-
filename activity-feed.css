@@ -1,0 +1,40 @@
+/* activity-feed.css — การ์ด "ເຕີມສະຕ໋ອກລ່າສຸດ" + "ລາຍການສັ່ງຊື້ລ່າສຸດ" (ແຖວເລື່ອນຂຶ້ນເປັນ ticker)
+   ຄ່າຂະໜາດຢູ່ທີ່ .af (ປັບໄດ້) · ສີໃຊ້ຕົວແປຣທີມເວັບ (ດຳ/ແດງ) · ທີມສະຫວ່າງປ່ຽນຕາມອັດຕະໂນມັດ */
+.af{--pw:100%;--prad:9px;--sx:16px;--sy:9px;--hdh:35px;--hdgap:9px;--ttl:17px;--rh:41px;--rgap:8px;--rrad:7px;--rpx:14px;--ig:6px;--nm:12.5px;--sm:12px;--ic:27px;--pill:12.5px;
+  --af-card:var(--card,#0a0a0a);--af-line:rgba(var(--t-rgb,255,0,1),.2);--af-row:rgba(255,255,255,.035);--af-ink:var(--text,#fff);--af-mut:var(--text-dim,#a0a0a6);--af-dim:#7b7b82;--af-red:var(--red,#ff0001);--af-redbg:rgba(var(--t-rgb,255,0,1),.12);--af-redln:rgba(var(--t-rgb,255,0,1),.45);
+  width:var(--pw);margin:0 auto;background:var(--af-card);border:1px solid var(--af-line);border-radius:var(--prad);overflow:hidden;color:var(--af-ink)}
+:root[data-theme="light"] .af{--af-card:#fff;--af-row:#f5f5f7;--af-ink:#1c1f2e;--af-mut:#5c5c66;--af-dim:#8a8a93;--af-red:var(--t-red,#e00001);--af-line:rgba(var(--t-rgb,255,0,1),.22)}
+.af *{box-sizing:border-box}
+.af-sec{padding:var(--sy) var(--sx)}
+.af-sec+.af-sec{border-top:1px solid var(--af-line)}
+.af-hd{display:flex;align-items:center;gap:11px;height:var(--hdh);padding-bottom:12px;margin-bottom:var(--hdgap);border-bottom:1px solid var(--af-line);box-sizing:content-box}
+.af-hd i{width:4px;height:24px;border-radius:3px;background:var(--af-red);flex:none}
+.af-sec.o .af-hd i{background:var(--af-dim)}
+.af-hd h2{flex:1;min-width:0;margin:0;font-size:var(--ttl);font-weight:400;color:var(--af-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:none;-webkit-text-fill-color:currentColor}
+.af-pill{display:inline-flex;align-items:center;gap:8px;padding:7px 13px 7px 11px;border-radius:14px;font-size:var(--pill);letter-spacing:.4px;line-height:1;border:1px solid var(--af-redln);background:var(--af-redbg);color:var(--af-red);flex:none}
+.af-pill b{width:8px;height:8px;border-radius:50%;background:currentColor;animation:afBl 1.8s ease-in-out infinite}
+.af-sec.o .af-pill{border-color:rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:var(--af-mut)}
+.af-sec.o .af-pill b{background:var(--af-red)}
+:root[data-theme="light"] .af-sec.o .af-pill{border-color:#dcdcde;background:#f1f1f2}
+@keyframes afBl{50%{opacity:.3}}
+/* หน้าต่าง ticker: สูง = 3 แถว */
+.af-win{position:relative;overflow:hidden;height:calc(var(--rh)*3 + var(--rgap)*2)}
+.af-win.static{height:auto}
+.af-track{display:grid;gap:var(--rgap);will-change:transform;transform:translateY(0)}
+.af-track.go{transition:transform .55s cubic-bezier(.4,0,.2,1);transform:translateY(calc(-1*(var(--rh) + var(--rgap))))}
+.af-it{display:flex;align-items:center;gap:var(--ig);height:var(--rh);padding:0 var(--rpx);background:var(--af-row);border:1px solid var(--af-line);border-radius:var(--rrad);white-space:nowrap;overflow:hidden;transition:opacity .45s ease}
+.af-track .af-it:nth-child(4){opacity:0}
+.af-track.go .af-it:nth-child(1){opacity:0}
+.af-track.go .af-it:nth-child(4){opacity:1}
+.af-ic{width:var(--ic);height:var(--ic);flex:none;border-radius:calc(var(--rrad) - 1px);overflow:hidden;background:rgba(255,255,255,.06);display:grid;place-items:center;color:var(--af-red);margin-right:calc(var(--ig)*.5)}
+.af-ic img{width:100%;height:100%;object-fit:cover;display:block}
+.af-ic svg{width:60%;height:60%}
+.af-nm{font-size:var(--nm);color:var(--af-ink);min-width:0;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto}
+.af-lb{font-size:var(--sm);color:var(--af-mut);flex:none}
+.af-pl{font-size:calc(var(--sm) + 1px);font-weight:600;color:var(--af-red);flex:none}
+.af-us{font-size:var(--nm);color:var(--af-mut);flex:none}
+.af-bu{font-size:calc(var(--sm) + .5px);color:var(--af-mut);flex:none}
+.af-qt{font-size:calc(var(--sm) + .5px);color:var(--af-dim);flex:none}
+.af-tm{margin-left:auto;font-size:var(--sm);color:var(--af-mut);flex:none;padding-left:6px}
+.af-wrap{margin:0 0 4px}
+.af-wrap[hidden],.af-sec[hidden]{display:none!important}
