@@ -103,6 +103,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // หาสินค้าที่ "ขายดีสุด" ในรายการที่กำลังโชว์ (soldCount สูงสุด และต้อง > 0 จึงจะติดป้าย "ຍອດນິຍົມ")
   // คิดแยกต่อหมวด ไม่ใช่ทั้งร้าน ถ้ายอดขายเป็น 0 หมดจะไม่มีใครติดป้าย
+  // เกณฑ์สินค้ายอดนิยม: ขายแล้วมากกว่า 40 ชิ้น -> ติดป้าย "ຍອດນິຍົມ" ทันที (ปรับเลขนี้ได้)
+  const POPULAR_MIN_SOLD = 40;
+
   function findTopSellerId(products) {
     let topId = null;
     let topCount = 0;
@@ -125,7 +128,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const buyable = SD.isProductBuyable(product);
     const state = stockState(product, stock);
     const mediaClass = state === 'ok' ? 'prod-media' : `prod-media is-${state}`;
-    const isTopSeller = !!topSellerId && product.id === topSellerId;
+    const isTopSeller = (Number(product.soldCount) || 0) > POPULAR_MIN_SOLD; // ขายเกิน 40 ชิ้น = ຍອດນິຍົມ ทันที (ทุกชิ้นที่ถึงเกณฑ์ ไม่ใช่แค่อันดับ 1)
     const cardClass = ['prod-card', 'apc', state === 'ok' ? '' : `is-${state}`, isTopSeller ? 'is-top-seller' : ''].filter(Boolean).join(' ');
     const sold = Number(product.soldCount) || 0;
     const name = escapeHtml(product.name || '');
