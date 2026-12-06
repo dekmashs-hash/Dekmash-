@@ -189,12 +189,13 @@
 
   /* ---------- อนุภาค ---------- */
   var MAX_SNOW = 0, MAX_RAIN = 0, snow = [], rain = [], streaks = [], splashes = [];
-  var SNOW_SCALE = 0.36; // ขนาดเกล็ดหิมะ (เล็กลงอีก) — ปรับเลขนี้ถ้าอยากใหญ่/เล็กกว่านี้
+  var SNOW_SCALE = 0.95; // ขนาดเกล็ดหิมะ — มีแค่ไม่กี่เม็ด เลยทำให้ใหญ่พอเห็นชัด ปรับเลขนี้ถ้าอยากใหญ่/เล็กกว่านี้
+  var SNOW_COUNT = 4;    // จำนวนเกล็ดหิมะที่ตกอยู่บนจอพร้อมกัน (3-4 อัน) — ปรับเลขนี้ถ้าอยากเพิ่ม/ลด
   var FRONT_SNOW_Z = 0.78, FRONT_RAIN_Z = 0.88; // เฉพาะเม็ดที่ "ใกล้กล้อง" เท่านั้นที่ลอยอยู่หน้าเนื้อหา
 
   function initSnow(f, i, n) {
-    f.z = rand(); f.th = i / n;
-    f.x = rand() * W; f.y = rand() * H;
+    f.z = 0.45 + rand() * 0.55; f.th = i / n; // z ไม่ต่ำเกินไป ให้ทุกเม็ดเห็นเป็นดาวหิมะชัดๆ
+    f.x = ((i + rand()) / n) * W; f.y = rand() * H; // กระจายห่างกันทั่วความกว้างจอ
     f.ph = rand() * 6.283; f.sw = 8 + rand() * 18;
     f.r = 0.8 + f.z * f.z * 3.2 + f.z * 0.6;
     f.ty = (rand() * 3) | 0; f.rot = rand() * 6.283; f.sp = (rand() - 0.5) * 1.4;
@@ -238,7 +239,7 @@
     allocCanvases();
     var sx = first ? 1 : W / ow, sy = (first || sameW) ? 1 : H / oh;
     var area = W * H;
-    MAX_SNOW = Math.round(clamp(area / 6000, 30, 120));
+    MAX_SNOW = SNOW_COUNT;
     MAX_RAIN = 0; // ไม่มีฝนแล้ว
     var i, j, f, d;
     // เก็บเกล็ด/เม็ดฝนเดิมไว้ แค่ย้ายตำแหน่งตามสัดส่วน -> ไม่หายวับแล้วโผล่ใหม่ตอนปรับขนาด
@@ -303,7 +304,7 @@
     for (var i = 0; i < nS; i++) {
       var f = snow[i];
       if (f.front !== front) continue;
-      var fade = clamp((sAmt - f.th * q) * 6, 0, 1);
+      var fade = clamp(sAmt * 6, 0, 1); // เม็ดน้อย: ไม่ให้เม็ดไหนจางหายตามความแรงหิมะ
       if (fade <= 0) continue;
       var near = f.z > 0.82;
       var twk = 0.78 + 0.22 * Math.sin(time * 2.2 + f.ph * 3);
@@ -414,7 +415,7 @@
     // ----- หิมะ: อัปเดตตำแหน่งครั้งเดียว แล้ววาดแยกชั้นหลัง/หน้า -----
     var sAmt = clamp(S.snow * (0.9 + 0.2 * pulse), 0, 1) * (reduce ? 0.4 : 1);
     if (sAmt > 0.01) {
-      var nS = Math.floor(MAX_SNOW * q);
+      var nS = snow.length; // เม็ดน้อยอยู่แล้ว ไม่ต้องลดตามคุณภาพ
       for (var i = 0; i < nS; i++) {
         var f = snow[i];
         var zz = 0.35 + f.z;
