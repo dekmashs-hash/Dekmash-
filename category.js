@@ -393,7 +393,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!chips) return;
         const cats = (data.categories || []).filter((c) => c && c.name);
         const all = (data.products || []).length;
-        chips.innerHTML = `<a class="cat-chip" href="index.html#categories">ທັງໝົດ (${all})</a>` + cats.map((c) => {
+        chips.innerHTML = `<a class="cat-chip" href="categories.html">ທັງໝົດ (${all})</a>` + cats.map((c) => {
           const n = window.StorefrontData.productsByCategoryName(data, c.name).length;
           const on = c.index === catIndex;
           return `<a class="cat-chip${on ? ' on' : ''}" href="category.html?cat=${encodeURIComponent(c.index)}"${on ? ' aria-current="page"' : ''}>${escapeHtml(c.name)} (${n})</a>`;

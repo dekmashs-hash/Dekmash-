@@ -49,7 +49,7 @@
   /* ---------- รายการเมนู (แก้ข้อความ/ลิงก์ได้ที่นี่) ---------- */
   var MAIN = [
     { key: 'home',   label: 'ໜ້າຫຼັກ',        href: 'index.html',            icon: I.home },
-    { key: 'shop',   label: 'ສິນຄ້າທັງໝົດ',   href: 'index.html#categories', icon: I.grid, chev: true },
+    { key: 'shop',   label: 'ສິນຄ້າທັງໝົດ',   href: 'categories.html', icon: I.grid, chev: true },
     { key: 'rank',   label: 'ຈັດອັນດັບ',      href: 'leaderboard.html',      icon: I.chart, chev: true },
     { key: 'topup',  label: 'ເຕີມເງິນ',       icon: I.wallet, expand: [
         { label: 'ເຕີມເງິນຜ່ານ BCEL One', href: 'topup.html' },
@@ -82,7 +82,7 @@
     var page = (location.pathname.split('/').pop() || '').replace(/\.html$/i, '').toLowerCase();
     switch (page) {
       case '': case 'index': case 'index-trial': return location.hash === '#categories' ? 'shop' : 'home';
-      case 'category': case 'product': return 'shop';
+      case 'category': case 'categories': case 'product': return 'shop';
       case 'leaderboard': return 'rank';
       case 'topup': return 'topup';
       case 'orders': return 'orders';

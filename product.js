@@ -603,11 +603,15 @@ document.addEventListener('DOMContentLoaded', () => {
         ? window.StorefrontData.categoryByIndex(data, Number(catIndexParam))
         : null;
       const breadcrumbCatName = (categoryFromIndex && categoryFromIndex.name) || String(product.category || '').split('|')[0].trim() || '';
+      // ถ้าเข้าหน้านี้โดยไม่มี ?cat= (เช่นมาจากหน้าแรก) ให้หาเลขหมวดจากชื่อหมวดของสินค้าเอง
+      // เพื่อให้ปุ่มย้อนกลับพาไปหน้าหมวด (เช่น Ad & iOS) ก่อนเสมอ
+      const matchedCat = (data.categories || []).find((c) => c && c.name && c.name === breadcrumbCatName);
+      const resolvedCatIndex = catIndexParam || (matchedCat ? String(matchedCat.index) : '');
       if (breadcrumbCatName && breadcrumbCatLink && breadcrumbCatSep) {
         breadcrumbCatLink.textContent = breadcrumbCatName;
-        breadcrumbCatLink.href = catIndexParam
-          ? `category.html?cat=${encodeURIComponent(catIndexParam)}`
-          : 'index.html#categories';
+        breadcrumbCatLink.href = resolvedCatIndex
+          ? `category.html?cat=${encodeURIComponent(resolvedCatIndex)}`
+          : 'categories.html';
         breadcrumbCatLink.style.display = '';
         breadcrumbCatSep.style.display = '';
         breadcrumbCatLink.classList.remove('u-hidden');
@@ -639,7 +643,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       // ໝາຍເຫດ: ຄ່າກັບໄປ — ຖ້າມາຈາກ category.html?cat=N ໃຫ້ກັບໄປໝວດນັ້ນເລີຍ ບໍ່ແມ່ນໜ້າຫຼັກ
-      const backCat = params.get('cat');
+      const backCat = resolvedCatIndex;
       if (backCat) backLink.href = `category.html?cat=${encodeURIComponent(backCat)}`;
 
       if (product.duration_enabled) {

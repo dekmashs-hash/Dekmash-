@@ -1,0 +1,14 @@
+/* notice-bar.css — แถบประกาศใต้ header (ข้อความวิ่งแนวนอน) ใช้ร่วมกับ notice-bar.js
+   แก้ข้อความที่ notice-bar.js (ตัวแปร NOTICE_TEXT) */
+header.trial-hdr.has-notice{ height:90px !important; padding-bottom:34px !important; }
+.hdr-notice{
+  position:absolute; left:0; right:0; bottom:0; height:34px; overflow:hidden;
+  border-top:1px solid var(--card-border,#1e1e1e); border-radius:0 0 17px 17px;
+  display:flex; align-items:center; color:var(--text,#fff); font-size:13px; pointer-events:none;
+}
+.nb-track{ display:flex; align-items:center; width:max-content; animation:nb-run 22s linear infinite; will-change:transform; }
+.nb-item{ display:inline-flex; align-items:center; gap:12px; padding:0 22px; white-space:nowrap; }
+.nb-item svg{ width:16px; height:16px; flex:none; color:var(--text-faint,#888); }
+@keyframes nb-run{ from{ transform:translateX(0); } to{ transform:translateX(-50%); } }
+@media (prefers-reduced-motion:reduce){ .nb-track{ animation:none; } .nb-item:nth-child(n+2){ display:none; } }
+body.has-notice .shell > .page-nav{ margin-top:34px; }

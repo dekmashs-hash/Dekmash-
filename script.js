@@ -214,7 +214,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const TB_TABS = [
     { key: 'admin',   label: 'ແອດມິນ', short: 'ແອດມິນ',          href: 'admin.html',          adminOnly: true,
       icon: TB_ICON('<path d="M12 2 3 7v6c0 5 4 9 9 9s9-4 9-9V7l-9-5Z"/><path d="m9 12 2 2 4-4"/>') },
-    { key: 'shop',    label: 'ຮ້ານຄ້າ', short: 'ຮ້ານຄ້າ',          href: 'index.html#categories',
+    { key: 'shop',    label: 'ຮ້ານຄ້າ', short: 'ຮ້ານຄ້າ',          href: 'categories.html',
       icon: TB_ICON('<path d="M20 7L12 3 4 7l8 4 8-4Z"/><path d="M4 7v10l8 4 8-4V7"/>') },
     { key: 'reseller', label: 'ຕົວແທນ', short: 'ຕົວແທນ',          href: 'reseller.html',
       icon: TB_ICON('<line x1="19" y1="5" x2="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/>') },
@@ -233,7 +233,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function tbCurrentKey() {
     const page = (location.pathname.split('/').pop() || '').replace(/\.html$/i, '').toLowerCase();
     switch (page) {
-      case '': case 'index': case 'category': case 'product': return 'shop';
+      case '': case 'index': case 'category': case 'categories': case 'product': return 'shop';
       case 'admin': return 'admin';
       case 'reseller': return 'reseller';
       case 'topup': return 'topup';

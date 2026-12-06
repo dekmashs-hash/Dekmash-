@@ -141,3 +141,7 @@ body.category-page .cat-tools .search-box input{ min-width:0; }
 .sort-opt.on{ background:rgba(255,255,255,.07); color:var(--text-dim); }
 :root[data-theme="light"] .sort-opt.on{ background:rgba(0,0,0,.06); }
 body.category-page .cat-tools-rule{ height:1px; margin:16px 16px 0; background:var(--card-border); }
+
+/* ---- หน้า "เลือกหมวดหมู่สินค้า" (categories.html) ---- */
+body.categories-page .cat-stack{ padding:14px 16px 6px; margin:0; gap:14px; }
+body.categories-page .empty-state{ display:none; }
