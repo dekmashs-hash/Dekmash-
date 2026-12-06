@@ -1,15 +1,146 @@
 /* all-products-trial.css — แถว "สินค้าทั้งหมด" แยกตามหมวดหมู่ (เลื่อนซ้าย-ขวา 2 การ์ด/หน้าจอ)
-   ตัวการ์ดใช้สไตล์ .prod-card เดิมของเว็บ (style.css) — ไฟล์นี้จัดเฉพาะแถวและหัวหมวด */
+   v3: ดีไซน์ใหม่ตามไฟล์จำลอง — หัวหมวด (ไอคอน + ชื่อ + เส้น + "ເບິ່ງທັງໝົດ") และการ์ด .apc
+   สีทั้งหมดผูกกับตัวแปรธีมเว็บ (--t-red / --t-rgb ที่ตั้งจากห้องแอดมิน) + ธีมสว่าง (data-theme="light")
+   การ์ดยังมีคลาส .prod-card/.prod-media จึงต้องใช้ .apc.prod-card ทับสไตล์เดิมใน style.css (แสงวิ่ง, hover ขยาย ฯลฯ) */
+
 .ap-section{ margin-top:8px; }
-.ap-cat{ margin:0 0 22px; }
-.ap-cat-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px; }
-.ap-cat-name{ font-size:16px; font-weight:700; color:var(--text); min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; display:flex; align-items:center; gap:8px; }
-.ap-cat-name::before{ content:""; width:4px; height:16px; border-radius:2px; background:var(--red); flex-shrink:0; }
-.ap-more{ font-size:12.5px; color:var(--red); text-decoration:none; font-weight:600; flex-shrink:0; }
+
+/* ---------- ตัวแปรสี (มืด = ค่าเริ่มต้น, สว่าง = data-theme="light") ---------- */
+.ap-cat{
+  --apc-card:var(--card,#0a0a0a);
+  --apc-ink:var(--text,#fff);
+  --apc-mut:var(--text-dim,#a0a0a6);
+  --apc-dim:var(--text-faint,#777);
+  --apc-acc:var(--t-red,var(--red,#ff0001));
+  --apc-acc-deep:var(--t-red-deep,var(--red-deep,#990001));
+  --apc-acc-lt:var(--t-red-light,#ff6a5e);
+  --apc-line:rgba(var(--t-rgb,255,0,1),.2);
+  --apc-line2:rgba(var(--t-rgb,255,0,1),.32);
+  --apc-accbg:rgba(var(--t-rgb,255,0,1),.12);
+  --apc-div:rgba(255,255,255,.08);
+  --apc-sep:rgba(255,255,255,.16);
+  --apc-media:#0a0a0c;
+  --apc-off-bg:rgba(255,255,255,.08);
+  margin:0 0 26px;
+}
+:root[data-theme="light"] .ap-cat{
+  --apc-card:#fff; --apc-ink:#1c1f2e; --apc-mut:#5c5c66; --apc-dim:#8a8a93;
+  --apc-acc:var(--t-red,#e00001);
+  --apc-div:#ececef; --apc-sep:#d6d6da; --apc-media:#ececf0; --apc-off-bg:#f1f1f2;
+}
+
+/* ---------- หัวหมวด ---------- */
+.ap-cat-head{ display:flex; align-items:center; min-height:28px; }
+.ap-h-ico{
+  width:28px; height:28px; flex:none; display:grid; place-items:center;
+  border:1px solid var(--apc-line2); border-radius:8px; background:var(--apc-accbg); color:var(--apc-acc);
+}
+.ap-h-ico svg{ width:16px; height:16px; }
+.ap-h-ttl{
+  margin-left:8px; min-width:0; flex:0 1 auto; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  font-size:17.5px; font-weight:600; line-height:1.3; color:var(--apc-ink);
+}
+.ap-h-rule{
+  flex:1 1 20px; height:1px; margin:0 13px 0 15px; min-width:20px;
+  background:linear-gradient(90deg,rgba(var(--t-rgb,255,0,1),.45),rgba(var(--t-rgb,255,0,1),0));
+}
+.ap-h-all{
+  display:inline-flex; align-items:center; gap:6px; flex:none; white-space:nowrap;
+  font-size:15px; color:var(--apc-mut); text-decoration:none; -webkit-tap-highlight-color:transparent;
+}
+.ap-h-all svg{ width:12px; height:12px; }
+.ap-h-all:active{ color:var(--apc-acc); }
+
+/* ---------- แถวการ์ด (เลื่อนซ้าย-ขวา) ---------- */
 .ap-row{
-  display:flex; gap:12px; overflow-x:auto; overflow-y:hidden; padding:14px 0 10px; margin-top:-8px;
+  display:flex; gap:13px; overflow-x:auto; overflow-y:hidden; padding:14px 0 10px; margin-top:12px;
   scroll-snap-type:x mandatory; -webkit-overflow-scrolling:touch; overscroll-behavior-x:contain; scrollbar-width:none;
 }
 .ap-row::-webkit-scrollbar{ display:none; }
-.ap-row > .prod-card.wb-pc{ flex:0 0 calc((100% - 12px) / 2); min-width:0; width:auto; scroll-snap-align:start; cursor:pointer; }
+.ap-row > .apc{ flex:0 0 calc((100% - 13px) / 2); min-width:0; width:auto; scroll-snap-align:start; cursor:pointer; }
 .ap-empty{ padding:6px 0; font-size:13px; color:var(--text-faint); }
+
+/* ---------- การ์ดสินค้า ---------- */
+.apc.prod-card{
+  position:relative; display:flex; flex-direction:column; padding:7px 0 9px;
+  background:var(--apc-card); border:1px solid var(--apc-line); border-radius:14px;
+  overflow:visible; contain:none; box-shadow:none; transform:none; color:var(--apc-ink);
+  font-family:inherit; -webkit-tap-highlight-color:transparent;
+  transition:border-color .2s ease, transform .15s ease;
+}
+/* ปิดแสงวิ่งรอบขอบ + เอฟเฟกต์ hover ขยายของการ์ดเดิม */
+.apc.prod-card::before{ content:none; display:none; animation:none; }
+.apc.prod-card:hover, .apc.prod-card.is-hot{ transform:none; box-shadow:none; border-color:var(--apc-line2); }
+.apc.prod-card:active{ transform:scale(.985); }
+.apc.prod-card.is-top-seller{ border-color:var(--apc-line2); box-shadow:none; }
+
+/* ป้าย "ຍອດນິຍົມ" คร่อมขอบบนซ้าย */
+.apc-badge{
+  position:absolute; left:7px; top:-8px; z-index:4; height:16px; padding:0 9px 0 6px; isolation:isolate;
+  display:inline-flex; align-items:center; gap:3px; color:#fff; font-size:11px; line-height:1;
+  letter-spacing:.3px; white-space:nowrap; pointer-events:none;
+}
+.apc-badge::before{
+  content:""; position:absolute; inset:0; z-index:-1; border-radius:8px; transform:skewX(-8deg);
+  background:linear-gradient(180deg,var(--apc-acc-lt) 0%,var(--apc-acc) 55%,var(--apc-acc-deep) 100%);
+  border:1px solid rgba(255,255,255,.38);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 0 8px rgba(var(--t-rgb,255,0,1),.35);
+}
+.apc-badge svg{ width:9px; height:11px; }
+
+/* ป้ายลดราคามุมขวาบนของรูป */
+.apc-sale{
+  position:absolute; top:14px; right:14px; z-index:4; height:18px; padding:0 7px; border-radius:9px;
+  background:var(--apc-acc); color:#fff; font-size:11px; font-weight:600; line-height:18px; white-space:nowrap;
+  box-shadow:0 2px 6px rgba(0,0,0,.35); pointer-events:none;
+}
+
+/* รูปสินค้า (จัตุรัส) — สถานะ is-paused / is-soldout ใช้พื้นหลังเดิมจาก style.css */
+.apc.prod-card .prod-media{ margin:0 7px; border-radius:13px; overflow:hidden; aspect-ratio:1; box-shadow:none; }
+.apc.prod-card .prod-media:not(.is-paused):not(.is-soldout){ background:var(--apc-media); }
+.apc.prod-card .prod-media:not(.is-paused):not(.is-soldout)::before,
+.apc.prod-card .prod-media:not(.is-paused):not(.is-soldout)::after{ display:none; }
+.apc.prod-card .prod-media img.prod-img{ display:block; width:100%; height:100%; object-fit:cover; border:0; }
+.apc.prod-card .prod-media img.prod-img.is-logo-fallback{ object-fit:contain; padding:18px; }
+
+.apc-nm{
+  margin:5px 10px 0; font-size:16px; line-height:24px; font-weight:400; color:var(--apc-ink);
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; transition:color .18s ease;
+}
+.apc.prod-card.ppx-on .apc-nm{ color:var(--t-red,#ff1a1a); }
+.apc-dv{ height:1px; margin:6px 11px 0; background:var(--apc-div); }
+
+.apc-pr{
+  margin:4px 10px 0; min-height:28px; display:flex; align-items:baseline; gap:5px;
+  color:var(--apc-mut); white-space:nowrap; overflow:hidden;
+}
+.apc-pr small{ font-size:13px; }
+.apc-pr b{ font-size:19px; font-weight:400; line-height:28px; color:var(--apc-acc); }
+.apc-old{ font-size:12px; color:var(--apc-dim); text-decoration:line-through; }
+.apc-tag{
+  align-self:center; padding:1px 6px; border-radius:6px; font-size:10px; line-height:14px;
+  color:var(--apc-acc); background:var(--apc-accbg); border:1px solid var(--apc-line2);
+}
+
+.apc-st{
+  margin:0 10px 8px; height:18px; display:flex; align-items:center; gap:7px;
+  font-size:12.5px; color:var(--apc-mut); white-space:nowrap; overflow:hidden;
+}
+.apc-st em{ font-style:normal; font-size:14.5px; color:var(--apc-ink); }
+.apc-st i{ width:1px; height:12px; flex:none; background:var(--apc-sep); }
+.apc-st .dm{ color:var(--apc-dim); }
+.apc.is-paused .apc-st em, .apc.is-soldout .apc-st em{ color:var(--apc-mut); }
+
+/* ปุ่ม "ລາຍລະອຽດ" — ไล่สีตามสีธีม เข้ม -> สด -> อ่อน */
+.apc-btn{
+  margin:auto 10px 0; height:40px; padding:0; border:0; border-radius:10px;
+  display:flex; align-items:center; justify-content:center; gap:10px;
+  background:linear-gradient(115deg,var(--apc-acc-deep) 0%,var(--apc-acc) 55%,var(--apc-acc-lt) 100%);
+  color:#fff; font:inherit; font-size:14.5px; cursor:pointer; -webkit-tap-highlight-color:transparent;
+  text-shadow:0 1px 2px rgba(0,0,0,.25);
+}
+.apc-btn svg{ width:12px; height:12px; }
+.apc-btn:active{ filter:brightness(1.12); }
+.apc-btn:disabled{ background:var(--apc-off-bg); color:var(--apc-dim); text-shadow:none; cursor:default; filter:none; }
+
+@media (prefers-reduced-motion:reduce){ .apc.prod-card, .apc-nm{ transition:none; } }
