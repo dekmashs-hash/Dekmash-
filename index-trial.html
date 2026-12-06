@@ -28,6 +28,7 @@
 <link rel="stylesheet" href="login-modal.css?v=1">
 <link href="header-style.css?v=1" rel="stylesheet"/>
 <link href="popular-best.css?v=1" rel="stylesheet"/>
+<link href="cat-pop.css?v=1" rel="stylesheet"/>
 </head>
 <body>
 <div class="shell">
@@ -84,6 +85,23 @@
 </div>
 </div>
 <!-- Why choose us -->
+<!-- Weekly best sellers: ສະແດງ 2 ການ໌ດ ເລື່ອນໄປຊ້າຍແລ້ວການ໌ດໃໝ່ເຂົ້າມາ ວົນຕໍ່ເນື່ອງ
+     ຂໍ້ມູນຈິງຈາກ GET /api/public/weekly-best-sellers (weekly-best.js) — ຖ້າອາທິດນີ້ຍັງບໍ່ມີຍອດຂາຍ ຈະເຊື່ອງທັງ section -->
+<section class="section u-hidden" id="weeklyBestSection">
+<div class="pb" id="wbWrap">
+<div class="pb-hd">
+<span class="pb-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></span>
+<h2 class="pb-ttl">ສິນຄ້າຍອດນິຍົມ</h2>
+<span class="pb-tag">Best Seller</span>
+<div class="pb-nav">
+<button class="pb-nb" id="wbPrev" type="button" aria-label="ກ່ອນໜ້າ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button>
+<div class="pb-dots" id="wbDots"></div>
+<button class="pb-nb" id="wbNext" type="button" aria-label="ຖັດໄປ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>
+</div>
+</div>
+<div class="pb-card" id="wbCard"><div class="pb-slides" id="wbTrack"></div></div>
+</div>
+</section>
 <section class="section">
 <div class="section-title u-mb-16">ເປັນຫຍັງຕ້ອງເລືອກ <span class="cat"> <span class="brand-name-inline"></span></span></div>
 <div class="why-card">
@@ -114,23 +132,7 @@
 <div class="rp-track" id="rpTrack"></div>
 </div>
 </section>
-<!-- Weekly best sellers: ສະແດງ 2 ການ໌ດ ເລື່ອນໄປຊ້າຍແລ້ວການ໌ດໃໝ່ເຂົ້າມາ ວົນຕໍ່ເນື່ອງ
-     ຂໍ້ມູນຈິງຈາກ GET /api/public/weekly-best-sellers (weekly-best.js) — ຖ້າອາທິດນີ້ຍັງບໍ່ມີຍອດຂາຍ ຈະເຊື່ອງທັງ section -->
-<section class="section u-hidden" id="weeklyBestSection">
-<div class="pb" id="wbWrap">
-<div class="pb-hd">
-<span class="pb-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></span>
-<h2 class="pb-ttl">ສິນຄ້າຍອດນິຍົມ</h2>
-<span class="pb-tag">Best Seller</span>
-<div class="pb-nav">
-<button class="pb-nb" id="wbPrev" type="button" aria-label="ກ່ອນໜ້າ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button>
-<div class="pb-dots" id="wbDots"></div>
-<button class="pb-nb" id="wbNext" type="button" aria-label="ຖັດໄປ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>
-</div>
-</div>
-<div class="pb-card" id="wbCard"><div class="pb-slides" id="wbTrack"></div></div>
-</div>
-</section>
+
 <!-- Categories -->
 <section class="section" id="categories">
 <div class="section-title u-mb-16">

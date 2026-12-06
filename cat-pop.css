@@ -1,0 +1,36 @@
+/* cat-pop.css — "ໝວດໝູ່ແນະນຳ" ແບບໃໝ່ (ຫົວຂໍ້ມີກ່ອງໄອຄອນ + ເສັ້ນຈາງ + ເບິ່ງທັງໝົດ / ການ໌ດ: ແບນເນີ + ຊື່ + ຈຳນວນ + ປຸ່ມລູກສອນ)
+   ໂຫຼດເປັນໄຟລ໌ສຸດທ້າຍໃນ <head> · ສີທັງໝົດຕາມຕົວແປຣທີມເວັບ (ດຳ/ແດງ + ທີມສະຫວ່າງ) · ລຶບໄຟລ໌ນີ້ = ກັບເປັນແບບເດີມ */
+:root{--cp-card:var(--card,#0a0a0a);--cp-line:rgba(var(--t-rgb,255,0,1),.2);--cp-line2:rgba(var(--t-rgb,255,0,1),.32);--cp-ink:var(--text,#fff);--cp-mut:var(--text-dim,#a0a0a6);--cp-acc:var(--t-red,#ff5648);--cp-accbg:rgba(var(--t-rgb,255,0,1),.12);--cp-btn:rgba(255,255,255,.07)}
+:root[data-theme="light"]{--cp-card:#fff;--cp-ink:#1c1f2e;--cp-mut:#5c5c66;--cp-acc:var(--t-red,#e00001);--cp-btn:#f1f1f2}
+
+/* ---- ຫົວຂໍ້ ---- */
+:root #categories .section-title{ gap:8px; font-size:17.5px; font-weight:600; line-height:1; letter-spacing:0; color:var(--cp-ink); text-shadow:none; }
+:root #categories .section-title > svg{
+  box-sizing:content-box; width:16px; height:16px; padding:5px; flex:none; border-radius:8px;
+  color:var(--cp-acc); background:var(--cp-accbg); border:1px solid var(--cp-line2); box-shadow:none; filter:none;
+}
+:root #categories .section-title::after{
+  content:""; flex:1 1 auto; min-width:20px; height:1px; margin:0 5px 0 7px;
+  background:linear-gradient(90deg, rgba(var(--t-rgb,255,0,1),.35), transparent); box-shadow:none; filter:none; border-radius:0; order:1;
+}
+:root #categories .sec-all{ order:2; display:inline-flex; align-items:center; gap:6px; flex:none; font-size:15px; font-weight:400; color:var(--cp-mut); text-decoration:none; white-space:nowrap; }
+:root #categories .sec-all svg{ width:12px; height:12px; padding:0; border:0; background:none; box-shadow:none; filter:none; color:currentColor; }
+
+/* ---- ການ໌ດ ---- */
+:root #categories .cat-stack{ gap:17px; }
+:root #categories .cat-stack .cat-item{
+  padding:9px 9px 0; border-radius:14px; background:var(--cp-card); border:1px solid var(--cp-line); box-shadow:none;
+}
+:root #categories .cat-stack .cat-banner{ border-radius:12px; }
+:root #categories .cat-stack .cat-banner-media.has-image{ -webkit-mask-image:none; mask-image:none; }
+:root #categories .cat-stack .cat-banner::before,
+:root #categories .cat-stack .cat-banner::after{ display:none; }
+:root #categories .cat-stack .cat-meta{
+  margin:0; padding:9px 3px 10px 5px; min-height:58px; gap:10px; border:0; border-radius:0; background:none; justify-content:space-between; align-items:center;
+}
+:root #categories .cat-stack .cat-meta::before{ display:none; }
+:root #categories .cat-stack .cat-meta-name{ display:block; margin:0; font-size:18px; font-weight:400; line-height:1.2; color:var(--cp-ink); text-shadow:none; text-transform:none; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+:root #categories .cat-stack .cat-meta-count{ margin-top:6px; font-size:14px; font-weight:400; line-height:1.2; color:var(--cp-mut); }
+:root #categories .cat-stack .cat-go{ width:28px; height:28px; border-radius:9px; flex:none; background:var(--cp-btn); border:0; color:var(--cp-ink); display:grid; place-items:center; }
+:root #categories .cat-stack .cat-go svg{ width:13px; height:13px; }
+:root #categories .cat-stack .cat-item:active .cat-go{ background:var(--cp-acc); color:#fff; }
