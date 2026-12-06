@@ -474,3 +474,69 @@
   }
   if (document.readyState === 'complete') go(); else window.addEventListener('load', go);
 })();
+
+/* =========================================================
+   TAP FX — เอฟเฟกต์ตอนแตะจอ (แตะ 1 ที = เล่น 1 ครั้งตรงจุดที่แตะ)
+   ขีด 8 ซี่เป็นดาว -> โคนขีดวิ่งออก ขีดสั้นลง -> เหลือเป็นวงจุด -> หายไป (~0.38 วิ)
+   ค่าทั้งหมดวัดจากวิดีโอต้นแบบ  สี = สีแดงธีมเว็บ (--red-glow)
+   ปรับได้ที่ตัวแปรด้านล่าง
+   ========================================================= */
+(function () {
+  'use strict';
+  if (window.__tapFx) return; window.__tapFx = 1;
+  var LIFE = 383;     // อายุต่อครั้ง (ms)
+  var R_END = 15;     // รัศมีสุดท้ายที่ขีดกลายเป็นจุด (px)
+  var OUT_GAP = 3.5;  // ตอนเริ่ม ปลายขีดอยู่ที่ R_END - OUT_GAP
+  var LINE = 2;       // ความหนาขีด / ขนาดจุด (px)
+  var ALPHA = 0.9;    // ความทึบ (ธีมดำ+แดง เลยเข้มกว่าเทาในวิดีโอเล็กน้อย)
+  var COLOR = '255,0,1'; // สีแดงธีม (rgb) — ดึงจาก --red-glow ให้อัตโนมัติถ้ามี
+
+  function init() {
+    var cv = document.createElement('canvas');
+    cv.setAttribute('aria-hidden', 'true');
+    cv.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:9998;contain:strict;';
+    document.documentElement.appendChild(cv);
+    var c = cv.getContext('2d'), W = 0, H = 0, bursts = [], raf = 0;
+    function size() {
+      var d = Math.min(window.devicePixelRatio || 1, 2);
+      W = document.documentElement.clientWidth || innerWidth; H = innerHeight;
+      cv.width = W * d; cv.height = H * d; c.setTransform(d, 0, 0, d, 0, 0);
+    }
+    size(); window.addEventListener('resize', size);
+    try { // อ่านสีแดงจากธีม (รองรับ #hex)
+      var v = getComputedStyle(document.documentElement).getPropertyValue('--red-glow').trim();
+      var m = /^#([0-9a-f]{6})$/i.exec(v);
+      if (m) COLOR = parseInt(m[1].slice(0, 2), 16) + ',' + parseInt(m[1].slice(2, 4), 16) + ',' + parseInt(m[1].slice(4, 6), 16);
+    } catch (e) { /* ใช้สีเริ่มต้น */ }
+
+    function loop(now) {
+      c.clearRect(0, 0, W, H);
+      c.strokeStyle = 'rgba(' + COLOR + ',' + ALPHA + ')';
+      c.lineWidth = LINE; c.lineCap = 'round';
+      var alive = [];
+      for (var i = 0; i < bursts.length; i++) {
+        var b = bursts[i], t = now - b.t0;
+        if (t >= LIFE) continue;
+        alive.push(b);
+        var s = t / 1000;
+        var inn = R_END * (1 - Math.exp(-8.4 * s));       // โคนขีดวิ่งออกจากกลาง
+        var out = R_END - OUT_GAP * Math.exp(-16.8 * s);  // ปลายขีดขยายแล้วนิ่งที่ R_END
+        c.beginPath();
+        for (var k = 0; k < 8; k++) {
+          var a = k * Math.PI / 4, cs = Math.cos(a), sn = Math.sin(a);
+          c.moveTo(b.x + cs * inn, b.y + sn * inn); c.lineTo(b.x + cs * out, b.y + sn * out);
+        }
+        c.stroke();
+      }
+      bursts = alive;
+      raf = bursts.length ? requestAnimationFrame(loop) : 0;
+      if (!raf) c.clearRect(0, 0, W, H);
+    }
+    document.addEventListener('pointerdown', function (e) {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      bursts.push({ x: e.clientX, y: e.clientY, t0: performance.now() });
+      if (!raf) raf = requestAnimationFrame(loop);
+    }, { passive: true, capture: true });
+  }
+  if (document.body) init(); else document.addEventListener('DOMContentLoaded', init);
+})();
