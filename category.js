@@ -256,7 +256,19 @@ document.addEventListener('DOMContentLoaded', () => {
         if (hCount) hCount.textContent = products.length + ' ລາຍການ';
         if (descEl && !descEl.textContent.trim()) descEl.textContent = 'ພົບ ' + products.length + ' ລາຍການໃນໝວດໝູ່ນີ້';
         const heroSrc = category.image; // รูปปกของหมวดนั้น (ตั้งในห้องแอดมิน) — ไม่มีรูป = ใช้ลายแดงดำแทน
-        if (hImg && heroSrc) { hImg.src = heroSrc; hImg.hidden = false; }
+        if (hImg && heroSrc) {
+          // กรอบรูปปกปรับตามสัดส่วนรูปจริงอัตโนมัติ (พอดีเป๊ะ ไม่โดนครอป) — ระหว่างรอโหลดใช้สัดส่วนเริ่มต้นใน CSS
+          const fitHero = () => {
+            const w = hImg.naturalWidth, h = hImg.naturalHeight;
+            if (!w || !h) return;
+            const ar = Math.min(4, Math.max(1.2, w / h)); // กันรูปแคบ/ยาวผิดปกติ
+            hImg.parentElement.style.setProperty('--hero-ar', ar.toFixed(4));
+          };
+          hImg.addEventListener('load', fitHero);
+          hImg.src = heroSrc;
+          hImg.hidden = false;
+          if (hImg.complete) fitHero();
+        }
         if (!chips) return;
         const cats = (data.categories || []).filter((c) => c && c.name);
         const all = (data.products || []).length;

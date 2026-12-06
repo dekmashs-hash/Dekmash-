@@ -459,7 +459,7 @@
     }
     .cat-item:hover .cat-banner-media img,
     .cat-item:hover .cat-img-placeholder{ transform:scale(1.05); }
-    .cat-item:hover .cat-glare{ opacity:1; }
+    
     .cat-item:hover .cat-tag-row .accent-bar{ box-shadow:0 0 12px rgba(var(--t-rgb,255,0,1),.85); }
     .cat-item:hover .cat-big-title{ text-shadow:0 0 30px rgba(var(--t-rgb,255,0,1),.6), 0 0 10px rgba(var(--t-rgb,255,0,1),.4); }
     .cat-item:hover .cat-click{ color:#fff; transform:translateX(2px); }
@@ -560,11 +560,7 @@
 
   /* pointer-follow soft glow — desktop only (set live by storefront.js on
      pointermove), pure decoration so it's inert/invisible until hovered */
-  .cat-glare{
-    position:absolute; inset:0; z-index:1; pointer-events:none;
-    opacity:0; transition:opacity .4s ease;
-    background:radial-gradient(220px circle at var(--mx,50%) var(--my,50%), rgba(255,255,255,.08), transparent 60%);
-  }
+  
 
   .cat-banner-content{
     position:relative; z-index:2;
@@ -1817,21 +1813,10 @@ input, select, textarea{ font-size:16px !important; }
 @property --cat-a{ syntax:'<angle>'; inherits:false; initial-value:0deg; }
 
 .cat-item{ border-color:#000; background:linear-gradient(105deg,#0a0a0a 0%,#090909 55%,#140506 100%); }
-.cat-item::before{
-  content:""; position:absolute; inset:-1px; border-radius:inherit; padding:1.5px;
-  z-index:4; pointer-events:none;
-  background:conic-gradient(from var(--cat-a),#4a0509 0deg,#4a0509 250deg,var(--t-red,#ff2a2a) 310deg,#fff2f2 335deg,var(--t-red,#ff2a2a) 350deg,#4a0509 360deg);
-  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
-  -webkit-mask-composite:xor; mask-composite:exclude;
-  animation:cat-spin 4s linear infinite;
-}
+
 @keyframes cat-spin{ to{ --cat-a:360deg; } }
 /* ໝາຍເຫດ: page-transition.js ໃສ່ perf-lite ໃຫ້ມືຖືສ່ວນໃຫຍ່ — ແສງນີ້ເປັນ CSS ລ້ວນ ແລະ ມີພຽງ 4 ການ໌ດ ຈຶ່ງເປີດໃຫ້ວິ່ງທຸກເຄື່ອງ
    (ຄົນທີ່ຕັ້ງ "ລົດການເຄື່ອນໄຫວ" ໃນລະບົບຍັງນິ່ງຕາມເດີມ ດ້ານລຸ່ມ) */
-.cat-item:nth-child(2)::before{ animation-delay:-1s; }
-.cat-item:nth-child(3)::before{ animation-delay:-2s; }
-.cat-item:nth-child(4)::before{ animation-delay:-3s; }
-@media (prefers-reduced-motion:reduce){ .cat-item::before{ animation:none; } }
 
 /* ຮູບຈາງລົງເຂົ້າແຖບລຸ່ມ */
 .cat-banner-media.has-image{

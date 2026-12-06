@@ -67,7 +67,6 @@ document.addEventListener('DOMContentLoaded', () => {
         <div class="cat-banner${category.image ? ' fit-img' : ''}">
           <div class="cat-banner-bg"></div>
           <div class="cat-banner-media${category.image ? ' has-image' : ''}">${mediaHTML}</div>
-          <div class="cat-glare"></div>
         </div>
         <div class="cat-meta">
           <div class="cat-meta-text">
@@ -81,19 +80,6 @@ document.addEventListener('DOMContentLoaded', () => {
       </a>`;
   }
 
-  // ແຖບແສງນຸ້ມໆທີ່ຕິດຕາມເມົາສ໌ເທິງກາຕູນ (.cat-glare) — ໃຊ້ delegation ຢູ່ນອກ
-  // renderCategories() ຄັ້ງດຽວ ເພາະ innerHTML ຖືກສ້າງໃໝ່ທຸກຄັ້ງທີ່ fetch ຂໍ້ມູນ
-  // (ຖ້າຜູກໃສ່ກາຕູນເລີຍ, ຈະຫາຍໄປພ້ອມກັບ innerHTML ເກົ່າ). ບໍ່ມີຜົນຫຍັງເທິງມືຖື —
-  // CSS ເປີດ .cat-glare ສະເພາະ @media (hover:hover) and (pointer:fine) ຢູ່ແລ້ວ
-  stack.addEventListener('pointermove', (e) => {
-    const item = e.target.closest('.cat-item');
-    if (!item) return;
-    const rect = item.getBoundingClientRect();
-    const x = ((e.clientX - rect.left) / rect.width) * 100;
-    const y = ((e.clientY - rect.top) / rect.height) * 100;
-    item.style.setProperty('--mx', x + '%');
-    item.style.setProperty('--my', y + '%');
-  });
 
   function renderCategories(data) {
     stack.innerHTML = data.categories.map((category) => {

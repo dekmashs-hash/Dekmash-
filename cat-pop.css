@@ -17,26 +17,31 @@
 :root #categories .sec-all svg{ width:12px; height:12px; padding:0; border:0; background:none; box-shadow:none; filter:none; color:currentColor; }
 
 /* ---- ການ໌ດ ---- */
-:root #categories .cat-stack{ gap:17px; }
-:root #categories .cat-stack .cat-item{
+:root :is(#categories, .categories-page) .cat-stack{ gap:17px; }
+:root :is(#categories, .categories-page) .cat-stack .cat-item{
   padding:9px 9px 0; border-radius:14px; background:var(--cp-card); border:1px solid var(--cp-line); box-shadow:none;
 }
-:root #categories .cat-stack .cat-banner{ border-radius:12px; }
-:root #categories .cat-stack .cat-banner-media.has-image{ -webkit-mask-image:none; mask-image:none; }
-:root #categories .cat-stack .cat-banner::before,
-:root #categories .cat-stack .cat-banner::after{ display:none; }
-:root #categories .cat-stack .cat-meta{
+:root :is(#categories, .categories-page) .cat-stack .cat-banner{ border-radius:12px; }
+:root :is(#categories, .categories-page) .cat-stack .cat-banner-media.has-image{ -webkit-mask-image:none; mask-image:none; }
+:root :is(#categories, .categories-page) .cat-stack .cat-banner::before,
+:root :is(#categories, .categories-page) .cat-stack .cat-banner::after{ display:none; }
+:root :is(#categories, .categories-page) .cat-stack .cat-meta{
   margin:0; padding:9px 3px 10px 5px; min-height:58px; gap:10px; border:0; border-radius:0; background:none; justify-content:space-between; align-items:center;
 }
-:root #categories .cat-stack .cat-meta::before{ display:none; }
-:root #categories .cat-stack .cat-meta-name{ display:block; margin:0; font-size:18px; font-weight:400; line-height:1.2; color:var(--cp-ink); text-shadow:none; text-transform:none; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-:root #categories .cat-stack .cat-meta-count{ margin-top:6px; font-size:14px; font-weight:400; line-height:1.2; color:var(--cp-mut); }
-:root #categories .cat-stack .cat-go{ width:28px; height:28px; border-radius:9px; flex:none; background:var(--cp-btn); border:0; color:var(--cp-ink); display:grid; place-items:center; }
-:root #categories .cat-stack .cat-go svg{ width:13px; height:13px; }
-:root #categories .cat-stack .cat-item:active .cat-go{ background:var(--cp-acc); color:#fff; }
+:root :is(#categories, .categories-page) .cat-stack .cat-meta::before{ display:none; }
+:root :is(#categories, .categories-page) .cat-stack .cat-meta-name{ display:block; margin:0; font-size:18px; font-weight:400; line-height:1.2; color:var(--cp-ink); text-shadow:none; text-transform:none; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+:root :is(#categories, .categories-page) .cat-stack .cat-meta-count{ margin-top:6px; font-size:14px; font-weight:400; line-height:1.2; color:var(--cp-mut); }
+:root :is(#categories, .categories-page) .cat-stack .cat-go{ width:28px; height:28px; border-radius:9px; flex:none; background:var(--cp-btn); border:0; color:var(--cp-ink); display:grid; place-items:center; }
+:root :is(#categories, .categories-page) .cat-stack .cat-go svg{ width:13px; height:13px; }
+:root :is(#categories, .categories-page) .cat-stack .cat-item:active .cat-go{ background:var(--cp-acc); color:#fff; }
 
 /* ---- ເອົາເອັບເຟັກເສັ້ນສີເລື່ອນຮອບຂອບການ໌ດອອກ (ຂອບນິ່ງ) ---- */
-:root #categories .cat-stack .cat-item::before,
-:root #categories .cat-stack .cat-item::after{ display:none !important; animation:none !important; content:none !important; }
-:root #categories .cat-stack .cat-item:hover,
-:root #categories .cat-stack .cat-item:focus-visible{ border-color:var(--cp-line); box-shadow:none; }
+:root :is(#categories, .categories-page) .cat-stack .cat-item::before,
+:root :is(#categories, .categories-page) .cat-stack .cat-item::after{ display:none !important; animation:none !important; content:none !important; }
+:root :is(#categories, .categories-page) .cat-stack .cat-item:hover,
+:root :is(#categories, .categories-page) .cat-stack .cat-item:focus-visible{ border-color:var(--cp-line); box-shadow:none; }
+
+/* ---- มือถือ (หน้าหลัก): การ์ดยาวชิดขอบจอซ้าย-ขวา (เหลือช่องไฟ 10px) ---- */
+@media (max-width:640px){
+  :root #categories .cat-stack{ padding-left:0; padding-right:0; margin-left:-11px; margin-right:-11px; }
+}

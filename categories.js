@@ -33,7 +33,6 @@ document.addEventListener('DOMContentLoaded', () => {
         <div class="cat-banner${category.image ? ' fit-img' : ''}">
           <div class="cat-banner-bg"></div>
           <div class="cat-banner-media${category.image ? ' has-image' : ''}">${media}</div>
-          <div class="cat-glare"></div>
         </div>
         <div class="cat-meta">
           <div class="cat-meta-text">
