@@ -1,0 +1,37 @@
+/* popular-best.css — ແຖບ "ສິນຄ້າຍອດນິຍົມ" (weekly-best.js) · ສີທັງໝົດຕາມຕົວແປຣທີມເວັບ (ດຳ/ແດງ + ທີມສະຫວ່າງ) */
+.pb{--pb-card:var(--card,#0a0a0a);--pb-line:rgba(var(--t-rgb,255,0,1),.2);--pb-line2:rgba(var(--t-rgb,255,0,1),.32);--pb-ink:var(--text,#fff);--pb-mut:var(--text-dim,#a0a0a6);--pb-acc:var(--red,#ff0001);--pb-accbg:rgba(var(--t-rgb,255,0,1),.12);--pb-accln:rgba(var(--t-rgb,255,0,1),.45);--pb-nav:rgba(255,255,255,.07);--pb-dot:rgba(255,255,255,.18);--pb-media:#0a0a0c;
+  margin:29px 0 0;padding:0 1px;color:var(--pb-ink)}
+:root[data-theme="light"] .pb{--pb-card:#fff;--pb-ink:#1c1f2e;--pb-mut:#5c5c66;--pb-acc:var(--t-red,#e00001);--pb-nav:#f1f1f2;--pb-dot:#dcdcde;--pb-media:#ececf0}
+.pb *{box-sizing:border-box}
+.pb-hd{display:flex;align-items:center;min-height:28px}
+.pb-ico{width:28px;height:28px;flex:none;border:1px solid var(--pb-line2);border-radius:8px;display:grid;place-items:center;color:var(--pb-acc);background:var(--pb-accbg)}
+.pb-ico svg{width:16px;height:16px}
+.pb-ttl{margin:0 0 0 8px;font-size:17px;font-weight:400;line-height:1;white-space:nowrap;color:var(--pb-ink);background:none;-webkit-text-fill-color:currentColor}
+.pb-tag{margin-left:8px;height:20px;padding:0 6px;border:1px solid var(--pb-line2);border-radius:6px;background:var(--pb-accbg);color:var(--pb-mut);font-size:11.5px;display:inline-flex;align-items:center;white-space:nowrap;flex:none}
+.pb-nav{margin-left:auto;display:flex;align-items:center;flex:none;padding-left:6px}
+.pb-nb{width:24px;height:24px;padding:0;border:0;border-radius:8px;background:var(--pb-nav);color:var(--pb-ink);display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pb-nb svg{width:12px;height:12px}
+.pb-nb:active{background:var(--pb-acc);color:#fff}
+.pb-dots{display:flex;align-items:center;gap:4px;margin:0 6px}
+.pb-dots i{display:block;width:6px;height:6px;border-radius:3px;background:var(--pb-dot);transition:width .25s,background .25s;cursor:pointer}
+.pb-dots i.on{width:14px;background:var(--pb-acc)}
+.pb-card{margin-top:12px;height:108px;border:1px solid var(--pb-line);background:var(--pb-card);border-radius:14px;overflow:hidden;position:relative;touch-action:pan-y}
+.pb-slides{display:flex;height:100%;transition:transform .4s cubic-bezier(.4,0,.2,1);will-change:transform}
+.pb-slide{flex:0 0 100%;min-width:0;display:flex;height:100%;color:inherit;text-decoration:none;cursor:pointer;-webkit-user-drag:none}
+.pb-img{width:105px;height:100%;flex:none;background:var(--pb-media);overflow:hidden;display:grid;place-items:center}
+.pb-img img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.pb-img img.is-logo-fallback{object-fit:contain;padding:18px}
+.pb-img svg{width:34px;height:34px;color:var(--text-faint,#555)}
+.pb-info{position:relative;flex:1;min-width:0;padding:11px 12px 0}
+.pb-row{display:flex;align-items:center;gap:7px;height:21px}
+.pb-hot{height:21px;padding:0 9px 0 7px;border:1px solid var(--pb-accln);border-radius:11px;background:var(--pb-accbg);color:var(--pb-acc);display:inline-flex;align-items:center;gap:5px;font-size:12px;flex:none;white-space:nowrap}
+.pb-hot svg{width:13px;height:13px}
+.pb-sold{font-size:13px;color:var(--pb-mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.pb-name{margin-top:7px;font-size:17px;font-weight:400;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--pb-ink)}
+.pb-left{margin-top:3px;font-size:13px;color:var(--pb-mut);line-height:1.2;white-space:nowrap}
+.pb-price{font-size:14px;color:var(--pb-acc);line-height:1.3;white-space:nowrap;max-width:calc(100% - 112px)}
+.pb-btn{position:absolute;right:13px;bottom:14px;height:28px;padding:0 9px 0 10px;border:0;border-radius:9px;background:var(--pb-acc);color:#fff;font:inherit;font-size:13px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.pb-btn svg{width:12px;height:12px}
+.pb-btn:active{filter:brightness(1.15)}
+.pb:not(.has-nav) .pb-nav{display:none}
+@media (prefers-reduced-motion:reduce){.pb-slides{transition:none}}

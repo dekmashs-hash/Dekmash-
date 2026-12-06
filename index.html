@@ -34,6 +34,7 @@
 <link href="regen-home.css?v=6" rel="stylesheet"/>
 <link href="regen-stats.css?v=1" rel="stylesheet"/>
 <link href="activity-feed.css?v=1" rel="stylesheet"/>
+<link href="popular-best.css?v=1" rel="stylesheet"/>
 </head>
 <body>
 <div class="shell">
@@ -104,15 +105,18 @@
 <!-- Weekly best sellers: ສະແດງ 2 ການ໌ດ ເລື່ອນໄປຊ້າຍແລ້ວການ໌ດໃໝ່ເຂົ້າມາ ວົນຕໍ່ເນື່ອງ
      ຂໍ້ມູນຈິງຈາກ GET /api/public/weekly-best-sellers (weekly-best.js) — ຖ້າອາທິດນີ້ຍັງບໍ່ມີຍອດຂາຍ ຈະເຊື່ອງທັງ section -->
 <section class="section u-hidden" id="weeklyBestSection">
-<div class="section-title">
-<svg fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 24 24"><path d="M12 2c1 3.5 4 5 4 9a4 4 0 0 1-8 0c0-1.5.6-2.6 1.4-3.6C10.2 9 11 8 11 6.5 11 5 11.5 3.5 12 2Z"></path><path d="M6 15a6 6 0 0 0 12 0"></path></svg>
-      ສິນຄ້າຂາຍດີປະຈຳອາທິດ
-    </div>
-<div class="en u-caption-faint">Weekly Best Sellers</div>
-<div class="wb-wrap" id="wbWrap">
-<div class="wb-viewport" id="wbViewport"><div class="wb-track" id="wbTrack"></div></div>
-<button class="wb-nav wb-prev" id="wbPrev" type="button" aria-label="ກ່ອນໜ້າ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg></button>
-<button class="wb-nav wb-next" id="wbNext" type="button" aria-label="ຖັດໄປ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
+<div class="pb" id="wbWrap">
+<div class="pb-hd">
+<span class="pb-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></span>
+<h2 class="pb-ttl">ສິນຄ້າຍອດນິຍົມ</h2>
+<span class="pb-tag">Best Seller</span>
+<div class="pb-nav">
+<button class="pb-nb" id="wbPrev" type="button" aria-label="ກ່ອນໜ້າ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button>
+<div class="pb-dots" id="wbDots"></div>
+<button class="pb-nb" id="wbNext" type="button" aria-label="ຖັດໄປ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>
+</div>
+</div>
+<div class="pb-card" id="wbCard"><div class="pb-slides" id="wbTrack"></div></div>
 </div>
 </section>
 <!-- Categories -->
@@ -201,7 +205,7 @@
 <script src="prod-card-beam.js?v=2"></script>
 <script src="prod-press-fx.js?v=10"></script>
 <script src="activity-feed.js?v=1"></script>
-<script src="weekly-best.js?v=20261025a"></script>
+<script src="weekly-best.js?v=20261206a"></script>
 <script src="promo-popup.js"></script>
 <script src="tabbar-close-fx.js?v=20261004b"></script>
 <script src="script.js?v=20261110d"></script>
