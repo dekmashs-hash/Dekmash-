@@ -9,7 +9,7 @@
 <title>ລາຍລະອຽດສິນຄ້າ</title>
 <link href="style.css?v=20261009a" rel="stylesheet"/>
 <link href="tabbar-close-fx.css?v=20261004b" rel="stylesheet"/>
-<link href="product.css?v=20261206c" rel="stylesheet"/>
+<link href="product.css?v=20261206d" rel="stylesheet"/>
 <link href="all-products-trial.css?v=3" rel="stylesheet"/>
 <link href="page-transition.css" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
@@ -50,20 +50,17 @@
 </div>
 </header>
 <!-- Back button + Breadcrumb -->
-<nav class="page-nav">
-<a class="page-back" href="index.html#categories" id="backLink">
-<span class="pb-arrow"><svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="M15 18l-6-6 6-6"></path></svg></span>
-      ກັບໄປໜ້າຮ້ານ
-    </a>
-<div class="page-nav-divider"></div>
+<nav class="page-nav" aria-label="breadcrumb">
+<a class="page-back" href="index.html#categories" id="backLink" aria-label="ກັບຄືນ">
+<svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><path d="M19 12H5"></path><path d="M12 19l-7-7 7-7"></path></svg>
+</a>
 <div class="breadcrumb">
-<a href="index.html">
-<svg fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 24 24"><path d="M3 11l9-8 9 8"></path><path d="M5 10v10h14V10"></path></svg>
-        ໜ້າຫຼັກ
-      </a>
-<span class="bc-sep u-hidden" id="breadcrumbCatSep">›</span>
+<a class="bc-home" href="index.html" aria-label="ໜ້າຫຼັກ">
+<svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"></path><path d="M5 10v10h14V10"></path></svg>
+</a>
+<svg class="bc-sep u-hidden" id="breadcrumbCatSep" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"></path></svg>
 <a class="u-hidden" href="index.html#categories" id="breadcrumbCatLink"></a>
-<span class="bc-sep">›</span>
+<svg class="bc-sep" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"></path></svg>
 <span class="bc-current" id="breadcrumbCurrent">ກຳລັງໂຫຼດ...</span>
 </div>
 </nav>

@@ -610,6 +610,8 @@ document.addEventListener('DOMContentLoaded', () => {
           : 'index.html#categories';
         breadcrumbCatLink.style.display = '';
         breadcrumbCatSep.style.display = '';
+        breadcrumbCatLink.classList.remove('u-hidden');
+        breadcrumbCatSep.classList.remove('u-hidden');
       }
 
       if (product.image_url) {

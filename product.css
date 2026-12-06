@@ -380,3 +380,48 @@ hr.div{ border:none; border-top:1px solid var(--card-border); margin:20px 16px 0
 /* product.js ตรวจขอบดำ/ขอบโปร่งใสของรูปแล้วตั้ง --hero-zoom / --hero-tx / --hero-ty ให้อัตโนมัติ (รูปเต็มกรอบพอดี)
    ถ้าตรวจไม่ได้ (เช่นรูปโหลดแบบ CORS ไม่ได้) จะใช้ --hero-zoom ค่าเริ่มต้นด้านบนแทน */
 .prod-hero img.is-logo-fallback{ transform:none; }
+
+
+/* =========================================================
+   ปุ่มย้อนกลับ + Breadcrumb แบบใหม่ (ปุ่มสี่เหลี่ยมมน + แถบ breadcrumb ทรงแคปซูลมน)
+   ใช้ตัวแปรธีมเว็บ: --bg-raise / --card-border / --text / --t-rgb (รองรับธีมสว่าง/มืด)
+   ========================================================= */
+body.product-page .u-hidden{ display:none !important; }
+body.product-page .page-nav{
+  display:flex; align-items:center; gap:8px;
+  padding:14px 16px 4px; overflow:visible; white-space:nowrap;
+}
+body.product-page .page-back{
+  flex:0 0 auto; width:38px; height:38px; padding:0; margin:0;
+  display:inline-flex; align-items:center; justify-content:center;
+  background:var(--bg-raise); color:var(--text);
+  border:1px solid var(--card-border); border-radius:12px;
+  -webkit-tap-highlight-color:transparent;
+  transition:transform .12s ease, border-color .2s ease, box-shadow .25s ease, background .2s ease;
+}
+body.product-page .page-back svg{ width:18px; height:18px; display:block; }
+body.product-page .page-back:hover{ border-color:rgba(var(--t-rgb,255,0,1),.45); }
+body.product-page .page-back:active{
+  transform:scale(.92);
+  border-color:rgba(var(--t-rgb,255,0,1),.55);
+  box-shadow:0 0 0 4px rgba(var(--t-rgb,255,0,1),.10), 0 0 16px rgba(var(--t-rgb,255,0,1),.22);
+}
+body.product-page .page-back:focus-visible{ outline:none; box-shadow:0 0 0 3px rgba(var(--t-rgb,255,0,1),.25); }
+
+body.product-page .breadcrumb{
+  flex:0 1 auto; min-width:0; max-width:100%; height:38px; box-sizing:border-box;
+  display:inline-flex; align-items:center; gap:7px; padding:0 13px;
+  background:var(--bg-raise); border:1px solid var(--card-border); border-radius:12px;
+  font-size:14px; color:var(--text-faint); overflow:hidden;
+}
+body.product-page .breadcrumb a{
+  display:inline-flex; align-items:center; flex:0 0 auto; gap:0;
+  color:var(--text-faint); white-space:nowrap; transition:color .2s ease;
+}
+body.product-page .breadcrumb a:hover{ color:var(--text); }
+body.product-page .breadcrumb a svg{ width:17px; height:17px; }
+body.product-page .breadcrumb .bc-sep{ width:14px; height:14px; flex:0 0 auto; color:var(--text-faint); opacity:.7; }
+body.product-page .breadcrumb .bc-current{
+  min-width:0; color:var(--text); font-weight:500;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
