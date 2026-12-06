@@ -109,7 +109,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function showError(message) {
     loadingState.style.display = 'none';
+    prodContent.classList.add('u-hidden');
     prodContent.style.display = 'none';
+    errorState.classList.remove('u-hidden');
     errorState.style.display = 'block';
     errorMsg.textContent = message;
   }
@@ -407,7 +409,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const ppFrom = document.getElementById('ppFrom');
     const ppChip = document.getElementById('ppOptChip');
     if (!product.duration_enabled) {
-      optionsSection.style.display = 'none';
+      optionsSection.classList.add('u-hidden'); optionsSection.style.display = 'none';
       if (ppChip) ppChip.style.display = 'none';
       if (ppFrom && currentDuration()) ppFrom.textContent = formatKip(currentDuration().price);
       return;
@@ -416,7 +418,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const ppChipT = document.getElementById('ppOptChipT');
     if (ppChipT) ppChipT.textContent = durations.length + ' ຕົວເລືອກ';
     if (ppFrom && durations.length) ppFrom.textContent = formatKip(Math.min(...durations.map((x) => x.price)));
-    optionsSection.style.display = 'block';
+    optionsSection.classList.remove('u-hidden'); optionsSection.style.display = 'block';
     optCount.textContent = durations.length;
     optList.innerHTML = durations.map((d, i) => {
       const outOfStock = !(d.stock > 0);
@@ -666,6 +668,8 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       loadingState.style.display = 'none';
+      // body.product-page .u-hidden เป็น display:none !important -> ต้องถอดคลาสออก ไม่งั้น style inline ไม่มีผล (หน้ายืนยันสั่งซื้อไม่โผล่)
+      prodContent.classList.remove('u-hidden');
       prodContent.style.display = 'block';
 
       renderBadges();
