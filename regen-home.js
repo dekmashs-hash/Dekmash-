@@ -17,4 +17,17 @@
       if (txt && String(txt).trim()) render(String(txt).trim());
     }).catch(function () {});
   }
+
+  /* ซ่อน/แสดงแถบประกาศตามการเลื่อนหน้า */
+  var hdr = document.querySelector('.rg-hdr'); if (!hdr) return;
+  var compact = false, ticking = false;
+  function y() { return window.pageYOffset || document.documentElement.scrollTop || 0; }
+  function update() {
+    ticking = false;
+    var s = y();
+    if (!compact && s > 24) { compact = true; hdr.classList.add('rg-compact'); }
+    else if (compact && s <= 6) { compact = false; hdr.classList.remove('rg-compact'); }
+  }
+  window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  update();
 })();

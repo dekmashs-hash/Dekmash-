@@ -14,7 +14,11 @@
 .rg .rg-name .brand-name{font-size:17px;font-weight:500;color:var(--rg-ink);-webkit-text-fill-color:var(--rg-ink);background:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:.2px}
 .rg .rg-burger{width:34px;height:34px;flex:none;margin-left:auto;display:grid;place-items:center;color:var(--rg-ink);background:none;border:0;padding:0;border-radius:10px;cursor:pointer}
 .rg .rg-burger svg{stroke:currentColor}
-.rg .rg-mq{height:33px;display:flex;align-items:center;overflow:hidden;white-space:nowrap;color:var(--rg-mut);font-size:14px}
+.rg .rg-mq{height:33px;max-height:33px;display:flex;align-items:center;overflow:hidden;white-space:nowrap;color:var(--rg-mut);font-size:14px;transform:translateY(0);opacity:1;transition:max-height .38s cubic-bezier(.4,0,.2,1),transform .38s cubic-bezier(.4,0,.2,1),opacity .28s ease}
+.rg .rg-top{position:relative;z-index:2;background:var(--rg-card);transition:border-color .3s}
+/* เลื่อนลง: แถบประกาศเลื่อนขึ้นหายเข้าไปในแถบหัวเว็บ · กลับมาบนสุด: เลื่อนลงมาจากแถบ */
+.rg .rg-hdr.rg-compact .rg-mq{max-height:0;transform:translateY(-100%);opacity:0}
+.rg .rg-hdr.rg-compact .rg-top{border-bottom-color:transparent}
 .rg .rg-mq-track{display:flex;animation:rgMq 18s linear infinite;will-change:transform}
 .rg .rg-mq-item{display:flex;align-items:center;gap:12px;padding-right:56px}
 .rg .rg-mq-item svg{color:var(--rg-red);flex:none}
