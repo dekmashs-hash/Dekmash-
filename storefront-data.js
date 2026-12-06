@@ -22,7 +22,7 @@
     if (storeLogo) return storeLogo;
     // ສຳຮອງ: ຖ້າຍັງບໍ່ໄດ້ດຶງຂໍ້ມູນຮ້ານ ໃຫ້ເອົາຈາກໂລໂກ້ທີ່ສະແດງຢູ່ header ຂອງໜ້ານັ້ນ
     const el = document.querySelector('.logo img');
-    return (el && el.getAttribute('src')) || '';
+    return (el && el.getAttribute('src')) || 'assets/logo.png';
   }
 
   (function setupProductImageFallback() {
@@ -42,8 +42,17 @@
         img.src = cur + (cur.indexOf('?') >= 0 ? '&' : '?') + 'r=' + Date.now();
         return;
       }
+      toLogo(img);
+    }
+
+    // สลับเป็นโลโก้ร้านทันที (ใช้ทั้งตอน error และตอนรูปค้างโหลดไม่ขึ้น)
+    function toLogo(img) {
+      if (!img || img.dataset.fb) return;
+      const logo = storeLogoUrl();
       img.dataset.fb = '1';
       if (logo) {
+        img.removeAttribute('srcset');
+        img.loading = 'eager';
         img.classList.add('is-logo-fallback');
         img.src = logo;
       }
@@ -52,10 +61,18 @@
 
     // ກວດຮູບທີ່ເພິ່ນພັງໄປແລ້ວກ່ອນ listener ເຮັດວຽກ (complete ແຕ່ກວ້າງ 0) — ເຊັ່ນ ຮູບທີ່ error ຕອນໜ້າກຳລັງສ້າງ
     function sweep(root) {
+      const now = Date.now();
       (root || document).querySelectorAll('img.prod-img, img#prodImg').forEach((img) => {
-        if (img.complete && img.naturalWidth === 0 && img.getAttribute('src')) handleImgFail(img);
+        if (!img.getAttribute('src') || img.dataset.fb) return;
+        if (img.complete && img.naturalWidth === 0) { handleImgFail(img); return; }
+        if (img.complete) return; // โหลดสำเร็จแล้ว
+        // รูปค้าง (ไม่มี error ไม่มี load — เกิดบ่อยบน iOS/เน็ตมือถือ แสดงเป็นไอคอน ? สีฟ้า)
+        // รอบแรก: บังคับโหลดเลย (กัน lazy ค้าง) · ถ้ายังไม่มาอีก ~6 วิ -> ใช้โลโก้ร้านแทน
+        if (!img.dataset.seen) { img.dataset.seen = String(now); if (img.loading === 'lazy') img.loading = 'eager'; return; }
+        if (now - Number(img.dataset.seen) > 6000) toLogo(img);
       });
     }
+    setInterval(() => { if (!document.hidden) sweep(); }, 2000);
     window.addEventListener('load', () => { sweep(); setTimeout(sweep, 1500); setTimeout(sweep, 4000); setTimeout(sweep, 8000); });
     try {
       let t = null;
