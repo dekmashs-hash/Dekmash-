@@ -4,9 +4,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var TH_M = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
   var stDoneRes = function () {};
-  var bannerData = null, annLoaded = false, annLast = 45, annOn = true, dcBottom = false, whyLoaded = false;
-  var WHY_DEF = {"heading": "ເປັນຫຍັງຕ້ອງເລືອກ", "c1_title": "ປອດໄພ ແລະ ໄວ", "c1_desc": "ໃສ່ໃຈຄຸນນະພາບຂອງສິນຄ້າ ແລະ ບໍລິການ ດ້ວຍລະບົບຮັກສາຄວາມປອດໄພທີ່ທັນສະໄໝ ພ້ອມການບໍລິການທີ່ວ່ອງໄວ ແລະ ເຊື່ອຖືໄດ້ຕະຫຼອດ 24 ຊົ່ວໂມງ", "c2_title": "ບໍລິການລູກຄ້າ", "c2_desc": "ທີມງານມືອາຊີບພ້ອມໃຫ້ຄຳປຶກສາ ແລະ ແກ້ໄຂບັນຫາຕະຫຼອດ 24 ຊົ່ວໂມງ ດ້ວຍໃຈທີ່ໃສ່ໃຈໃນທຸກລາຍລະອຽດ ເພື່ອຄວາມພໍໃຈສູງສຸດຂອງລູກຄ້າ"};
-  var WHY_KEYS = ['heading', 'c1_title', 'c1_desc', 'c2_title', 'c2_desc'];
+  var bannerData = null, annLoaded = false, annLast = 45, annOn = true, dcBottom = false;
   var rental = { expires_at: null, renew_url: null };
   var shopName = '';
   var logoSrc = null, logoImg = null, logoDirty = false, logoSaved = '';
@@ -76,11 +74,6 @@
           annLoaded = true; annOn = !(j.shop && j.shop.announcement_enabled === false); $('ssAnnText').value = (j.shop && j.shop.announcement) || '';
           var sp = Math.min(300, Math.max(10, +(j.shop && j.shop.announcement_speed) || 45)); $('ssAnnRange').value = sp; renderAnn();
         }
-        if (!whyStyleLoaded) { whyStyle = (j.shop && j.shop.why_style === 'b') ? 'b' : 'classic'; whyStyleLoaded = true; renderWhyStyle(); }
-        if (!whyLoaded) {
-          whyLoaded = true; var wy = (j.shop && j.shop.why) || {};
-          WHY_KEYS.forEach(function (k) { $('ssWhy-' + k).value = (typeof wy[k] === 'string' && wy[k]) ? wy[k] : WHY_DEF[k]; });
-        }
         if (!rpLoaded) { rpLoaded = true; $('ssRpRange').value = Math.min(300, Math.max(20, +(j.shop && j.shop.recent_speed) || 90)); renderRp(); }
         rental = j.rental || rental;
         renderRental();
@@ -123,14 +116,14 @@
   }
 
   /* ---------- แท็บ ---------- */
-  var SUBS = { shop: ['basic', 'basic2'], head: ['basic2h'], home: ['basic3', 'basic4'], content: ['basic6', 'basic7'] };
+  var SUBS = { shop: ['basic', 'basic2'], head: ['basic2h'], home: ['basic3', 'basic4'], content: ['basic7'] };
   var curTab = 'shop';
   function showPanels() {
     var vis = {};
     if (SUBS[curTab]) SUBS[curTab].forEach(function (id) { vis[id] = 1; });
     else if (curTab === 'notice') vis.basic5 = 1;
     else vis[curTab] = 1;
-    ['basic', 'basic2', 'basic2h', 'basic3', 'basic4', 'basic5', 'basic6', 'basic7', 'font', 'more'].forEach(function (k) { var el = $('ssPanel-' + k); if (el) el.hidden = !vis[k]; });
+    ['basic', 'basic2', 'basic2h', 'basic3', 'basic4', 'basic5', 'basic7', 'font', 'more'].forEach(function (k) { var el = $('ssPanel-' + k); if (el) el.hidden = !vis[k]; });
     setTimeout(function () { placePika(); placeAnnPika(); placeRpPika(); annPrevKey = ''; buildAnnPrev(); }, 0);
   }
   function initTabs() {
@@ -405,36 +398,6 @@
     });
   }
 
-  /* ---------- ดีไซน์ส่วน "ເປັນຫຍັງຕ້ອງເລືອກ" (ติ๊กเลือก 1 แบบ: เดิม / B 3D Floating) ---------- */
-  var whyStyle = 'classic', whyStyleLoaded = false;
-  var WHY_OPTS = [
-    { v: 'classic', t: 'ดีไซน์เดิม' },
-    { v: 'b', t: 'B · 3D Floating (ป้ายคำพลิก + การ์ดลอย)' }
-  ];
-  function whySample(v) {
-    var card = '<div class="wsm-card"><i></i><div><b></b><em></em></div></div>';
-    return '<div class="wsm wsm-' + v + '">' + (v === 'b' ? '<div class="wsm-3d">DEKMASH STORE</div><div class="wsm-flip">ປອດໄພ ສູງສຸດ</div>' : '<div class="wsm-h">ເປັນຫຍັງຕ້ອງເລືອກ</div>') + card + card + '</div>';
-  }
-  function renderWhyStyle() {
-    var box = $('ssWhyOpts'); if (!box) return;
-    box.innerHTML = WHY_OPTS.map(function (o) {
-      var on = o.v === whyStyle;
-      return '<div class="ss-dc-opt' + (on ? ' on' : '') + '" role="radio" tabindex="0" aria-checked="' + on + '" data-v="' + o.v + '">' +
-        '<div class="ss-dc-head"><span class="ss-dc-tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg></span><b>' + o.t + '</b></div>' +
-        '<div class="ss-dc-prev" aria-hidden="true">' + whySample(o.v) + '</div></div>';
-    }).join('');
-  }
-  function initWhyStyle() {
-    if (!$('ssWhyOpts')) return; // ยังไม่มีการ์ดตัวเลือกในหน้า HTML -> ข้าม (ห้ามให้พังจนหน้าไม่โหลดข้อมูล)
-    renderWhyStyle();
-    $('ssWhyOpts').addEventListener('keydown', function (e) {
-      if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('ss-dc-opt')) { e.preventDefault(); e.target.click(); }
-    });
-    $('ssWhyOpts').addEventListener('click', function (e) {
-      var b = e.target.closest('.ss-dc-opt'); if (!b) return;
-      whyStyle = b.getAttribute('data-v'); whyStyleLoaded = true; renderWhyStyle();
-    });
-  }
 
   /* ---------- สถิติหน้าแรก: สวิตช์ ตัวเลขจำลอง (เปิด = แก้เลขเองได้ / ปิด = ใช้เลขจริง) ---------- */
   var stDone = new Promise(function (res) { stDoneRes = res; });
@@ -507,7 +470,6 @@
     r.addEventListener('input', function () {
       var v = +this.value; annLast = v; renderAnn(); placeAnnPika();
     });
-    $('ssWhyReset').addEventListener('click', function () { WHY_KEYS.forEach(function (k) { $('ssWhy-' + k).value = WHY_DEF[k]; }); toast('คืนข้อความเดิมแล้ว — กด "บันทึกการตั้งค่า" เพื่อใช้งาน'); });
     $('ssAnnSw').addEventListener('click', function () { annOn = !annOn; renderAnn(); });
     $('ssAnnText').addEventListener('input', renderAnn);
     placeAnnPika(); renderAnn(); window.addEventListener('resize', function () { placeAnnPika(); annPrevKey = ''; buildAnnPrev(); });
@@ -572,9 +534,7 @@
       if (dcLoaded) { payload.discord_style = dcStyle; payload.discord_bottom = dcBottom; }
       if (stState.loaded) { payload.stats_fake_enabled = stState.enabled; payload.stats_fake = stState.fake; }
       if (bannerData) payload.banner_data = bannerData;
-      if (whyStyleLoaded) payload.why_style = whyStyle;
       if (hdLoaded) payload.header_cfg = hdCfg;
-      if (whyLoaded) { payload.why = {}; WHY_KEYS.forEach(function (k) { var v = $('ssWhy-' + k).value.trim(); payload.why[k] = v === WHY_DEF[k] ? '' : v; }); }
       if (rpLoaded) payload.recent_speed = +$('ssRpRange').value;
       if (annLoaded) { payload.announcement_text = $('ssAnnText').value; payload.announcement_enabled = annOn; payload.announcement_speed = +$('ssAnnRange').value; }
       if (logoImg && logoDirty) {
@@ -601,7 +561,7 @@
     });
   }
 
-  initMenu(); initTabs(); initForm(); initLogo(); initHd(); initFont(); initTheme(); initDc(); initWhyStyle(); initSt(); initAnn(); initRp();
+  initMenu(); initTabs(); initForm(); initLogo(); initHd(); initFont(); initTheme(); initDc(); initSt(); initAnn(); initRp();
   // เรียกพร้อมกันเลย (เดิมรอ /api/me ก่อนแล้วค่อยเรียกทีละตัว = ช้า) — 2 endpoint นี้ตรวจสิทธิ์แอดมินที่ฝั่ง Worker เอง และเด้งออกถ้า 401/403
   load(); loadSt();
   setInterval(renderRental, 30000);
