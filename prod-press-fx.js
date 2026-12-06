@@ -10,7 +10,13 @@
   'use strict';
   if (window.__ppxInit) return; window.__ppxInit = true;
 
-  var LOGO = 'assets/logo.png';
+  // โลโก้กลางวงโคจร = โลโก้ร้านที่ตั้งในห้องแอดมิน (เดิมชี้ไป assets/logo.png ซึ่งไม่มีไฟล์ -> ขึ้นไอคอน ? )
+  function logoSrc() {
+    var u = '';
+    try { u = (window.StorefrontData && window.StorefrontData.storeLogoUrl && window.StorefrontData.storeLogoUrl()) || ''; } catch (e) {}
+    if (!u) { var h = document.querySelector('.logo img'); u = (h && h.getAttribute('src')) || ''; }
+    return u;
+  }
   var HOLD_DELAY = 60;   // ms ก่อนเริ่ม กันกะพริบตอนแค่เลื่อนผ่าน
   var MIN_SHOW = 380;    // ms แตะสั้นก็โชว์อย่างน้อยเท่านี้
   var cur = null, timer = null, offTimer = null, shownAt = 0;
@@ -45,7 +51,12 @@
     d.className = 'ppx';
     d.setAttribute('aria-hidden', 'true');
     d.innerHTML = '<div class="ppx-tint"></div><div class="ppx-fx"><div class="ppx-atom">' + orbitsHTML(CFG.orbits) +
-      '<img class="ppx-logo" alt="" draggable="false" src="' + LOGO + '"></div></div>';
+      '<img class="ppx-logo" alt="" draggable="false"></div></div>';
+    var im = d.querySelector('.ppx-logo');
+    // โลโก้โหลดไม่ได้ -> ซ่อน ไม่ให้เห็นไอคอนรูปเสีย
+    im.addEventListener('error', function () { im.style.display = 'none'; });
+    var src = logoSrc();
+    if (src) im.src = src; else im.style.display = 'none';
     return d;
   }
   // เปลี่ยนจำนวนวงขณะรัน (ใช้ในหน้าปรับแต่ง)
@@ -60,6 +71,9 @@
     var media = card.querySelector('.prod-media');
     if (!media) return;
     if (!media.querySelector(':scope > .ppx')) media.appendChild(build());
+    // ข้อมูลร้านอาจมาทีหลังตอนสร้างครั้งแรก -> อัปเดตโลโก้ทุกครั้งที่กด
+    var lg = media.querySelector(':scope > .ppx .ppx-logo'), ls = logoSrc();
+    if (lg && ls && lg.getAttribute('src') !== ls) { lg.style.display = ''; lg.src = ls; }
     clearTimeout(offTimer);
     shownAt = Date.now();
     card.classList.add('ppx-on');

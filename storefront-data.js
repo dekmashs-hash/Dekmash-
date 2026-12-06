@@ -22,7 +22,7 @@
     if (storeLogo) return storeLogo;
     // ສຳຮອງ: ຖ້າຍັງບໍ່ໄດ້ດຶງຂໍ້ມູນຮ້ານ ໃຫ້ເອົາຈາກໂລໂກ້ທີ່ສະແດງຢູ່ header ຂອງໜ້ານັ້ນ
     const el = document.querySelector('.logo img');
-    return (el && el.getAttribute('src')) || 'assets/logo.png';
+    return (el && el.getAttribute('src')) || '';
   }
 
   (function setupProductImageFallback() {
