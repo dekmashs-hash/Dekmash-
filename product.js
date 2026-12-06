@@ -20,6 +20,55 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const prodImg = document.getElementById('prodImg');
   const prodImgPlaceholder = document.getElementById('prodImgPlaceholder');
+
+  /* หาขอบเนื้อหาจริงของรูป (ตัดขอบดำ/โปร่งใสที่ฝังมาในไฟล์) แล้วซูม+เลื่อนให้เนื้อหาเต็มกรอบการ์ดพอดี
+     ใช้ Image แยกแบบ CORS เพื่ออ่านพิกเซล — ถ้าอ่านไม่ได้ก็ไม่แตะอะไร (ใช้ซูมค่าเริ่มต้นใน product.css) */
+  function fitHeroImage(url) {
+    try {
+      const probe = new Image();
+      probe.crossOrigin = 'anonymous';
+      probe.onload = function () {
+        try {
+          const W = probe.naturalWidth, H = probe.naturalHeight;
+          if (!W || !H) return;
+          const SCALE = 160 / Math.max(W, H);
+          const cw = Math.max(1, Math.round(W * SCALE)), ch = Math.max(1, Math.round(H * SCALE));
+          const cv = document.createElement('canvas');
+          cv.width = cw; cv.height = ch;
+          const ctx = cv.getContext('2d', { willReadFrequently: true });
+          ctx.drawImage(probe, 0, 0, cw, ch);
+          const d = ctx.getImageData(0, 0, cw, ch).data;
+          const isContent = (i) => d[i + 3] > 40 && (d[i] + d[i + 1] + d[i + 2]) / 3 > 28; // ไม่ใช่ดำ/โปร่งใส
+          const colHits = new Array(cw).fill(0), rowHits = new Array(ch).fill(0);
+          for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) {
+            if (isContent((y * cw + x) * 4)) { colHits[x]++; rowHits[y]++; }
+          }
+          const minCol = Math.max(2, ch * 0.03), minRow = Math.max(2, cw * 0.03); // กันจุดรบกวน
+          let x0 = 0, x1 = cw - 1, y0 = 0, y1 = ch - 1;
+          while (x0 < x1 && colHits[x0] < minCol) x0++;
+          while (x1 > x0 && colHits[x1] < minCol) x1--;
+          while (y0 < y1 && rowHits[y0] < minRow) y0++;
+          while (y1 > y0 && rowHits[y1] < minRow) y1--;
+          const bw = (x1 - x0 + 1) / cw, bh = (y1 - y0 + 1) / ch; // สัดส่วนเนื้อหาเทียบทั้งรูป
+          if (bw < 0.15 || bh < 0.15) return; // รูปเกือบดำล้วน/ตรวจผิด -> ไม่แตะ
+          // แปลงเป็นพิกัดในกรอบการ์ด (กรอบสี่เหลี่ยมจัตุรัส + object-fit:cover)
+          const k = Math.max(1 / W, 1 / H) * 1; // หน่วยสัมพัทธ์: ขนาดการ์ด = 1
+          const rw = W * k, rh = H * k, ox = (1 - rw) / 2, oy = (1 - rh) / 2;
+          const bx0 = ox + (x0 / cw) * rw, bx1 = ox + ((x1 + 1) / cw) * rw;
+          const by0 = oy + (y0 / ch) * rh, by1 = oy + ((y1 + 1) / ch) * rh;
+          const bboxW = Math.min(1, bx1) - Math.max(0, bx0), bboxH = Math.min(1, by1) - Math.max(0, by0);
+          if (bboxW <= 0 || bboxH <= 0) return;
+          let s = Math.max(1 / bboxW, 1 / bboxH);
+          s = Math.min(Math.max(s, 1), 4);
+          const cx = (Math.max(0, bx0) + Math.min(1, bx1)) / 2, cy = (Math.max(0, by0) + Math.min(1, by1)) / 2;
+          prodImg.style.setProperty('--hero-zoom', s.toFixed(3));
+          prodImg.style.setProperty('--hero-tx', (-s * (cx - 0.5) * 100).toFixed(2) + '%');
+          prodImg.style.setProperty('--hero-ty', (-s * (cy - 0.5) * 100).toFixed(2) + '%');
+        } catch (e) { /* canvas โดนบล็อก (CORS) -> ใช้ซูมค่าเริ่มต้น */ }
+      };
+      probe.src = url;
+    } catch (e) { /* ข้าม */ }
+  }
   const prodTitle = document.getElementById('prodTitle');
   const badgeRow = document.getElementById('badgeRow');
 
@@ -566,6 +615,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (product.image_url) {
         prodImg.src = product.image_url;
         prodImg.alt = product.name || '';
+        fitHeroImage(product.image_url); // ตัดขอบดำ/ขอบว่างรอบรูปออก ให้รูปเต็มการ์ด
         prodImg.style.display = 'block';
         prodImgPlaceholder.style.display = 'none';
       }
