@@ -2621,59 +2621,76 @@ function isHiddenFromLeaderboard(env, userId, email) {
    + รวม request ที่ยิงพร้อมกันให้ใช้การคำนวณเดียว */
 const TOP_FRESH_MS = 8000;
 const TOP_STALE_MS = 10 * 60 * 1000;
-const TOP_EDGE_KEY = 'https://cache.internal/top-spenders-v1';
-let TOP_SPENDERS_CACHE = { at: 0, items: null }; // ห้ามเก็บ Promise ข้าม request (Workers: Cannot perform I/O on behalf of a different request)
+const TOP_EDGE_KEY = 'https://cache.internal/top-spenders-v2-';
+/* แคชแยกตามช่วง: all = ตลอดกาล, month = ประจำเดือนนี้ (เวลาลาว UTC+7) ; m = เดือนที่คำนวณ กันโชว์อันดับเดือนเก่าหลังขึ้นเดือนใหม่ */
+let TOP_SPENDERS_CACHE = { all: { at: 0, items: null, m: '' }, month: { at: 0, items: null, m: '' } }; // ห้ามเก็บ Promise ข้าม request (Workers: Cannot perform I/O on behalf of a different request)
 let TOP_BACKFILL_BUSY = false;
 
-async function readEdgeTop() {
+/* เดือนปัจจุบันตามเวลาลาว/ไทย (UTC+7) รูปแบบ "YYYY-MM" — ใช้กรองอันดับประจำเดือนและรีเซ็ตทุกวันที่ 1 เวลา 00:00 */
+function laoMonthKey(ms) {
+  const d = new Date((ms == null ? Date.now() : ms) + 7 * 60 * 60 * 1000);
+  return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0');
+}
+// เวลาเริ่มต้นเดือนนี้ (00:00 UTC+7) เป็น ISO UTC — ใช้เป็นตัวกรอง created_at ตอนดึงข้อมูลจาก Supabase
+function laoMonthStartISO() {
+  const d = new Date(Date.now() + 7 * 60 * 60 * 1000);
+  return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1) - 7 * 60 * 60 * 1000).toISOString();
+}
+function topPeriod(v) { return v === 'month' ? 'month' : 'all'; }
+
+async function readEdgeTop(period) {
   try {
-    const r = await caches.default.match(TOP_EDGE_KEY);
+    const r = await caches.default.match(TOP_EDGE_KEY + period);
     if (!r) return null;
-    const items = await r.json();
-    return Array.isArray(items) ? items : null;
+    const o = await r.json();
+    return o && Array.isArray(o.items) ? o : null;
   } catch { return null; }
 }
-async function writeEdgeTop(items) {
+async function writeEdgeTop(period, items, m) {
   try {
-    await caches.default.put(TOP_EDGE_KEY, new Response(JSON.stringify(items), {
+    await caches.default.put(TOP_EDGE_KEY + period, new Response(JSON.stringify({ m, items }), {
       headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=10' },
     }));
   } catch { /* ข้าม */ }
 }
 
-let TOP_REFRESH_STARTED = 0; // เวลาเริ่มรีเฟรชล่าสุด (ตัวเลข ไม่ใช่ Promise) กันยิงคำนวณซ้ำถี่ๆ
-async function refreshTopSpenders(env, ctx) {
-  TOP_REFRESH_STARTED = Date.now();
-  const items = await computeTopSpenders(env, ctx);
-  TOP_SPENDERS_CACHE = { at: Date.now(), items };
-  await writeEdgeTop(items);
+let TOP_REFRESH_STARTED = { all: 0, month: 0 }; // เวลาเริ่มรีเฟรชล่าสุดของแต่ละช่วง (ตัวเลข ไม่ใช่ Promise) กันยิงคำนวณซ้ำถี่ๆ
+async function refreshTopSpenders(env, ctx, period) {
+  TOP_REFRESH_STARTED[period] = Date.now();
+  const m = laoMonthKey();
+  const items = await computeTopSpenders(env, ctx, period);
+  TOP_SPENDERS_CACHE[period] = { at: Date.now(), items, m };
+  await writeEdgeTop(period, items, m);
   return items;
 }
 
-async function getTopSpenders(env, ctx) {
-  const c = TOP_SPENDERS_CACHE;
+async function getTopSpenders(env, ctx, period) {
+  const c = TOP_SPENDERS_CACHE[period];
+  const mNow = laoMonthKey();
+  // อันดับประจำเดือน: ถ้าแคชเป็นของเดือนก่อน (ขึ้นเดือนใหม่แล้ว) ห้ามใช้
+  const monthOk = period !== 'month' || c.m === mNow;
   const age = Date.now() - c.at;
-  if (c.items && age < TOP_FRESH_MS) return c.items;
-  if (c.items && age < TOP_STALE_MS) {
+  if (c.items && monthOk && age < TOP_FRESH_MS) return c.items;
+  if (c.items && monthOk && age < TOP_STALE_MS) {
     // ตอบข้อมูลเก่าทันที แล้วรีเฟรชเบื้องหลัง
-    if (Date.now() - TOP_REFRESH_STARTED > TOP_FRESH_MS) {
-      const bg = refreshTopSpenders(env, ctx).catch((e) => console.error('top-spenders refresh failed:', e));
+    if (Date.now() - TOP_REFRESH_STARTED[period] > TOP_FRESH_MS) {
+      const bg = refreshTopSpenders(env, ctx, period).catch((e) => console.error('top-spenders refresh failed:', e));
       if (ctx && ctx.waitUntil) ctx.waitUntil(bg);
     }
     return c.items;
   }
   // isolate ใหม่/แคชหมดนานแล้ว: ลองอ่านจากแคชกลางของ datacenter ก่อน
-  const edge = await readEdgeTop();
-  if (edge) {
-    TOP_SPENDERS_CACHE = { at: Date.now(), items: edge };
-    return edge;
+  const edge = await readEdgeTop(period);
+  if (edge && (period !== 'month' || edge.m === mNow)) {
+    TOP_SPENDERS_CACHE[period] = { at: Date.now(), items: edge.items, m: edge.m || mNow };
+    return edge.items;
   }
-  return refreshTopSpenders(env, ctx);
+  return refreshTopSpenders(env, ctx, period);
 }
 
 // hash สั้น ๆ ไว้เทียบว่าอันดับเปลี่ยนไหม (ไม่ใช่เรื่องความปลอดภัย)
-function topSpendersVersion(items) {
-  const str = items.map((i) => `${i.key}|${i.name}|${i.amount}|${i.avatar || ''}`).join(';');
+function topSpendersVersion(items, period) {
+  const str = period + '#' + items.map((i) => `${i.key}|${i.name}|${i.amount}|${i.count || 0}|${i.avatar || ''}`).join(';');
   let h = 5381;
   for (let i = 0; i < str.length; i++) h = ((h * 33) ^ str.charCodeAt(i)) >>> 0;
   return h.toString(16) + '-' + items.length;
@@ -2681,18 +2698,20 @@ function topSpendersVersion(items) {
 
 /* ดึง topup_requests ที่ approved "ทั้งหมด" แบบแบ่งหน้า — PostgREST/Supabase ตัดผลลัพธ์ที่ max-rows (ปกติ 1000 แถว)
    แม้ส่ง limit มากกว่านั้น ถ้าไม่แบ่งหน้า ยอดรวมจะผิดเมื่อมีรายการเกิน 1000 ; เรียงตาม id เพื่อให้แบ่งหน้าไม่ซ้ำ/ไม่ตกหล่น */
-async function fetchAllApprovedTopups(env) {
+async function fetchAllApprovedTopups(env, sinceISO) {
   const PAGE = 1000, MAX_PAGES = 200;
   const all = [];
   for (let page = 0; page < MAX_PAGES; page++) {
-    const rows = await supabaseSelect(env, 'topup_requests', {
+    const q = {
       select: 'id,user_id,user_email,amount,created_at',
       status: 'eq.approved',
       amount: 'gt.0',
       order: 'id.asc',
       limit: String(PAGE),
       offset: String(page * PAGE),
-    }, { timeoutMs: 8000 });
+    };
+    if (sinceISO) q.created_at = 'gte.' + sinceISO; // อันดับประจำเดือน: ดึงเฉพาะรายการตั้งแต่ต้นเดือนนี้
+    const rows = await supabaseSelect(env, 'topup_requests', q, { timeoutMs: 8000 });
     if (!rows || !rows.length) break;
     for (const r of rows) all.push(r);
     if (rows.length < PAGE) break;
@@ -2700,7 +2719,8 @@ async function fetchAllApprovedTopups(env) {
   return all;
 }
 
-async function computeTopSpenders(env, ctx) {
+async function computeTopSpenders(env, ctx, period) {
+  period = topPeriod(period);
   function maskName(email) {
     const local = String(email || '').split('@')[0] || '';
     if (!local) return '???***';
@@ -2714,7 +2734,11 @@ async function computeTopSpenders(env, ctx) {
     return `${p(d.getUTCDate())}/${p(d.getUTCMonth() + 1)}/${d.getUTCFullYear()}`;
   }
 
-  const rows = await fetchAllApprovedTopups(env);
+  let rows = await fetchAllApprovedTopups(env, period === 'month' ? laoMonthStartISO() : null);
+  if (period === 'month') { // กรองซ้ำฝั่งโค้ด (กันพลาด): นับเฉพาะรายการที่อยู่ในเดือนนี้ตามเวลา UTC+7
+    const mk = laoMonthKey();
+    rows = rows.filter((r) => { const t = Date.parse(r.created_at); return Number.isFinite(t) && laoMonthKey(t) === mk; });
+  }
 
   // รอบแรก: หา "คน" ที่ถูกซ่อน (ทุกแถวของคนนั้นต้องหายหมด แม้บางแถวไม่มีอีเมล)
   const hidden = new Set();
@@ -2728,8 +2752,9 @@ async function computeTopSpenders(env, ctx) {
     const amt = Number(r.amount) || 0;
     if (!key || amt <= 0) continue;
     if (hidden.has(key)) continue;
-    const cur = byUser.get(key) || { email: r.user_email, total: 0, first: r.created_at };
+    const cur = byUser.get(key) || { email: r.user_email, total: 0, count: 0, first: r.created_at };
     cur.total += amt;
+    cur.count += 1;
     if (!cur.email && r.user_email) cur.email = r.user_email;
     if (r.created_at && (!cur.first || r.created_at < cur.first)) cur.first = r.created_at;
     byUser.set(key, cur);
@@ -2797,6 +2822,7 @@ async function computeTopSpenders(env, ctx) {
     key: keys[i],
     name: maskName(u.email),
     amount: u.total,
+    count: u.count,
     joined: fmtDate(u.first),
     avatar: stored[i].avatar,
   }));
@@ -2812,13 +2838,14 @@ async function handleTopSpenders(request, env, ctx) {
     'cache-control': 'no-store',
   };
   try {
-    const items = await getTopSpenders(env, ctx);
-    const version = topSpendersVersion(items);
+    const period = topPeriod(new URL(request.url).searchParams.get('period'));
+    const items = await getTopSpenders(env, ctx, period);
+    const version = topSpendersVersion(items, period);
     const known = new URL(request.url).searchParams.get('v');
     if (known && known === version) {
-      return new Response(JSON.stringify({ ok: true, version, unchanged: true }), { status: 200, headers });
+      return new Response(JSON.stringify({ ok: true, version, period, unchanged: true }), { status: 200, headers });
     }
-    return new Response(JSON.stringify({ ok: true, version, items }), { status: 200, headers });
+    return new Response(JSON.stringify({ ok: true, version, period, items }), { status: 200, headers });
   } catch (err) {
     console.error('handleTopSpenders failed:', err);
     return json({ error: 'ດຶງອັນດັບຍອດເຕີມບໍ່ສຳເລັດ' }, 502);
