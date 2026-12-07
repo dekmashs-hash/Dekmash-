@@ -142,7 +142,6 @@
     root.innerHTML =
       '<div class="ms-back" data-sm-close></div>' +
       '<aside class="ms-sheet" role="dialog" aria-modal="true" aria-label="' + esc(storeName) + '">' +
-        '<div class="ms-grab"></div>' +
         '<div class="ms-top">' + logo + '<h2 class="ms-title">' + esc(storeName) + '</h2>' +
           '<button type="button" class="ms-x" data-sm-close aria-label="' + T.close + '">' + I.x + '</button></div>' +
         '<div class="ms-body">' + card +
@@ -154,6 +153,7 @@
         '<div class="ms-ft"><button type="button" class="ms-theme" id="smTheme"></button>' +
           (guest ? '' : '<button type="button" class="ms-out" id="smLogout">' + I.out + T.logout + '</button>') +
         '</div>' +
+        '<div class="ms-grab"></div>' +
       '</aside>';
     document.body.appendChild(root);
     document.body.classList.add('sm-on');
@@ -224,13 +224,13 @@
     var lo = root.querySelector('#smLogout');
     if (lo) lo.addEventListener('click', function () { location.href = '/auth/logout'; });
 
-    // ปัดลงที่แท่งจับ/หัวแผงเพื่อปิด
+    // ปัดขึ้นที่แท่งจับ/หัวแผงเพื่อปิด (แผงเลื่อนลงมาจากด้านบน)
     var sy = 0, dy = 0, drag = false;
     var handle = root.querySelector('.ms-grab'), head = root.querySelector('.ms-top');
     function start(e) { sy = e.touches[0].clientY; dy = 0; drag = true; }
     function move(e) {
       if (!drag) return;
-      dy = Math.max(0, e.touches[0].clientY - sy);
+      dy = Math.min(0, e.touches[0].clientY - sy);
       sheet.style.transition = 'none';
       sheet.style.transform = 'translate(-50%,' + dy + 'px)';
     }
@@ -239,7 +239,7 @@
       drag = false;
       sheet.style.transition = '';
       sheet.style.transform = '';
-      if (dy > 80) close();
+      if (dy < -80) close();
       dy = 0;
     }
     [handle, head].forEach(function (el) {

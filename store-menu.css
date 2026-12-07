@@ -26,16 +26,16 @@
 
 /* ---------- แผงเมนู ---------- */
 .ms-sheet{
-  position:absolute; left:50%; bottom:0; width:100%; max-width:480px;
-  max-height:calc(100dvh - 138px); display:flex; flex-direction:column; overflow:hidden;
-  background:var(--ms-bg); border-top:1px solid var(--ms-line); border-radius:28px 28px 0 0;
-  padding-bottom:16px;
-  transform:translate(-50%,102%); transition:transform .36s cubic-bezier(.22,.9,.28,1);
+  position:absolute; left:50%; top:0; width:100%; max-width:480px;
+  max-height:calc(100dvh - 72px); display:flex; flex-direction:column; overflow:hidden;
+  background:var(--ms-bg); border-bottom:1px solid var(--ms-line); border-radius:0 0 28px 28px;
+  padding-bottom:10px;
+  transform:translate(-50%,-102%); transition:transform .36s cubic-bezier(.22,.9,.28,1);
   will-change:transform; touch-action:pan-y;
 }
-@media (pointer:coarse){ .ms-sheet{ padding-bottom:calc(env(safe-area-inset-bottom,0px) + 64px); } }
 .sm-root.is-open .ms-sheet{ transform:translate(-50%,0); }
 .ms-grab{ flex:none; width:40px; height:6px; border-radius:3px; background:var(--ms-grab); margin:10px auto 0; }
+.ms-top{ padding-top:calc(18px + env(safe-area-inset-top,0px)) !important; }
 .ms-top{ flex:none; display:flex; align-items:center; gap:11px; padding:18px 24px 15px 16px; border-bottom:1px solid var(--ms-line); }
 .ms-logo{ width:27px; height:27px; border-radius:6px; object-fit:cover; flex:none; background:var(--ms-card); }
 .ms-title{ flex:1; min-width:0; margin:0; font-size:15px; font-weight:500; line-height:20px; letter-spacing:-.1px; color:var(--ms-t1); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
