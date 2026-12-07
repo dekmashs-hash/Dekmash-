@@ -1,0 +1,44 @@
+/* bottom-bar.css — แถบเมนูล่าง (ตามภาพจำลอง) · สีผูกกับธีมเว็บ: --t-red / --t-rgb (ห้องแอดมิน) + ธีมสว่าง data-theme="light" */
+.bbar{
+  --bb-bg:rgba(10,10,10,.88); --bb-line:var(--card-border,#1e1e1e); --bb-mut:var(--text-dim,#8e8e93);
+  --bb-acc:var(--t-red,#ff0001); --bb-rgb:var(--t-rgb,255,0,1);
+  position:fixed; left:0; right:0; bottom:0; margin:0 auto; width:100%; max-width:var(--page-w,480px); z-index:1050;
+  background:var(--bb-bg); -webkit-backdrop-filter:blur(18px) saturate(160%); backdrop-filter:blur(18px) saturate(160%);
+  border-top:1px solid var(--bb-line); box-shadow:0 -10px 28px -14px rgba(var(--bb-rgb),.35);
+  padding:10px 4px calc(12px + env(safe-area-inset-bottom,0px));
+  font-family:'Noto Sans Lao','Rajdhani',-apple-system,system-ui,sans-serif;
+  transform:translate3d(0,0,0); opacity:1; visibility:visible;
+  transition:transform .42s cubic-bezier(.16,1,.3,1), opacity .3s cubic-bezier(.16,1,.3,1), visibility 0s linear 0s;
+  will-change:transform,opacity; backface-visibility:hidden; -webkit-backface-visibility:hidden; contain:layout paint;
+}
+:root[data-theme="light"] .bbar{ --bb-bg:rgba(255,255,255,.9); --bb-line:#e6e6ec; --bb-mut:#7b7b86; --bb-acc:var(--t-red,#e00001); box-shadow:0 -10px 28px -16px rgba(20,20,30,.25); }
+html.wfx-on .bbar{ background:rgba(12,12,12,.95); }
+:root[data-theme="light"].wfx-on .bbar{ background:rgba(255,255,255,.96); }
+.bbar.is-hidden{
+  transform:translate3d(0,105%,0); opacity:0; visibility:hidden; pointer-events:none;
+  transition:transform .3s cubic-bezier(.45,0,.55,1), opacity .24s ease-out, visibility 0s linear .3s;
+}
+.bb-tabs{ display:grid; grid-template-columns:repeat(5,1fr); }
+.bb-tab{
+  appearance:none; background:none; border:0; font:inherit; color:var(--bb-mut); cursor:pointer; text-decoration:none;
+  display:flex; flex-direction:column; align-items:center; padding:0; min-width:0; -webkit-user-select:none; user-select:none;
+  -webkit-tap-highlight-color:transparent; transition:color .2s ease;
+}
+.bb-pill{
+  width:42px; height:28px; border-radius:10px; display:grid; place-items:center; background:transparent;
+  border:1px solid transparent; transition:background .2s ease, color .2s ease, border-color .2s ease, box-shadow .2s ease, transform .2s cubic-bezier(.3,1.6,.5,1);
+}
+.bb-pill svg{ width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.bb-lb{ margin-top:5px; font-size:11.5px; line-height:17px; font-weight:600; white-space:nowrap; max-width:100%; }
+.bb-dot{ width:4px; height:4px; border-radius:50%; margin-top:5px; background:var(--bb-acc); opacity:0; transform:scale(.4); transition:opacity .2s ease, transform .2s ease; box-shadow:0 0 6px rgba(var(--bb-rgb),.8); }
+.bb-tab.on{ color:var(--bb-acc); }
+.bb-tab.on .bb-pill{ background:rgba(var(--bb-rgb),.14); border-color:rgba(var(--bb-rgb),.32); box-shadow:0 0 16px -5px rgba(var(--bb-rgb),.6); }
+.bb-tab.on .bb-dot{ opacity:1; transform:none; }
+.bb-tab:active .bb-pill{ transform:scale(.9); filter:brightness(1.2); }
+@media (hover:hover){ .bb-tab:not(.on):hover{ color:var(--text,#f4f4f5); } }
+
+/* เว้นที่ท้ายหน้าไม่ให้แถบบังเนื้อหา + ยกปุ่มลอย/แจ้งเตือนให้พ้นแถบ */
+html.bb-on body{ padding-bottom:calc(92px + env(safe-area-inset-bottom,0px)); }
+html.bb-on .chat-fab, html.bb-on .pikachu-fab{ bottom:calc(98px + env(safe-area-inset-bottom,0px)); }
+html.bb-on.bb-hid .chat-fab, html.bb-on.bb-hid .pikachu-fab{ bottom:calc(24px + env(safe-area-inset-bottom,0px)); }
+@media (prefers-reduced-motion:reduce){ .bbar, .bbar.is-hidden, .bb-pill, .bb-dot{ transition:none; } }
