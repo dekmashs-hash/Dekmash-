@@ -84,7 +84,7 @@
     // ວາງເໜືອ tabbar ~10px ຕາມຮູບ; ຖ້າ tabbar ປິດ/ບໍ່ມີ ໃຫ້ຢູ່ລຸ່ມສຸດ
     var bottom = 24;
     try {
-      var tb = document.querySelector('.tabbar');
+      var tb = document.querySelector('.bbar') || document.querySelector('.tabbar');
       if (tb) {
         var cs = getComputedStyle(tb);
         if (cs.visibility !== 'hidden' && parseFloat(cs.opacity) > 0.5) {
@@ -107,6 +107,13 @@
     });
     document.body.appendChild(el);
     window.addEventListener('resize', function () { if (!el.hidden) place(); });
+    // แถบเมนูล่าง (.bbar) ซ่อน/โชว์ตอนเลื่อน -> ขยับการ์ดตามเสมอ ไม่ให้ซ้อนกัน
+    window.addEventListener('scroll', function () { if (!el.hidden) place(); }, { passive: true });
+    var bb = document.querySelector('.bbar');
+    if (bb) {
+      try { new MutationObserver(function () { if (!el.hidden) place(); }).observe(bb, { attributes: true, attributeFilter: ['class'] }); } catch (e) {}
+      bb.addEventListener('transitionend', function () { if (!el.hidden) place(); });
+    }
     return el;
   }
 
