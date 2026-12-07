@@ -257,6 +257,12 @@ async function route(request, env, ctx) {
       return handleResellerDashboard(request, env);
     }
 
+    // /assets/logo.png — ทุกหน้าอ้างถึงไฟล์นี้ แต่ไม่มีไฟล์จริงใน repo (โลโก้ตั้งผ่านห้องแอดมิน -> site_settings.logo_url)
+    // เดิมได้ 404 + ไอคอนรูปแตกก่อน JS สลับโลโก้ -> ส่งต่อไปยังโลโก้ร้านจริง ถ้ายังไม่ได้ตั้งให้เป็นไอคอนสำรอง
+    if (url.pathname === '/assets/logo.png' && (request.method === 'GET' || request.method === 'HEAD')) {
+      return handleDefaultLogo(env);
+    }
+
     // path อื่นๆ ทั้งหมด -> เสิร์ฟไฟล์ static เดิม (index.html, style.css, script.js, ...)
     return env.ASSETS.fetch(request);
   }
@@ -4255,7 +4261,14 @@ async function deleteTopupSlip(env, slipUrl, topupId) {
       headers: { apikey: env.SUPABASE_SERVICE_ROLE_KEY, authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}` },
       signal: AbortSignal.timeout(8000),
     });
-    if (!res.ok && res.status !== 404) { console.error('deleteTopupSlip failed', res.status, await res.text()); return; }
+    if (!res.ok && res.status !== 404) {
+      const body = await res.text();
+      // Supabase Storage ตอบ 400 ("Object not found" / ไฟล์ไม่อยู่แล้ว) เมื่อสลิปถูกลบไปก่อน (เช่นย้ายมาจากโปรเจกต์เก่า)
+      // ถือว่า "หายไปแล้ว" แล้วเคลียร์ slip_url ต่อ — ไม่งั้น cron จะวนลบรายการเดิม 200 แถวซ้ำทุกชั่วโมงไม่จบ
+      // (400 = ลองซ้ำก็ไม่มีวันสำเร็จ จึงถือเป็น "หายแล้ว" ทุกกรณี)
+      const gone = res.status === 400;
+      if (!gone) { console.error('deleteTopupSlip failed', res.status, body); return; }
+    }
     if (topupId) {
       try { await sbRaw(env, 'PATCH', `topup_requests?id=eq.${encodeURIComponent(String(topupId))}`, { slip_url: null }); } catch { /* ข้าม */ }
     }
@@ -4644,6 +4657,21 @@ async function handleHomeStats(request, env) {
 }
 
 /* ---------- GET /api/admin/site-logo?which=original|current ---------- */
+async function handleDefaultLogo(env) {
+  try {
+    if (env.SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY) {
+      const r = await sbRaw(env, 'GET', 'site_settings?id=eq.1&select=logo_url&limit=1');
+      const u = r.ok && Array.isArray(r.data) && r.data[0] ? String(r.data[0].logo_url || '') : '';
+      if (/^https:\/\//i.test(u)) {
+        return new Response(null, { status: 302, headers: { Location: u, 'Cache-Control': 'public, max-age=300' } });
+      }
+    }
+  } catch { /* ใช้ไอคอนสำรอง */ }
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#1b1b2f"/>' +
+    '<text x="32" y="42" font-family="Arial,sans-serif" font-size="26" font-weight="700" text-anchor="middle" fill="#fff">DM</text></svg>';
+  return new Response(svg, { status: 200, headers: { 'Content-Type': 'image/svg+xml', 'Cache-Control': 'public, max-age=300' } });
+}
+
 async function handleSiteLogo(request, env, url) {
   if (request.method !== 'GET') return json({ error: 'Method not allowed' }, 405);
   const admin = await getSessionUser(request, env);
