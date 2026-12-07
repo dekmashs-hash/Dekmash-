@@ -1,7 +1,7 @@
 /* =========================================================
    purchase-toast.js — ການ໌ດແຈ້ງເຕືອນ "ຄຸນ xxx*** ເພິ່ງສັ່ງຊື້" (ມຸມລຸ່ມຊ້າຍ, ເໜືອ tabbar)
    - ໂຫຼດໃນທຸກໜ້າຮ້ານ (index / categories / category / product / orders / profile / topup ...)
-     ໄປໜ້າໃດກໍ່ເຕືອນເລື້ອຍໆ: ເດັ້ງຄັ້ງທຳອິດຫຼັງເປີດໜ້າ ~4.5 ວິ, ຢູ່ 6.5 ວິ, ຫາຍ, ເວັ້ນ 9 ວິ ແລ້ວເດັ້ງລາຍການຕໍ່ໄປວົນໄປ
+     ໄປໜ້າໃດກໍ່ເຕືອນເລື້ອຍໆ: ເດັ້ງຄັ້ງທຳອິດຫຼັງເປີດໜ້າ ~2 ວິ, ຢູ່ 5 ວິ, ຫາຍ, ເວັ້ນ 4.5 ວິ ແລ້ວເດັ້ງລາຍການຕໍ່ໄປວົນໄປ
    - ກົດ ✕ = ປິດ ແລະ ບໍ່ເດັ້ງອີກຕະຫຼອດທີ່ຍັງຢູ່ໃນເວັບ (ທຸກໜ້າ) · ຣີເວັບ/ເປີດເວັບໃໝ່ -> ກັບມາເດັ້ງອີກ
      (ເກັບໃນ sessionStorage ແລະ ລ້າງເມື່ອໜ້າຖືກ reload)
    - ຂໍ້ມູນຈິງຈາກ GET /api/public/recent-purchases (ສັ່ງຊື້ສຳເລັດແລ້ວ) — ບໍ່ມີຂໍ້ມູນປອມ, ບໍ່ມີອໍເດີ = ບໍ່ສະແດງ
@@ -14,7 +14,7 @@
   window.__dkPurchaseToast = true;
 
   var KEY_OFF = 'dk_pt_off', KEY_IDX = 'dk_pt_idx';
-  var FIRST_MS = 4500, STAY_MS = 6500, GAP_MS = 9000, OUT_MS = 380, EMPTY_RETRY_MS = 30000;
+  var FIRST_MS = 2000, STAY_MS = 5000, GAP_MS = 4500, OUT_MS = 300, EMPTY_RETRY_MS = 30000;
 
   function ss(op, k, v) {
     try {
@@ -40,8 +40,8 @@
     'background:var(--card,#101012);border:1px solid rgba(var(--t-rgb,255,0,1),.2);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.45);color:var(--text,#f4f4f5);' +
     'font-family:inherit;will-change:transform,opacity,filter;backface-visibility:hidden;opacity:0;pointer-events:none;-webkit-tap-highlight-color:transparent}' +
     '.dk-pt[hidden]{display:none}' +
-    '.dk-pt.in{opacity:1;pointer-events:auto;animation:dkPtIn .55s cubic-bezier(.22,1,.36,1) both}' +
-    '.dk-pt.out{animation:dkPtOut .38s ease-in both}' +
+    '.dk-pt.in{opacity:1;pointer-events:auto;animation:dkPtIn .4s cubic-bezier(.22,1,.36,1) both}' +
+    '.dk-pt.out{animation:dkPtOut .3s ease-in both}' +
     '@keyframes dkPtIn{0%{opacity:0;filter:blur(10px);transform:translate3d(0,10px,0) scale(.97)}100%{opacity:1;filter:blur(0);transform:none}}' +
     '@keyframes dkPtOut{0%{opacity:1;filter:blur(0);transform:none}100%{opacity:0;filter:blur(10px);transform:translate3d(0,-8px,0) scale(.97)}}' +
     '.dk-pt-th{width:44px;height:44px;flex:none;border-radius:10px;overflow:hidden;border:1px solid rgba(255,255,255,.08);background:#0a0a0c;display:grid;place-items:center;color:var(--text-faint,#666)}' +
