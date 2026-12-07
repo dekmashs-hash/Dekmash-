@@ -65,15 +65,27 @@
   // ถ้าผู้ใช้กลับมาที่ขั้นแรก (จากปุ่มย้อนกลับ) ให้ยังมีช่องทางที่เลือกอยู่เสมอ
   window.addEventListener('pageshow', function () { setTimeout(tick, 50); });
 
-  // ---------- การ์ดต้อนรับ ----------
-  fetch('/api/me', { credentials: 'same-origin', cache: 'no-store' })
-    .then(function (r) { return r.json(); })
-    .then(function (d) {
-      if (!d || !d.loggedIn || !d.user) return;
-      var name = String(d.user.username || '').trim();
-      var n = document.getElementById('tuName'), a = document.getElementById('tuAva');
-      if (n && name) n.textContent = name;
-      if (a && name) a.textContent = name.slice(0, 1).toUpperCase();
-    })
-    .catch(function () {});
+  // ---------- การ์ดต้อนรับ + ยอดเงินคงเหลือ ----------
+  function loadMe() {
+    return fetch('/api/me', { credentials: 'same-origin', cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (!d || !d.loggedIn || !d.user) { var b0 = document.getElementById('tuBal'); if (b0 && b0.textContent === '...') b0.textContent = '0 ₭'; return; }
+        var name = String(d.user.username || '').trim();
+        var n = document.getElementById('tuName'), a = document.getElementById('tuAva'), b = document.getElementById('tuBal');
+        if (n && name) n.textContent = name;
+        if (a && name) a.textContent = name.slice(0, 1).toUpperCase();
+        if (b) b.textContent = Number(d.user.balance || 0).toLocaleString('de-DE') + ' ₭';
+      })
+      .catch(function () { var b1 = document.getElementById('tuBal'); if (b1 && b1.textContent === '...') b1.textContent = '0 ₭'; });
+  }
+  loadMe();
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) loadMe(); });
+  window.addEventListener('pageshow', loadMe);
+  // เมื่อ topup.js อัปเดตชิปยอดเงินที่หัวเว็บ (เช่นหลังเติมเงินสำเร็จ) ให้การ์ดอัปเดตตาม
+  var chip = document.getElementById('trialBalText'), chipT = null;
+  if (chip && window.MutationObserver) {
+    new MutationObserver(function () { clearTimeout(chipT); chipT = setTimeout(loadMe, 300); })
+      .observe(chip, { childList: true, characterData: true, subtree: true });
+  }
 })();
