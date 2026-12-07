@@ -28,9 +28,10 @@
 <link href="topup-redeem.css?v=2" rel="stylesheet"/>
 <link rel="stylesheet" href="login-modal.css?v=1">
 <link href="header-style.css?v=1" rel="stylesheet"/>
+<link href="topup-ref.css?v=1" rel="stylesheet"/>
 <script src="site-font.js?v=1"></script>
 </head>
-<body>
+<body class="tu-ref">
 <div class="shell">
 <!-- Header (ຄືກັນກັບໜ້າອື່ນ) -->
 <header class="trial-hdr">
@@ -54,12 +55,20 @@
 <main class="topup-main">
 <!-- ========== STEP 1: ເລືອກວິທີ + ຈຳນວນເງິນ ========== -->
 <section id="topupStepAmount">
-<div class="topup-title-row">
+<nav class="tu-nav" aria-label="breadcrumb">
 <button aria-label="ກັບໄປໜ້າຫຼັກ" class="topup-back-btn" data-nav-href="index.html" type="button">
-<svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="M15 18l-6-6 6-6"></path></svg>
+<svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><path d="M20 12H5M11 6l-6 6 6 6"></path></svg>
 </button>
-<h1 class="display-lo">ເຕີມເງິນ</h1>
-</div>
+<div class="tu-crumb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z"/><path d="M9.5 20.5v-5a2.5 2.5 0 0 1 5 0v5"/></svg><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg><span>ເຕີມເງິນ</span></div>
+</nav>
+<h1 class="tu-h1">ເຕີມເງິນເຂົ້າລະບົບ</h1>
+<p class="tu-lead">ເລືອກຊ່ອງທາງການເຕີມເງິນທີ່ທ່ານສະດວກ ຍອດເງິນຈະຖືກເພີ່ມເຂົ້າລະບົບເມື່ອທຳລາຍການສຳເລັດ</p>
+<a class="tu-hist" href="topup-history.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.5"/><path d="M3.5 3.5v5h5M12 7.5V12l3 2"/></svg>ປະຫວັດການທຳລາຍການ</a>
+<div class="tu-hr"></div>
+<section class="tu-who" id="tuWho">
+<div class="tu-who-row"><div class="tu-ava" id="tuAva">?</div><div><small>ຍິນດີຕ້ອນຮັບ</small><strong id="tuName">—</strong></div></div>
+<div class="tu-bal"><div class="l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18v3"/><rect x="3" y="7.5" width="18" height="12" rx="2.5"/><path d="M16 13.5h2.5"/></svg>ຍອດເງິນຄົງເຫຼືອປັດຈຸບັນ</div><div class="v" id="acctBal">0 ₭</div></div>
+</section>
 <div class="topup-mode" id="topupMode" hidden style="display:none" aria-hidden="true"><!-- ເຊື່ອງປຸ່ມເລືອກໂໝດ: topup-cards.js ສະຫຼັບໂໝດໃຫ້ເອງຕາມການ໌ດທີ່ກົດ (ຢ່າລຶບ ເພາະ topup.js ຍັງໃຊ້ປຸ່ມນີ້) -->
 <button class="topup-mode-btn active" data-mode="admin" type="button">👤 ແອດມິນຢືນຢັນ</button>
 <button class="topup-mode-btn" data-mode="auto" type="button">⚡ ອັດຕະໂນມັດ</button>
@@ -76,7 +85,7 @@
 </div>
 <p class="rdm-msg" id="rdmMsg" role="status" aria-live="polite"></p>
 </div>
-<p class="topup-label">ເລືອກວິທີເຕີມເງິນ</p>
+<p class="topup-label">ເລືອກຊ່ອງທາງການຊຳລະເງິນ</p>
 <div class="tc-grid" id="tcGrid">
 <article class="tc-card" style="--d:0.08s">
 <div class="tc-img"><img src="assets/qr-icon-1.png" id="tcImg1" alt="BCEL One" loading="lazy"></div>
@@ -106,13 +115,6 @@
 <p class="tc-badge"><i></i><span id="tcBadge4">ຮອງຮັບແບບແອດມິນຢືນຢັນ</span></p>
 <button class="tc-btn" type="button" data-tc-bank="4">ເຕີມເງິນເຂົ້າເວັບ</button>
 </article>
-</div>
-<div class="tu-info" id="topupInfo">
-<p class="tu-info-title">ℹ️ ຂໍ້ມູນການເຕີມເງິນ</p>
-<p class="tu-row tu-auto"><span>⚡</span><span><b>BCEL One — ອັດຕະໂນມັດ:</b> ໂອນແລ້ວສົ່ງສະລິບ ລະບົບຈະກວດ ແລະ ເຕີມເງິນໃຫ້ທັນທີ</span></p>
-<p class="tu-row"><span>👤</span><span><b>LDB Bank ແລະ ທະນາຄານອື່ນ — ແອດມິນຢືນຢັນ:</b> ສົ່ງສະລິບແລ້ວລໍຖ້າແອດມິນກວດສອບ ອາດໃຊ້ເວລາຈັກໜ້ອຍ</span></p>
-<p class="tu-row tu-gift"><span>🎁</span><span><b>ໂຄ້ດເຕີມເງິນຟຣີ:</b> ໃສ່ໂຄ້ດດ້ານເທິງ ເງິນຈະເຂົ້າບັນຊີທັນທີ ໂຄ້ດ 1 ອັນໃຊ້ໄດ້ຄັ້ງດຽວຕໍ່ບັນຊີ</span></p>
-<p class="tu-row tu-warn"><span>⚠️</span><span>ກະລຸນາອ່ານກ່ອນກົດເຕີມ: ໂອນເງິນໃຫ້ຖືກຈຳນວນທີ່ເລືອກ ແລະ ສົ່ງສະລິບທີ່ຖືກຕ້ອງເທົ່ານັ້ນ</span></p>
 </div>
 <!-- ປຸ່ມເກົ່າເກັບໄວ້ (ເຊື່ອງ) ໃຫ້ topup.js ຍັງໃຊ້ເລືອກທະນາຄານໄດ້ຄືເດີມ -->
 <div class="topup-methods tc-legacy" id="topupMethods">
@@ -220,6 +222,13 @@
 </ol>
 </div>
 </div>
+</div>
+<div class="tu-info" id="topupInfo">
+<p class="tu-info-title">ℹ️ ຂໍ້ມູນການເຕີມເງິນ</p>
+<p class="tu-row tu-auto"><span>⚡</span><span><b>BCEL One — ອັດຕະໂນມັດ:</b> ໂອນແລ້ວສົ່ງສະລິບ ລະບົບຈະກວດ ແລະ ເຕີມເງິນໃຫ້ທັນທີ</span></p>
+<p class="tu-row"><span>👤</span><span><b>LDB Bank ແລະ ທະນາຄານອື່ນ — ແອດມິນຢືນຢັນ:</b> ສົ່ງສະລິບແລ້ວລໍຖ້າແອດມິນກວດສອບ ອາດໃຊ້ເວລາຈັກໜ້ອຍ</span></p>
+<p class="tu-row tu-gift"><span>🎁</span><span><b>ໂຄ້ດເຕີມເງິນຟຣີ:</b> ໃສ່ໂຄ້ດດ້ານເທິງ ເງິນຈະເຂົ້າບັນຊີທັນທີ ໂຄ້ດ 1 ອັນໃຊ້ໄດ້ຄັ້ງດຽວຕໍ່ບັນຊີ</span></p>
+<p class="tu-row tu-warn"><span>⚠️</span><span>ກະລຸນາອ່ານກ່ອນກົດເຕີມ: ໂອນເງິນໃຫ້ຖືກຈຳນວນທີ່ເລືອກ ແລະ ສົ່ງສະລິບທີ່ຖືກຕ້ອງເທົ່ານັ້ນ</span></p>
 </div>
 </section>
 <!-- ========== STEP 2: QR + ອັບໂຫຼດສະລິບ ========== -->
@@ -352,5 +361,6 @@
 <script src="discord-widget.js" defer></script>
 <script src="login-modal.js?v=1"></script>
 <script src="topup-redeem.js?v=1"></script>
+<script src="topup-ref.js?v=1"></script>
 </body>
 </html>

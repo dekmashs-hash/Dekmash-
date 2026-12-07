@@ -1,0 +1,234 @@
+/* topup-ref.css — ปรับหน้าเติมเงินให้หน้าตาตรงกับไฟล์จำลอง (Deathnote Store)
+   ใช้ได้เฉพาะหน้าที่มี <body class="tu-ref"> ไม่กระทบหน้าอื่น | โหลดเป็นไฟล์สุดท้าย */
+body.tu-ref{
+  --r-bg:#0a0a0a; --r-card:#101011; --r-card2:#141415; --r-line:#232326; --r-line2:#2c2c30;
+  --r-tx:#f2f2f2; --r-dim:#a3a3a6; --r-mut:#8a8a8e; --r-faint:#6e6e72;
+  background:var(--r-bg)!important; color:var(--r-tx);
+  font-family:'Inter','Noto Sans Lao Looped','Noto Sans Lao','Noto Sans Thai Looped',system-ui,sans-serif;
+}
+body.tu-ref::before,body.tu-ref::after{background:none!important}
+body.tu-ref .shell{background:transparent!important;max-width:480px;margin:0 auto;padding-top:0}
+body.tu-ref .wfx,body.tu-ref [class^="wfx-"]{display:none!important}
+
+/* ---------- header (แคปซูลเหมือนไฟล์จำลอง) ---------- */
+body.tu-ref header.trial-hdr{
+  position:sticky;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:40;width:auto;
+  margin:10px 12px 0;height:53px;padding:0 10px 0 14px;border-radius:27px;
+  background:#0d0d0e!important;border:1px solid var(--r-line2)!important;box-shadow:none!important;
+  backdrop-filter:none;display:flex;align-items:center;gap:10px;
+}
+body.tu-ref header.trial-hdr .logo{width:34px;height:34px;border-radius:7px;margin-left:0;overflow:hidden}
+body.tu-ref header.trial-hdr .brand-name{font-size:18px;font-weight:400;color:var(--r-tx)}
+body.tu-ref header.trial-hdr .hdr-btn{background:transparent!important;border:0!important;box-shadow:none!important;color:var(--r-dim)}
+body.tu-ref header.trial-hdr .hdr-bal{background:#17171a!important;border:1px solid var(--r-line)!important;border-radius:999px;padding:0 12px;height:34px}
+body.tu-ref header.trial-hdr .hdr-bal span{font-size:13.5px;font-weight:500;color:var(--r-tx)}
+body.tu-ref header.trial-hdr .hdr-bal svg{stroke:var(--r-dim)}
+body.tu-ref #trialTheme{display:none!important}
+
+/* ---------- main ---------- */
+body.tu-ref .topup-main{padding:0 16px 130px;max-width:480px;margin:0 auto;--tu-red:#ececee}
+body.tu-ref .topup-main::before{display:none}
+
+.tu-ref .tu-nav{display:flex;gap:9px;margin-top:17px}
+.tu-ref .topup-back-btn{width:36px;height:36px;border-radius:10px;background:#0f0f10;border:1px solid var(--r-line);color:var(--r-dim);display:flex;align-items:center;justify-content:center;padding:0}
+.tu-ref .topup-back-btn svg{width:18px;height:18px}
+.tu-ref .tu-crumb{height:36px;border-radius:10px;background:#0f0f10;border:1px solid var(--r-line);display:flex;align-items:center;gap:8px;padding:0 12px;color:var(--r-dim)}
+.tu-ref .tu-crumb svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tu-ref .tu-crumb svg.chev{width:13px;height:13px;color:var(--r-mut)}
+.tu-ref .tu-crumb span{font-size:14px;color:var(--r-tx)}
+.tu-ref .tu-h1{font-weight:400;font-size:22px;color:#8a8a90;margin-top:26px;letter-spacing:.2px;font-family:inherit}
+.tu-ref .tu-lead{color:var(--r-dim);font-size:13.5px;line-height:1.55;margin-top:6px}
+.tu-ref .tu-hist{margin-top:19px;height:36px;border-radius:9px;border:1px solid var(--r-line);background:#0f0f10;display:inline-flex;align-items:center;gap:9px;padding:0 15px;color:var(--r-dim);font-size:14px;text-decoration:none}
+.tu-ref .tu-hist svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tu-ref .tu-hr{height:1px;background:var(--r-line);margin:21px 0 25px}
+
+/* ---------- การ์ดต้อนรับ + ยอดเงิน ---------- */
+.tu-ref .tu-who{background:var(--r-card);border:1px solid var(--r-line);border-radius:20px;padding:20px}
+.tu-ref .tu-who-row{display:flex;align-items:center;gap:15px}
+.tu-ref .tu-ava{width:46px;height:46px;border-radius:50%;background:#2a2430;color:#d9cfe6;display:grid;place-items:center;font-size:19px;font-weight:600;flex:none;overflow:hidden}
+.tu-ref .tu-ava img{width:100%;height:100%;object-fit:cover}
+.tu-ref .tu-who small{display:block;color:var(--r-mut);font-size:12.5px}
+.tu-ref .tu-who strong{font-weight:400;font-size:16.5px;display:block;margin-top:1px;word-break:break-all}
+.tu-ref .tu-bal{margin-top:16px;background:var(--r-card2);border:1px solid var(--r-line);border-radius:15px;padding:16px 17px 15px}
+.tu-ref .tu-bal .l{display:flex;align-items:center;gap:7px;color:var(--r-mut);font-size:13px}
+.tu-ref .tu-bal .l svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tu-ref .tu-bal .v{margin-top:6px;font-size:26px;letter-spacing:.2px}
+
+/* ---------- โค้ดเติมเงินฟรี ---------- */
+.tu-ref .rdm{margin:16px 0 0;padding:16px;border-radius:20px;background:var(--r-card);border:1px solid var(--r-line);box-shadow:none;animation:none;overflow:hidden}
+.tu-ref .rdm::before{display:none}
+.tu-ref .rdm-ico{width:40px;height:40px;border-radius:10px;background:#1b1b1d;color:var(--r-dim);box-shadow:none;animation:none}
+.tu-ref .rdm-title{font-size:16px;font-weight:400;color:var(--r-tx)}
+.tu-ref .rdm-sub{color:var(--r-mut);font-size:12.5px}
+.tu-ref .rdm-input{height:46px;border-radius:12px;background:#0d0d0e;border:1px solid var(--r-line);color:var(--r-tx);letter-spacing:.1em}
+.tu-ref .rdm-input:focus{border-color:#4a4a4e;box-shadow:none;background:#0d0d0e;transform:none;outline:2px solid #666;outline-offset:2px}
+.tu-ref .rdm-input::placeholder{color:var(--r-faint)}
+.tu-ref .rdm-btn{height:46px;border-radius:12px;background:#ececee;color:#111;box-shadow:none;font-weight:500}
+.tu-ref .rdm-btn::after{display:none}
+.tu-ref .rdm-btn .rdm-spin{border-color:rgba(0,0,0,.25);border-top-color:#111}
+
+/* ---------- เลือกช่องทาง (2x2) ---------- */
+.tu-ref .topup-label{color:var(--r-mut);font-size:14px;font-weight:400;text-transform:none;letter-spacing:0;margin:16px 8px 8px}
+.tu-ref .tc-grid{grid-template-columns:1fr 1fr;gap:9px;margin:0}
+.tu-ref .tc-card{height:54px;min-height:54px;padding:0 12px 0 10px;border-radius:15px;background:#0e0e0f;border:1px solid var(--r-line);box-shadow:none;animation:none;opacity:1;gap:11px}
+.tu-ref .tc-card.on{border-color:#4a4a4e;box-shadow:inset 0 0 0 .5px #4a4a4e}
+.tu-ref .tc-card.on::after{top:5px;right:9px;width:4px;height:8px;border-color:var(--r-dim)}
+.tu-ref .tc-img{width:32px;height:32px;border-radius:7px;background:#fff}
+.tu-ref .tc-title{font-size:14px;font-weight:400;color:var(--r-tx);text-shadow:none;font-family:inherit}
+.tu-ref .tc-card.on .tc-title{color:var(--r-mut)}
+.tu-ref .tc-btn:focus-visible{outline:2px solid #666}
+
+/* ---------- การ์ดชำระเงิน (แทนแผ่นเลื่อนขึ้น) ---------- */
+.tu-ref .tc-overlay,.tu-ref .tc-grab,.tu-ref .tc-close{display:none!important}
+.tu-ref .tc-sheet{
+  position:static;transform:none;width:auto;max-width:none;max-height:none;overflow:visible;margin-top:13px;
+  padding:20px;background:var(--r-card);border:1px solid var(--r-line);border-radius:20px;box-shadow:none;transition:none;
+}
+.tu-ref body.tc-lock,.tu-ref.tc-lock{overflow:auto!important}
+body.tu-ref.tc-lock{overflow:auto}
+.tu-ref .topup-card{background:var(--r-card);border:1px solid var(--r-line);border-radius:20px;padding:20px;overflow:visible}
+.tu-ref .topup-card::before{display:none}
+.tu-ref .tc-sheet .topup-card{background:transparent;border:0;padding:0;border-radius:0}
+.tu-ref .topup-card-head{gap:13px;padding-bottom:20px;margin-bottom:0;border-bottom:1px solid var(--r-line);padding-right:0}
+.tu-ref .topup-card-icon{width:40px;height:40px;border-radius:9px;background:#fff}
+.tu-ref .tc-sheet .topup-card-icon.has-logo{border:0;border-radius:9px}
+.tu-ref .topup-card-head-text b{font-size:18px;font-weight:400;line-height:1.2;margin-bottom:3px}
+.tu-ref .topup-card-head-text p{font-size:13px;color:var(--r-mut);line-height:1.35}
+
+.tu-ref .topup-amount-summary{display:flex;align-items:center;justify-content:space-between;text-align:left;margin:21px 0 0;padding:0 2px 12px;border-bottom:0}
+.tu-ref .topup-amount-summary .sum-label{margin:0;font-size:12.5px;color:var(--r-mut);letter-spacing:0;text-transform:none}
+.tu-ref .topup-amount-summary .sum-value{font-family:inherit;font-size:20px;font-weight:400;color:var(--r-faint);letter-spacing:.2px}
+.tu-ref .topup-amount-summary .sum-value.picked,.tu-ref .tc-sheet .topup-amount-summary .sum-value.picked{color:var(--r-tx);text-shadow:none}
+
+.tu-ref .topup-picker-wrap{margin:0 0 17px;background:var(--r-card2);border:1px solid var(--r-line);border-radius:18px;padding:18px 17px 17px}
+.tu-ref .pp-label{display:block;color:var(--r-mut);font-size:12.5px;margin:0}
+.tu-ref .tc-sheet .topup-picker-hint{display:none}
+.tu-ref .tc-sheet .topup-presets,.tu-ref .tc-sheet .topup-presets.expanded,.tu-ref .topup-presets{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:11px 0 10px;padding:0;overflow:visible;scroll-snap-type:none}
+.tu-ref .tc-sheet .topup-preset,.tu-ref .tc-sheet .topup-preset.wide,.tu-ref .topup-preset,.tu-ref .topup-preset:not(.first):not(.shown){
+  width:auto;height:44px;margin:0;border-radius:12px;clip-path:none;opacity:1;transform:none;pointer-events:auto;border-width:1px;
+  background:#0d0d0e;border:1px solid var(--r-line);box-shadow:none;font-family:inherit;font-size:15px;font-weight:400;color:var(--r-tx);animation:none;
+}
+.tu-ref .topup-preset .cur{color:var(--r-tx);font-size:15px;font-weight:400;margin-right:1px}
+.tu-ref .tc-sheet .topup-preset.active,.tu-ref .topup-preset.active{background:#1b1b1d;border-color:#4a4a4e;box-shadow:inset 0 0 0 .5px #4a4a4e;color:var(--r-tx)}
+.tu-ref .topup-preset.active .cur,.tu-ref .tc-sheet .topup-preset.active .cur{color:var(--r-tx)}
+.tu-ref .topup-preset:active{transform:scale(.97)}
+.tu-ref .topup-preset:focus-visible{outline:2px solid #666;outline-offset:2px}
+.tu-ref .topup-custom-divider{display:none}
+.tu-ref .topup-custom-wrap,.tu-ref .tc-sheet .topup-custom-wrap{height:46px;border-radius:12px;background:#0d0d0e;border:1px solid var(--r-line);box-shadow:none;padding:0 14px;gap:10px}
+.tu-ref .topup-custom-wrap:focus-within,.tu-ref .tc-sheet .topup-custom-wrap:focus-within{border-color:var(--r-line);box-shadow:none;outline:2px solid #666;outline-offset:2px}
+.tu-ref .topup-custom-cur,.tu-ref .topup-custom-suffix{font-family:inherit;font-size:16px;font-weight:400;color:var(--r-mut)}
+.tu-ref .topup-custom-input{font-family:inherit;font-size:16px;font-weight:400;color:var(--r-tx)}
+.tu-ref .topup-custom-input::placeholder{color:var(--r-faint);font-weight:400}
+.tu-ref .topup-custom-hint{font-size:11.5px;color:var(--r-faint);margin:9px 2px 0;line-height:1.5}
+
+/* ---------- ปุ่มหลัก (เทาตอนยังกดไม่ได้ / ขาวตอนพร้อม) ---------- */
+.tu-ref .topup-submit,.tu-ref .tc-sheet .topup-submit{
+  width:100%;height:44px;padding:0 14px;border-radius:9px;margin-top:6px;border:0;
+  background:#ececee;color:#111;font-family:inherit;font-size:16px;font-weight:400;box-shadow:none;text-shadow:none;
+  display:flex;align-items:center;justify-content:center;gap:10px;text-decoration:none;
+}
+.tu-ref .topup-submit:disabled,.tu-ref .tc-sheet .topup-submit:disabled{background:#4b4b4d;color:#8d8d90;opacity:1;cursor:not-allowed;box-shadow:none}
+.tu-ref .tc-sheet .topup-submit:not(:disabled)::after{display:none}
+.tu-ref .topup-submit:active,.tu-ref .tc-sheet .topup-submit:not(:disabled):active{transform:scale(.985);box-shadow:none}
+.tu-ref .topup-submit svg{width:20px;height:20px}
+.tu-ref .topup-submit-alt{background:transparent;color:var(--r-dim);border:1px solid var(--r-line2)}
+.tu-ref .topup-note{font-size:12.5px;color:var(--r-faint);margin-top:12px}
+
+.tu-ref .topup-guide{margin-top:22px;padding-top:20px;border-top:1px solid var(--r-line)}
+.tu-ref .topup-guide .topup-label{margin:0 0 12px}
+.tu-ref .topup-guide li{font-size:13px;color:var(--r-dim)}
+.tu-ref .topup-guide .num{background:#1b1b1d;border:1px solid var(--r-line2);color:var(--r-dim);font-weight:500}
+
+/* ---------- Step 2: QR + สลิป ---------- */
+.tu-ref .u-mb-16{margin:18px 0 12px}
+.tu-ref .topup-pay-amount-card{padding:18px 20px;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.tu-ref .topup-pay-amount-card .lbl{margin:0;font-size:13px;color:var(--r-mut);letter-spacing:0;text-transform:none}
+.tu-ref .topup-pay-amount-card .val{font-family:inherit;font-size:26px;font-weight:400;color:var(--r-tx);text-shadow:none}
+.tu-ref #topupStepPay .topup-card{margin-bottom:13px}
+.tu-ref .topup-qr-frame{width:236px;height:236px;margin:0 auto 6px}
+.tu-ref .topup-qr-frame .corner,.tu-ref .topup-qr-frame .scanline{display:none}
+.tu-ref .topup-qr-box{width:100%;height:100%;border-radius:14px;padding:10px;background:#fff}
+.tu-ref .topup-qr-box canvas{width:100%!important;max-width:none!important;border-radius:6px!important}
+.tu-ref .topup-qr-hint{font-size:14px;color:var(--r-tx);margin-top:14px;line-height:1.5}
+
+.tu-ref .tref{margin:0 0 14px;border:1px solid #5a4510;background:#1b1507;border-radius:14px;padding:13px 13px 11px}
+.tu-ref .tref-title{display:flex;align-items:center;gap:8px;color:#f3b70a;font-size:15px;margin:0 0 10px}
+.tu-ref .tref-title svg{width:19px;height:19px;flex:none}
+.tu-ref .tref-title span:first-of-type{flex:1;font-weight:600}
+.tu-ref .tref-req{font-size:11px;font-weight:600;color:#1b1507;background:#f3b70a;border-radius:999px;padding:2px 9px}
+.tu-ref .tref-label{display:none}
+.tu-ref .tref-input{width:100%;height:46px;border-radius:12px;border:1px solid #7a5e12;background:#120e04;color:var(--r-tx);padding:0 14px;font:inherit;font-size:16px;margin-bottom:8px}
+.tu-ref .tref-input:focus{outline:2px solid #f3b70a;outline-offset:2px}
+.tu-ref .tref-input::placeholder{color:var(--r-faint)}
+.tu-ref .tref-hint{color:#d9b14a;font-size:12.5px;line-height:1.5;margin:0 2px}
+.tu-ref .tref-hint b{color:#f3b70a;font-weight:600}
+
+.tu-ref .topup-upload{height:200px;border:1px dashed #38383c;border-radius:17px;background:#0e0e0f;padding:0 14px;gap:0;margin:0 0 20px;color:var(--r-tx)}
+.tu-ref .topup-upload svg{width:48px;height:48px;padding:13px;border-radius:50%;background:#212123;color:var(--r-dim);margin-bottom:14px}
+.tu-ref .topup-upload.has-file{border-style:solid;border-color:#3d3d41}
+.tu-ref .topup-upload.has-file svg{color:var(--r-dim)}
+.tu-ref .topup-upload .fname{font-size:14px;font-weight:400;line-height:1.4}
+.tu-ref .topup-upload .fhint{color:var(--r-mut);font-size:12px;margin-top:5px}
+.tu-ref .topup-upload-preview{border-radius:12px;max-width:200px;max-height:140px}
+
+/* ---------- ข้อมูลการเติมเงิน + แถบรับรอง ---------- */
+.tu-ref .tu-info{margin:19px 0 0;background:var(--r-card);border:1px solid var(--r-line);border-radius:18px;padding:18px 16px;box-shadow:none}
+.tu-ref .tu-info-title{font-size:14px;font-weight:400;color:var(--r-dim);margin:0 0 12px}
+.tu-ref .tu-row{display:flex;gap:10px;font-size:13px;line-height:1.55;color:var(--r-mut);margin:0 0 10px;background:none;border:0;padding:0}
+.tu-ref .tu-row b{color:var(--r-dim);font-weight:500}
+.tu-ref .tu-row.tu-auto b,.tu-ref .tu-row.tu-gift b{color:var(--r-dim)}
+.tu-ref .tu-row.tu-warn{margin:14px 0 0;border:1px solid #473912;background:#1b1507;border-radius:12px;padding:13px 14px;color:#f3b70a;line-height:1.6}
+
+/* ---------- Step 3: รอตรวจสอบ ---------- */
+.tu-ref #topupStepWaiting{margin-top:18px}
+.tu-ref .tuw-card{background:var(--r-card);border:1px solid var(--r-line);box-shadow:none}
+.tu-ref .tuw-glow{opacity:.25}
+.tu-ref .topup-waiting-info{background:var(--r-card2);border:1px solid var(--r-line);border-radius:15px}
+.tu-ref .tuw-btn-row{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.tu-ref .tuw-btn-row .topup-submit{margin-top:0}
+
+/* ---------- footer ---------- */
+.tu-ref footer.sf{background:transparent;border-top:1px solid var(--r-line);margin-top:28px}
+.tu-ref .sf-desc,.tu-ref .sf-col a,.tu-ref .sf-copy,.tu-ref .sf-legal a{color:var(--r-mut)}
+.tu-ref .sf-col h4{color:var(--r-dim);font-weight:500}
+
+/* toast */
+.tu-ref .tc-toast{border-color:var(--r-line2);box-shadow:none;background:#141415}
+
+/* ======= ทับ topup-pp.css / topup-cards.css (ธีมแดงเดิมของแผ่นเลื่อนขึ้น) ======= */
+body.tu-ref .tc-sheet{padding:20px;background:var(--r-card);border:1px solid var(--r-line);border-radius:20px;box-shadow:none;max-width:none}
+body.tu-ref .tc-sheet.open .topup-card > *{opacity:1;animation:none}
+body.tu-ref .tc-sheet .topup-card{padding:0}
+body.tu-ref .tc-sheet .topup-card-head{display:flex;margin:0;padding:0 0 20px;gap:13px;align-items:center}
+body.tu-ref .tc-sheet .topup-card-icon{display:flex;width:40px;height:40px;border-radius:9px;background:#fff;overflow:hidden;flex:none}
+body.tu-ref .tc-sheet .topup-card-head-text b{font-family:inherit;font-size:18px;font-weight:400;line-height:1.2;color:var(--r-tx);text-shadow:none;margin:0 0 3px}
+body.tu-ref .tc-sheet .topup-card-head-text p{font-size:13px;line-height:1.35;color:var(--r-mut)}
+body.tu-ref .tc-sheet .topup-amount-summary{display:flex}
+body.tu-ref .tc-sheet .topup-picker-wrap{display:flex;flex-direction:column;margin:0 0 17px}
+body.tu-ref .pp-label{order:0;margin:0;font-size:12.5px;font-weight:400;color:var(--r-mut)}
+body.tu-ref .tc-sheet .topup-presets,body.tu-ref .tc-sheet .topup-presets.expanded{order:1;grid-template-columns:repeat(3,1fr);gap:9px;margin:11px 0 10px}
+body.tu-ref .tc-sheet .topup-presets .topup-preset,
+body.tu-ref .tc-sheet .topup-presets .topup-preset.wide,
+body.tu-ref .tc-sheet .topup-presets .topup-preset:not(.first):not(.shown){
+  height:44px;border-radius:12px;background:#0d0d0e;border:1px solid var(--r-line);color:var(--r-tx);
+  font:400 15px/1 inherit;font-family:inherit;box-shadow:none;
+}
+body.tu-ref .tc-sheet .topup-preset .cur{display:inline;color:var(--r-tx);font-size:15px;font-weight:400;margin-right:1px}
+body.tu-ref .tc-sheet .topup-preset:hover{border-color:#4a4a4e}
+body.tu-ref .tc-sheet .topup-presets .topup-preset.active{background:#1b1b1d;border-color:#4a4a4e;box-shadow:inset 0 0 0 .5px #4a4a4e;color:var(--r-tx)}
+body.tu-ref .tc-sheet .topup-custom-wrap{order:2;height:46px;padding:0 14px;gap:10px;border-radius:12px;background:#0d0d0e;border:1px solid var(--r-line);box-shadow:none}
+body.tu-ref .tc-sheet .topup-custom-wrap:focus-within{border-color:var(--r-line);box-shadow:none;outline:2px solid #666;outline-offset:2px}
+body.tu-ref .tc-sheet .topup-custom-cur,body.tu-ref .tc-sheet .topup-custom-suffix{font-size:16px;color:var(--r-mut)}
+body.tu-ref .tc-sheet .topup-custom-input{font-size:16px;font-weight:400;color:var(--r-tx);letter-spacing:0}
+body.tu-ref .tc-sheet .topup-custom-input::placeholder{color:var(--r-faint)}
+body.tu-ref .tc-sheet .topup-custom-hint{order:3;margin:9px 2px 0;font-size:11.5px;color:var(--r-faint)}
+body.tu-ref .tc-sheet .topup-submit{height:44px;margin-top:6px;border-radius:9px;font-size:16px;font-weight:400;gap:10px;background:#ececee;color:#111;box-shadow:none;animation:none}
+body.tu-ref .tc-sheet .topup-submit:not(:disabled){animation:none}
+body.tu-ref .tc-sheet .topup-submit:disabled{background:#4b4b4d;color:#8d8d90;box-shadow:none}
+body.tu-ref .tc-sheet .topup-submit svg{width:20px;height:20px}
+body.tu-ref .tc-sheet .topup-note{margin:12px 0 0;font-size:12.5px;color:var(--r-faint);padding-bottom:20px;border-bottom:1px solid var(--r-line)}
+body.tu-ref .tc-sheet .topup-guide{margin:20px 0 0}
+body.tu-ref .tc-sheet .topup-guide .topup-label{margin:0 0 14px;font-size:14px;font-weight:400;color:var(--r-mut)}
+body.tu-ref .tc-sheet .topup-guide ol{gap:12px}
+body.tu-ref .tc-sheet .topup-guide li{gap:12px;font-size:13px;line-height:1.6;color:var(--r-dim)}
+body.tu-ref .tc-sheet .topup-guide .num{width:22px;height:22px;font:500 11.5px/1 inherit;font-family:inherit;background:#1b1b1d;border:1px solid var(--r-line2);color:var(--r-dim);box-shadow:none}
