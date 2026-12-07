@@ -1,223 +1,177 @@
-/* leaderboard.css — หน้า "จัดอันดับยอดเติม" (ธีมแดงเดิมของเว็บ, โครงตามภาพต้นแบบ) */
-:root{
-  --bg:#000;
-  --card-bg:#0b0808;
-  --red:#ff0001;
-  --red-deep:#990001;
-  --red-lite:#ff5a5b;          /* ตัวเลขเงิน / ข้อความเด่น */
-  --red-line:rgba(255,0,1,.42); /* เส้นขอบการ์ด */
-  --red-line-dim:rgba(255,60,60,.16);
-  --pill-bg:#14060a;
-  --text:#fff;
-  --gray:#8d8a8a;
-  --gray-dim:#6c6969;
-  --safe-top:env(safe-area-inset-top,0px);
+/* leaderboard.css — หน้า "ຈັດອັນດັບຍອດເຕີມ" (โครงตามแบบจำลองใหม่: โพเดียม Top 3 + ตาราง 4-10 + แท็บประจำเดือน/ตลอดกาล)
+   สีทั้งหมดใช้ตัวแปรธีมของเว็บ (--red / --red-deep / --t-rgb / --bg-raise / --card / --card-border / --text ...)
+   ที่ site-font.js ตั้งตามธีมที่แอดมินเลือก → เปลี่ยนธีมแล้วหน้านี้เปลี่ยนตามอัตโนมัติ (รองรับธีมสว่าง/มืด)
+   ⚠️ ไม่ประกาศ :root{--bg/--red...} ของตัวเองแล้ว (เดิมไปทับสีธีมของเว็บ) */
+
+.lb-main{
+  --acc:var(--red,#ff0001);
+  --acc-rgb:var(--t-rgb,255,0,1);
+  --acc-lite:var(--t-red-light,var(--red,#ff0001));
+  --lb-card:var(--card,#0a0a0a);
+  --lb-raise:var(--bg-raise,#0a0a0a);
+  --lb-line:var(--card-border,#1e1e1e);
+  --lb-t1:var(--text,#fff);
+  --lb-t2:var(--text-dim,#999);
+  --lb-t3:var(--text-faint,#777);
+  --lb-gold:var(--gold,#e8b34a);
+  --lb-silver:#9aa6b8;
+  --lb-bronze:#c0733a;
+  position:relative;z-index:1;padding:0 16px 40px;
 }
-/* โครงหน้า/ฟอนต์/ปุ่มแชทใช้ของ style.css (header, tabbar, footer เหมือนหน้าอื่น) */
+.lb-main svg{display:block;fill:none}
 
-/* ---------- Title ---------- */
-.lb-main{padding:18px 0 40px;position:relative;z-index:1}
-.lb-title{text-align:center}
-.eyebrow-pill{
-  display:inline-flex;align-items:center;gap:7px;height:28px;padding:0 15px 0 13px;border-radius:14px;
-  background:var(--pill-bg);border:1px solid rgba(255,0,1,.45);
-  font-size:12px;font-weight:700;letter-spacing:.11em;color:#fff;
+/* ---------- ปุ่มย้อนกลับ + breadcrumb ---------- */
+.lb-crumb{display:flex;align-items:center;gap:8px;padding-top:14px}
+.lb-sq{
+  flex:none;width:38px;height:38px;display:grid;place-items:center;
+  background:var(--lb-raise);color:var(--lb-t1);border:1px solid var(--lb-line);border-radius:12px;
+  -webkit-tap-highlight-color:transparent;transition:transform .12s ease,border-color .2s ease;
 }
-.eyebrow-pill svg{width:13px;height:13px;color:var(--red-lite)}
-.lb-title h1{
-  margin-top:12px;font-size:29px;line-height:1.35;font-weight:800;color:#fff;
-  text-shadow:0 0 18px rgba(255,255,255,.3);
+.lb-sq svg{width:18px;height:18px}
+.lb-sq:active{transform:scale(.92);border-color:rgba(var(--acc-rgb),.55)}
+.lb-bc{
+  min-width:0;height:38px;display:inline-flex;align-items:center;gap:7px;padding:0 13px;
+  background:var(--lb-raise);border:1px solid var(--lb-line);border-radius:12px;font-size:14px;color:var(--lb-t3);overflow:hidden;
 }
-.lb-title p{margin-top:4px;font-size:14px;font-weight:400;color:var(--gray)}
+.lb-bc a{display:inline-flex;color:var(--lb-t3)}
+.lb-bc a svg{width:17px;height:17px}
+.lb-bc-sep{width:14px;height:14px;flex:none;opacity:.7}
+.lb-bc-cur{min-width:0;color:var(--lb-t1);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-/* ---------- Cards ---------- */
-.top3,.rest{padding:0 10.3%;display:flex;flex-direction:column}
-.top3{margin-top:46px;gap:12px}
-.rest{gap:14px}
-
-.lb-card{
-  position:relative;display:flex;align-items:center;
-  background:var(--card-bg);border:1.5px solid var(--red-line-dim);border-radius:24px;
+/* ---------- หัวข้อ ---------- */
+.lb-tt{margin-top:20px}
+.lb-tt-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.lb-tt h1{margin:0;font-size:22px;line-height:1.4;font-weight:700;color:var(--lb-t1);font-family:'Noto Sans Lao Looped','Noto Sans Lao',sans-serif}
+.lb-tag{
+  height:24px;padding:0 10px 0 8px;display:inline-flex;align-items:center;gap:5px;
+  border:1px solid rgba(var(--acc-rgb),.45);border-radius:8px;background:rgba(var(--acc-rgb),.1);
+  font:700 12.5px 'Rajdhani','Noto Sans Lao',sans-serif;letter-spacing:.08em;color:var(--acc-lite);
 }
-.lb-card.top{height:91px;padding-left:15px;border-radius:26px}
-.lb-card.top.r1{height:126px;padding-left:0;border-color:var(--red-line);box-shadow:0 0 30px -8px rgba(255,0,1,.28)}
-.lb-card.top.r3{border-color:var(--red-line)}
-.rest .lb-card{height:80px;padding-left:15px;border-radius:26px}
+.lb-tag svg{width:15px;height:15px}
+.lb-sub{margin:2px 0 0;font-size:13px;line-height:1.6;color:var(--lb-t2)}
 
-.frame{position:relative;flex:none;display:grid;place-items:center}
-.avatar{
-  border-radius:50%;overflow:hidden;display:grid;place-items:center;
-  background:#1a0608;border:2px solid var(--red-deep);
-  box-shadow:0 0 12px rgba(255,0,1,.35);
-}
-.avatar img{width:100%;height:100%;object-fit:cover;display:block}
-.avatar b{font-weight:800;color:var(--red-lite)}
-
-/* อันดับ 4-10 */
-.rest .frame{width:41px;height:41px;margin-right:14px}
-.rest .avatar{width:41px;height:41px}
-.rest .avatar b{font-size:19px}
-
-/* อันดับ 2-3: ช่องรูปใหญ่ 76px + รูปในวงแหวน 46px */
-.r2 .frame,.r3 .frame{width:76px;height:76px;margin-right:2px;margin-left:1px}
-.r2 .frame::before,.r3 .frame::before{display:none}
-.r2 .avatar,.r3 .avatar{position:relative;width:46px;height:46px;border:none;box-shadow:none}
-.r2 .avatar b,.r3 .avatar b{font-size:22px}
-
-/* อันดับ 1: กรอบใหญ่เกยขอบซ้ายการ์ด */
-.r1 .frame{width:118px;height:118px;margin-left:0;margin-right:8px;margin-top:0}
-.r1 .frame>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-.frame-ring{
-  display:none;position:absolute;inset:0;border-radius:50%;
-  background:radial-gradient(circle,#150406 95%,transparent 96%),
-             conic-gradient(from 0deg,#990001,#ff3a3b,#3a0204,#ff0001,#990001);
-  box-shadow:0 0 20px rgba(255,0,1,.4),inset 0 0 12px rgba(255,0,1,.25);
-}
-.r1 .avatar{position:relative;width:50px;height:50px;border:none;box-shadow:none}
-.r1 .avatar b{font-size:26px}
-
-.info{min-width:0;display:flex;flex-direction:column;justify-content:center}
-.nm{font-size:15px;font-weight:700;line-height:1.25;color:#fff}
-.amt{font-size:22px;font-weight:700;line-height:1.2;letter-spacing:-.02em;color:#ff2a2b}
-.dt{font-size:11.5px;font-weight:400;line-height:1.3;color:var(--gray-dim)}
-.rest .nm{font-size:14px}
-.rest .amt{font-size:18px}
-.rest .dt{font-size:11px}
-
-.r1 .nm{font-size:18px;margin-top:2px}
-.r1 .amt{font-size:27px;line-height:1.15}
-.r1 .dt{font-size:12px;margin-top:2px}
-.legend{
-  align-self:flex-start;display:inline-flex;align-items:center;gap:7px;height:19px;padding:0 10px 0 8px;border-radius:10px;
-  background:#1a060a;border:1px solid rgba(255,0,1,.5);
-  font-size:10.5px;font-weight:700;letter-spacing:.08em;color:#fff;margin:0 0 3px;
-}
-.legend svg{width:13px;height:13px;color:var(--red-lite)}
-
-/* ตัวเลขอันดับ (ตัวเอียงมีเส้นขอบ) */
-.rk{
-  position:absolute;right:14px;top:50%;transform:translateY(-50%);
-  font-style:italic;font-weight:600;line-height:1;pointer-events:none;
-  color:transparent;-webkit-text-stroke:1.5px rgba(255,0,1,.4);font-size:50px;
-}
-.r1 .rk{font-size:62px;-webkit-text-stroke:2px #ff2a2b;right:16px}
-.r2 .rk{font-size:56px;-webkit-text-stroke:2px #5d5a5a}
-.r3 .rk{font-size:56px;-webkit-text-stroke:2px #7a4a1a}
-.r4 .rk{-webkit-text-stroke-color:rgba(255,0,1,.55)}
-.r5 .rk{-webkit-text-stroke-color:rgba(255,0,1,.42)}
-.r6 .rk{-webkit-text-stroke-color:rgba(255,0,1,.25)}
-.r7 .rk{-webkit-text-stroke-color:rgba(255,0,1,.4)}
-.r8 .rk{-webkit-text-stroke-color:rgba(255,0,1,.5)}
-.r9 .rk{-webkit-text-stroke-color:rgba(255,0,1,.55)}
-.r10 .rk{-webkit-text-stroke-color:rgba(255,0,1,.45);font-size:56px;right:12px;letter-spacing:-.06em}
-
-/* ---------- Divider ---------- */
-.rank-divider{
-  margin:52px 10.3% 0;display:flex;align-items:center;gap:0;
-}
-.rank-divider::before,.rank-divider::after{content:"";flex:1;height:1px;background:#252020}
-.rank-divider span{padding:0 50px;font-size:13px;font-weight:600;color:var(--gray);white-space:nowrap;letter-spacing:.02em;word-spacing:.15em}
-.rest{margin-top:41px}
-
-/* ---------- Footer / Chat ---------- */
-/* ---------- Responsive ---------- */
-@media (max-width:370px){
-  .top3,.rest{padding:0 8%}
-  .rank-divider{margin-left:8%;margin-right:8%}
-  .rank-divider span{padding:0 32px}
-  .r1 .frame{width:104px;height:104px}
-  .r1 .amt{font-size:26px}
-  .rest .amt{font-size:16px}
-  .rk{font-size:42px}.r1 .rk{font-size:58px}.r2 .rk,.r3 .rk{font-size:48px}
-}
-@media (prefers-reduced-motion:reduce){
-}
-
-
-/* ---------- Intro animation (เปิดหน้า) ---------- */
-.lb-cover{
-  position:fixed;inset:0;z-index:100;pointer-events:none;
-  background:radial-gradient(circle at 50% 42%,#ff2a2b 0%,#990001 26%,#1a0204 62%,#000 100%);
-  clip-path:circle(150vmax at 50% 42%);
-  animation:lbCover .8s cubic-bezier(.7,0,.2,1) .05s forwards;
-}
-@keyframes lbCover{to{clip-path:circle(0px at 50% 42%)}}
-
-@keyframes lbDrop{from{opacity:0;transform:translateY(-18px) scale(.9)}to{opacity:1;transform:none}}
-@keyframes lbTitle{from{opacity:0;letter-spacing:.35em;filter:blur(10px);transform:scale(1.12)}to{opacity:1;letter-spacing:0;filter:blur(0);transform:none}}
-@keyframes lbFade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-@keyframes lbCard{
-  0%{opacity:0;transform:translateY(46px) scale(.94)}
-  100%{opacity:1;transform:none}
-}
-@keyframes lbRank{0%{opacity:0;transform:translateY(-50%) scale(1.9)}60%{opacity:1}100%{opacity:1;transform:translateY(-50%) scale(1)}}
-@keyframes lbRing{0%{transform:rotate(-200deg) scale(.3);opacity:0}100%{transform:none;opacity:1}}
-@keyframes lbShock{0%{opacity:.9;transform:scale(.4)}100%{opacity:0;transform:scale(2.2)}}
-@keyframes lbSweep{0%{transform:translateX(-120%) skewX(-20deg)}100%{transform:translateX(420%) skewX(-20deg)}}
-@keyframes lbLine{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-
-.eyebrow-pill{animation:lbDrop .6s cubic-bezier(.2,1.2,.3,1) .7s both}
-.lb-title h1{animation:lbTitle .8s cubic-bezier(.2,.8,.2,1) .85s both}
-.lb-title p{animation:lbFade .6s ease-out 1.15s both}
-
-.lb-card{animation:lbCard .7s cubic-bezier(.2,.9,.25,1) calc(var(--d,0) * 1ms + 1100ms) both;overflow:hidden}
-.lb-card.r1{overflow:visible}
-.lb-card::after{ /* แสงกวาดผ่านการ์ดตอนเข้า */
-  content:"";position:absolute;top:0;bottom:0;left:0;width:22%;pointer-events:none;border-radius:inherit;
-  background:linear-gradient(90deg,transparent,rgba(255,60,60,.28),transparent);
-  transform:translateX(-120%) skewX(-20deg);
-  animation:lbSweep .9s ease-out calc(var(--d,0) * 1ms + 1500ms) 1 both;
-}
-.lb-card.r1::after{display:none}
-.lb-card .rk{animation:lbRank .6s cubic-bezier(.2,1.1,.3,1) calc(var(--d,0) * 1ms + 1550ms) both}
-.r1 .frame-ring{animation:lbRing 1s cubic-bezier(.2,.9,.25,1) 1.15s both}
-.r1 .avatar{animation:lbFade .6s ease-out 1.5s both}
-.r1::before{ /* คลื่นกระแทกจากกรอบอันดับ 1 */
-  display:none;content:"";position:absolute;left:0;top:4px;width:118px;height:118px;border-radius:50%;pointer-events:none;
-  border:2px solid rgba(255,40,40,.9);box-shadow:0 0 24px rgba(255,0,1,.7);
-  animation:lbShock .9s ease-out 1.75s both;
-}
-.rank-divider::before,.rank-divider::after{transform:scaleX(0);animation:lbLine .7s ease-out 1.9s forwards}
-.rank-divider::before{transform-origin:right}.rank-divider::after{transform-origin:left}
-.rank-divider span{animation:lbFade .5s ease-out 2s both}
-
-@media (prefers-reduced-motion:reduce){
-  .lb-cover{display:none}
-  .eyebrow-pill,.lb-title h1,.lb-title p,.lb-card,.lb-card::after,.lb-card .rk,.r1 .frame-ring,.r1 .avatar,.r1::before,
-  .rank-divider::before,.rank-divider::after,.rank-divider span{animation:none!important}
-  .rank-divider::before,.rank-divider::after{transform:none}
-}
-
-.lb-empty{padding:40px 0;text-align:center;font-size:14px;color:var(--gray)}
-.amt{white-space:nowrap}
-
-.info{flex:1 1 auto;min-width:0}
-.amt{display:block;width:max-content;max-width:none}
-
-/* ---------- ฟอนต์ (ลาว) ---------- */
-.eyebrow-pill,.amt,.rk,.legend{font-family:'Rajdhani','Noto Sans Lao',sans-serif}
-.amt{font-weight:700}
-.rk{font-weight:700}
-.lb-title h1{font-family:'Noto Sans Lao Looped','Noto Sans Lao',sans-serif}
-
-/* ---------- LIVE (อัปเดตสด) ---------- */
-.live-tag{display:inline-flex;align-items:center;gap:5px;margin-left:4px;padding-left:9px;border-left:1px solid rgba(255,255,255,.18);font-size:10.5px;font-weight:700;letter-spacing:.12em;color:#3ddc84}
+/* LIVE */
+.live-tag{display:inline-flex;align-items:center;gap:5px;margin-left:6px;padding-left:9px;border-left:1px solid var(--lb-line);font:700 10.5px 'Rajdhani',sans-serif;letter-spacing:.12em;color:#3ddc84;vertical-align:middle}
 .live-tag i{width:7px;height:7px;border-radius:50%;background:#3ddc84;animation:lbLiveDot 1.6s ease-in-out infinite}
-.live-tag.off{color:var(--gray)}
-.live-tag.off i{background:var(--gray);animation:none}
+.live-tag.off{color:var(--lb-t3)}
+.live-tag.off i{background:var(--lb-t3);animation:none}
 @keyframes lbLiveDot{0%{box-shadow:0 0 0 0 rgba(61,220,132,.7)}70%{box-shadow:0 0 0 7px rgba(61,220,132,0)}100%{box-shadow:0 0 0 0 rgba(61,220,132,0)}}
 
-/* หลังฉากเปิดหน้าจบ: ไม่เล่นอนิเมชันเข้าฉากซ้ำตอนอัปเดตสด */
-.lb-live .lb-card,.lb-live .lb-card::after,.lb-live .lb-card .rk,.lb-live .r1 .frame-ring,.lb-live .r1 .avatar,.lb-live .r1::before{animation:none!important}
-.lb-live .lb-card{opacity:1}
+/* ---------- แท็บ + รีเฟรช ---------- */
+.lb-ctl{display:flex;align-items:center;gap:9px;margin-top:16px}
+.lb-seg{display:flex;flex:0 1 auto;min-width:0;padding:4px;gap:2px;border:1px solid var(--lb-line);border-radius:14px;background:var(--lb-raise)}
+.lb-seg button{
+  flex:none;height:30px;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  border:0;border-radius:10px;background:none;color:var(--lb-t3);font:inherit;font-size:14px;white-space:nowrap;
+  -webkit-tap-highlight-color:transparent;transition:background .2s ease,color .2s ease;
+}
+.lb-seg button svg{width:17px;height:17px}
+.lb-seg button.on{background:rgba(var(--acc-rgb),.16);color:var(--lb-t1);box-shadow:inset 0 0 0 1px rgba(var(--acc-rgb),.4)}
+.lb-seg button.on svg{color:var(--acc-lite)}
+.lb-rf{
+  flex:none;width:36px;height:36px;display:grid;place-items:center;padding:0;
+  border:1px solid var(--lb-line);border-radius:11px;background:var(--lb-raise);color:var(--lb-t2);
+  -webkit-tap-highlight-color:transparent;
+}
+.lb-rf svg{width:17px;height:17px}
+.lb-rf.spin svg{animation:lbSpin .7s linear}
+@keyframes lbSpin{to{transform:rotate(360deg)}}
+.lb-hr{height:1px;background:var(--lb-line);margin-top:16px}
 
+/* ---------- โพเดียม Top 3 ---------- */
+.pod{display:flex;justify-content:center;gap:6px;align-items:flex-start;margin-top:26px}
+.pc{
+  position:relative;flex:0 0 calc((100% - 12px) / 3);min-width:0;margin-top:31px;padding:10px 6px 6px;text-align:center;
+  border:1px solid rgba(154,166,184,.38);border-radius:16px;background:var(--lb-card);
+}
+.pc.r1{margin-top:0;padding:20px 5px 7px;border:2px solid rgba(var(--acc-rgb),.6);border-radius:17px;box-shadow:0 0 26px -10px rgba(var(--acc-rgb),.55)}
+.pc.r3{border-color:rgba(192,115,58,.42)}
+
+.fr{position:relative;width:40px;height:40px;margin:0 auto;padding:2px;border:2px solid var(--lb-silver);border-radius:11px;background:var(--lb-raise)}
+.r1 .fr{width:48px;height:48px;border-color:var(--acc);border-radius:13px;box-shadow:0 0 0 2px rgba(var(--acc-rgb),.22)}
+.r3 .fr{border-color:var(--lb-bronze)}
+/* style.css มี .avatar{กลม + ขอบแดง 38px} อยู่แล้ว → ระบุ .lb-main นำหน้าและรีเซ็ตขอบ/ขนาด/ความกลมให้ชัด */
+.lb-main .avatar{width:100%;height:100%;display:grid;place-items:center;overflow:hidden;border:0;border-radius:7px;flex-shrink:1;background:rgba(var(--acc-rgb),.12)}
+.lb-main .avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.lb-main .avatar b{font-weight:700;font-size:17px;color:var(--acc-lite);font-family:'Rajdhani','Noto Sans Lao',sans-serif}
+.bd{
+  position:absolute;left:50%;bottom:-9px;width:19px;height:19px;margin-left:-9.5px;border-radius:50%;
+  background:var(--lb-silver);color:#fff;font:700 11px/19px 'Rajdhani','Noto Sans Lao',sans-serif;box-shadow:0 0 0 2px var(--lb-card)
+}
+.r1 .bd{background:linear-gradient(180deg,var(--acc-lite),var(--acc));bottom:-8px}
+.r3 .bd{background:var(--lb-bronze)}
+.crown{position:absolute;left:50%;top:-19px;margin-left:-8px;width:16px;height:16px;color:var(--lb-gold)}
+.crown svg{width:16px;height:16px;fill:rgba(232,179,74,.3)}
+
+.nm{margin-top:12px;font-size:13px;line-height:18px;font-weight:600;color:var(--lb-t1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.r1 .nm{font-size:14.5px}
+.hd{font-size:11.5px;line-height:16px;color:var(--lb-t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ln{display:block;height:1px;background:var(--lb-line);margin:4px 1px 0}
+.tm{margin-top:4px;min-height:14px;font-size:11.5px;line-height:14px;color:var(--lb-t2)}
+.am{display:block;font:700 14px/20px 'Rajdhani','Noto Sans Lao',sans-serif;letter-spacing:-.01em;color:var(--lb-t1);white-space:nowrap}
+.r1 .am{font-size:17px;line-height:22px;color:var(--acc-lite)}
+.bt{
+  margin-top:4px;height:25px;display:flex;align-items:center;justify-content:center;gap:5px;
+  border:1px solid rgba(154,166,184,.3);border-radius:10px;background:rgba(154,166,184,.1);color:var(--lb-silver);font-size:12.5px;white-space:nowrap
+}
+.bt svg{width:15px;height:15px;flex:none}
+.r1 .bt{background:rgba(var(--acc-rgb),.16);border-color:rgba(var(--acc-rgb),.5);color:var(--acc-lite)}
+.r3 .bt{background:rgba(192,115,58,.12);border-color:rgba(192,115,58,.35);color:var(--lb-bronze)}
+
+/* ---------- ตาราง อันดับ 4-10 ---------- */
+.tb{margin-top:25px;border:1px solid var(--lb-line);border-radius:20px;background:var(--lb-card);overflow:hidden}
+.tb[hidden]{display:none}
+.th{height:45px;padding:0 20px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;color:var(--lb-t2);border-bottom:1px solid var(--lb-line)}
+.rw{position:relative;min-height:68px;padding:0 16px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--lb-line)}
+.rw:last-child{border-bottom:0}
+.ch{flex:none;width:30px;height:33px;display:grid;place-items:center;border:1px solid var(--lb-line);border-radius:10px;background:rgba(var(--acc-rgb),.08);color:var(--lb-t2);font:700 14px 'Rajdhani','Noto Sans Lao',sans-serif}
+.lb-main .av{flex:none;width:40px;height:40px;border:1px solid var(--lb-line);border-radius:12px;overflow:hidden}
+.lb-main .av.avatar{width:40px;height:40px;border:1px solid var(--lb-line);border-radius:12px;flex-shrink:0}
+.tx{flex:1;min-width:0}
+.tx b{display:block;font-weight:600;font-size:13.5px;line-height:18px;color:var(--lb-t1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tx span{display:block;font-size:12px;line-height:16px;color:var(--lb-t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tx i{font-style:normal;margin:0 7px;font-size:9px}
+.rw .amt{flex:none;font:700 14px 'Rajdhani','Noto Sans Lao',sans-serif;color:var(--lb-t1);white-space:nowrap}
+
+/* ---------- หมายเหตุ ---------- */
+.lb-note{margin-top:25px;display:flex;gap:11px;padding:14px;border:1px solid var(--lb-line);border-radius:16px;background:var(--lb-raise);color:var(--lb-t3);font-size:12px;line-height:1.6}
+.lb-note svg{width:16px;height:16px;flex:none;margin-top:2px}
+
+.lb-empty{width:100%;padding:40px 0;text-align:center;font-size:14px;color:var(--lb-t2)}
+
+/* ---------- อนิเมชันเข้าฉาก (เฉพาะครั้งแรกที่เปิด/สลับแท็บ) ---------- */
+@keyframes lbIn{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
+.lb-card{animation:lbIn .6s cubic-bezier(.2,.9,.25,1) calc(var(--d,0) * 1ms + 80ms) both}
+.lb-live .lb-card{animation:none}
+
+/* ---------- เอฟเฟกต์อัปเดตสด ---------- */
 .lb-up{
-  position:absolute;right:12px;top:7px;z-index:6;padding:2px 8px;border-radius:9px;
-  background:#0f2a1a;border:1px solid #3ddc84;color:#3ddc84;font:700 11px 'Rajdhani','Noto Sans Lao',sans-serif;font-style:normal;
-  animation:lbUp 4.2s ease both;pointer-events:none;
+  position:absolute;right:8px;top:6px;z-index:6;padding:2px 8px;border-radius:9px;background:#0f2a1a;border:1px solid #3ddc84;color:#3ddc84;
+  font:700 11px 'Rajdhani','Noto Sans Lao',sans-serif;font-style:normal;animation:lbUp 4.2s ease both;pointer-events:none
 }
 @keyframes lbUp{0%{opacity:0;transform:translateY(8px) scale(.6)}10%{opacity:1;transform:none}85%{opacity:1}100%{opacity:0;transform:translateY(-6px)}}
-.lb-live .lb-card.lb-bump,.lb-card.lb-bump{animation:lbBump 1.8s ease-out!important}
-@keyframes lbBump{0%{box-shadow:0 0 0 0 rgba(255,0,1,.85),0 0 30px 4px rgba(255,0,1,.6);border-color:#ff3a3b}100%{box-shadow:0 0 0 14px rgba(255,0,1,0),0 0 0 0 rgba(255,0,1,0)}}
-.lb-new{border-color:#ff3a3b;box-shadow:0 0 28px rgba(255,0,1,.55);transition:box-shadow 2.4s ease,border-color 2.4s ease}
-@media (prefers-reduced-motion:reduce){.live-tag i,.lb-up,.lb-bump{animation:none!important}}
+.pc.lb-bump{animation:lbBump 1.8s ease-out}
+@keyframes lbBump{0%{box-shadow:0 0 0 0 rgba(var(--acc-rgb),.85),0 0 30px 4px rgba(var(--acc-rgb),.6)}100%{box-shadow:0 0 0 14px rgba(var(--acc-rgb),0),0 0 0 0 rgba(var(--acc-rgb),0)}}
+.rw.lb-bump{animation:lbBumpRow 1.8s ease-out}
+@keyframes lbBumpRow{0%{background:rgba(var(--acc-rgb),.28)}100%{background:transparent}}
+.pc.lb-new{border-color:var(--acc);box-shadow:0 0 24px rgba(var(--acc-rgb),.5)}
+.rw.lb-new{background:rgba(var(--acc-rgb),.14)}
+
+/* ---------- จอเล็ก / จอกว้าง ---------- */
+@media (max-width:360px){
+  .lb-tt h1{font-size:20px}
+  .lb-seg button{padding:0 10px;font-size:13px;gap:5px}
+  .lb-seg button svg{width:15px;height:15px}
+  .nm{font-size:12.5px}.r1 .nm{font-size:13.5px}
+  .rw{padding:0 12px;gap:10px}
+}
+@media (min-width:768px){
+  .lb-tt h1{font-size:26px}
+  .pc{padding-left:10px;padding-right:10px}
+  .fr{width:48px;height:48px}.r1 .fr{width:58px;height:58px}
+  .nm{font-size:15px}.r1 .nm{font-size:17px}
+  .am{font-size:16px}.r1 .am{font-size:20px}
+}
+@media (prefers-reduced-motion:reduce){
+  .lb-card,.live-tag i,.lb-up,.pc.lb-bump,.rw.lb-bump,.lb-rf.spin svg{animation:none!important}
+}
