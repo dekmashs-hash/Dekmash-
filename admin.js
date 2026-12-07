@@ -2687,7 +2687,7 @@ function loadSiteSettingsIntoForm(settings) {
       if (el && document.activeElement !== el) el.value = settings[col + n] || '';
     });
     const autoEl = document.getElementById('qrAuto' + n);
-    if (autoEl && document.activeElement !== autoEl) autoEl.checked = n === 1 ? settings.qr_auto_1 !== false : settings['qr_auto_' + n] === true;
+    if (autoEl && document.activeElement !== autoEl) autoEl.checked = settings['qr_auto_' + n] === true;
     fillDropzonePreview('qrIconDropZone' + n, 'qrIconDropZoneText' + n, 'qrIconInput' + n, settings['qr_icon_' + n] || ('assets/qr-icon-' + n + '.png'));
   });
 

@@ -22,8 +22,22 @@
   }
 
   var chosen = false;
+  function flagsReady() { return window.__tcAuto !== undefined || (Date.now() - t0) > 4000; }
+  var t0 = Date.now();
+  // ซิงก์โหมด (อัตโนมัติ/แอดมินยืนยัน) ตามสวิตช์ในห้องแอดมิน และโชว์คำอธิบายอัตโนมัติเฉพาะเมื่อมีช่องทางที่แอดมินเปิดไว้
+  function syncMode() {
+    var flags = window.__tcAuto || {};
+    var anyAuto = Object.keys(flags).some(function (k) { return flags[k] === true; });
+    var row = document.querySelector('.tu-info .tu-auto');
+    if (row) { row.hidden = !anyAuto; row.style.display = anyAuto ? '' : 'none'; }
+    var on = document.querySelector('.tc-card.on .tc-btn');
+    if (!on) return;
+    var want = flags[on.getAttribute('data-tc-bank')] === true ? 'auto' : 'admin';
+    var mb = document.querySelector('.topup-mode-btn[data-mode="' + want + '"]');
+    if (mb && !mb.classList.contains('active')) mb.click();
+  }
   function autoSelect() {
-    if (chosen) return;
+    if (chosen || !flagsReady()) return;
     var cards = [].slice.call(grid.querySelectorAll('.tc-card'));
     for (var i = 0; i < cards.length; i++) {
       var btn = cardBtn(cards[i]);
@@ -39,10 +53,10 @@
   }
   var presetBox = document.getElementById('topupPresets');
   if (presetBox) presetBox.addEventListener('pointerdown', revealPresets, true);
-  function tick() { syncAvailability(); revealPresets(); if (!document.querySelector('.tc-card.on')) { chosen = false; autoSelect(); } }
+  function tick() { syncAvailability(); revealPresets(); syncMode(); if (!document.querySelector('.tc-card.on')) { chosen = false; autoSelect(); } }
 
   // ข้อมูลช่องทางโหลดแบบ async — ลองซ้ำช่วงแรก แล้วสังเกตการเปลี่ยนแปลง
-  [0, 300, 900, 1800, 3500].forEach(function (t) { setTimeout(tick, t); });
+  [0, 300, 900, 1800, 3500, 4500].forEach(function (t) { setTimeout(tick, t); });
   if (window.MutationObserver) {
     new MutationObserver(syncAvailability).observe(document.getElementById('topupMethods') || grid,
       { attributes: true, subtree: true, attributeFilter: ['class', 'style'] });
