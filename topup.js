@@ -80,7 +80,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const sumValueEl = document.querySelector('#topupSumValue');
   const createQrBtn = document.querySelector('#topupCreateQrBtn');
 
-  const backToAmountBtn = document.querySelector('#topupBackToAmount');
   const payAmountEl = document.querySelector('#topupPayAmount');
   const qrBox = document.querySelector('#topupQrBox');
   const uploadLabel = document.querySelector('#topupUploadLabel');
@@ -485,6 +484,7 @@ document.addEventListener('DOMContentLoaded', () => {
       methods.forEach((m) => m.classList.remove('active'));
       btn.classList.add('active');
       selectedBank = Number(btn.dataset.bank);
+      if (typeof resetIfChanged === 'function') resetIfChanged();
       updateRefWrap();
       updateBankText();
     });
@@ -509,6 +509,7 @@ document.addEventListener('DOMContentLoaded', () => {
       amtInput.value = selectedDisplayAmount > 0 ? String(selectedDisplayAmount) : '';
     }
     createQrBtn.disabled = selectedAmount < 1;
+    if (typeof resetIfChanged === 'function') resetIfChanged();
   }
 
   // ---- ปุ่ม ₭20 ตัวแรกโชว์ตัวเดียวก่อน พอกดแล้วตัวเลือกที่เหลือค่อยๆ โผล่ออกมาทีละใบ ----
@@ -656,13 +657,54 @@ document.addEventListener('DOMContentLoaded', () => {
     } catch (e) { console.error('dynamic QR failed', e); why('ວາດ QR ບໍ່ສຳເລັດ: ' + (e && e.message)); }
   }
 
-  /* ---------- Step 1 -> Step 2: ສ້າງ QR ---------- */
+  /* ---------- QR ຢູ່ໜ້າດຽວກັນ: ເບລີຕອນກຳລັງສ້າງ ແລ້ວເຄລຍເມື່ອສຳເລັດ ---------- */
+  const tcSheetEl = document.querySelector('#tcSheet');
+  const qrFrame = document.querySelector('#topupQrFrame');
+  let createdAmount = 0, createdBank = 0;
+  function qrPlaceholder() {
+    // ລາຍ QR ຈຳລອງ (ແຕ່ງໄວ້ຕອນລໍຖ້າ — ສະແກນບໍ່ໄດ້)
+    const N = 29; let h = 2463534242;
+    const rnd = () => { h ^= h << 13; h >>>= 0; h ^= h >>> 17; h ^= h << 5; h >>>= 0; return h / 4294967296; };
+    const g = Array.from({ length: N }, () => Array(N).fill(0)), res = Array.from({ length: N }, () => Array(N).fill(0));
+    const box = (x, y, w, v) => { for (let i = 0; i < w; i++) for (let k = 0; k < w; k++) { g[y + k][x + i] = v; res[y + k][x + i] = 1; } };
+    [[0, 0], [N - 7, 0], [0, N - 7]].forEach(([x, y]) => {
+      for (let i = -1; i < 8; i++) for (let k = -1; k < 8; k++) { const X = x + i, Y = y + k; if (X >= 0 && Y >= 0 && X < N && Y < N) { res[Y][X] = 1; g[Y][X] = 0; } }
+      box(x, y, 7, 1); box(x + 1, y + 1, 5, 0); box(x + 2, y + 2, 3, 1);
+    });
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (!res[y][x]) g[y][x] = rnd() < .5 ? 1 : 0;
+    let d = ''; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (g[y][x]) d += 'M' + (x + 2) + ' ' + (y + 2) + 'h1v1h-1z';
+    return '<svg viewBox="0 0 33 33" shape-rendering="crispEdges" style="width:100%;height:100%;display:block;fill:#111" aria-hidden="true"><path d="' + d + '"/></svg>';
+  }
+  function qrLoading(on) {
+    if (!qrFrame) return;
+    if (on) { qrBox.innerHTML = qrPlaceholder(); qrFrame.classList.add('tu-blur'); }
+    else requestAnimationFrame(() => qrFrame.classList.remove('tu-blur'));
+  }
+  function hidePayInline() {
+    stepPay.classList.add('u-hidden');
+    stepPay.style.display = 'none';
+    if (qrFrame) qrFrame.classList.remove('tu-blur');
+    if (tcSheetEl) tcSheetEl.classList.remove('qr-ready');
+    createdAmount = 0; createdBank = 0;
+  }
+  // ປ່ຽນຍອດເງິນ ຫຼື ຊ່ອງທາງຫຼັງສ້າງ QR ແລ້ວ -> ຕ້ອງສ້າງ QR ໃໝ່ (ຍອດໃນລາຍການເກົ່າບໍ່ຖືກຕ້ອງ)
+  function resetIfChanged() {
+    if (createdAmount && (createdAmount !== selectedAmount || createdBank !== selectedBank)) hidePayInline();
+  }
+
+  /* ---------- ສ້າງ QR (ສະແດງໃນໜ້າດຽວກັນ) ---------- */
   createQrBtn.addEventListener('click', async () => {
     if (selectedAmount < 1) return;
 
     createQrBtn.disabled = true;
     const originalHtml = createQrBtn.innerHTML;
     createQrBtn.innerHTML = 'ກຳລັງສ້າງ QR...';
+    // ສະແດງສ່ວນ QR ຢູ່ໜ້າເດີມທັນທີ (ເບລີກ່ອນ) ແລ້ວຄ່ອຍເຄລຍເມື່ອສ້າງສຳເລັດ
+    qrLoading(true);
+    stepPay.classList.remove('u-hidden');
+    stepPay.style.display = '';
+    stepPay.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    let qrOk = false;
 
     try {
       const res = await fetch('/api/topup/create', {
@@ -683,37 +725,32 @@ document.addEventListener('DOMContentLoaded', () => {
         showToast(data.error || 'ສ້າງລາຍການເຕີມເງິນບໍ່ສຳເລັດ, ລອງໃໝ່ອີກຄັ້ງ', true);
         return;
       }
+      createdAmount = selectedAmount; createdBank = selectedBank;
 
       currentTopupId = data.topupId || null;
 
       payAmountEl.textContent = formatKip(selectedAmount);
       const realQrUrl = QR_IMAGES[selectedBank];
+      const qa = document.querySelector('#tuQrAmt');
+      if (qa) qa.textContent = 'ຈຳນວນ ' + formatKip(selectedAmount);
       if (realQrUrl) {
-        renderShopQr(realQrUrl, selectedAmount);
+        await renderShopQr(realQrUrl, selectedAmount);
       } else {
         qrBox.textContent = `[ ຍັງບໍ່ໄດ້ຕັ້ງຮູບ QR — ໄປໃສ່ໃນຫ້ອງແອດມິນ > ຕັ້ງຄ່າຮ້ານ > QR ໂອນເງິນ ]`;
       }
 
-      stepAmount.style.display = 'none';
-      stepPay.classList.remove('u-hidden');
-      stepPay.style.display = '';
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      qrOk = true;
+      tcSheetEl && tcSheetEl.classList.add('qr-ready'); // ຊ່ອນປຸ່ມສ້າງ QR ຈົນກວ່າຈະປ່ຽນຍອດ/ຊ່ອງທາງ
     } catch (err) {
       console.error('ສ້າງ QR ບໍ່ສຳເລັດ', err);
       showToast('ເຊື່ອມຕໍ່ເຊີບເວີບໍ່ໄດ້, ລອງໃໝ່ພາຍຫຼັງ', true);
     } finally {
+      if (qrOk) qrLoading(false); else hidePayInline();
       createQrBtn.disabled = false;
       createQrBtn.innerHTML = originalHtml;
     }
   });
 
-  backToAmountBtn.addEventListener('click', () => {
-    stepPay.style.display = 'none';
-    stepPay.classList.add('u-hidden');
-    stepAmount.classList.remove('u-hidden');
-    stepAmount.style.display = '';
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  });
 
   // ---- ອ່ານ QR ໃນຮູບສະລິບ (ຝັ່ງ browser ດ້ວຍ jsQR) ----
   async function decodeSlipQr(file) {
@@ -828,7 +865,7 @@ document.addEventListener('DOMContentLoaded', () => {
       else if (data.note) showToast(data.note);
       refEl.textContent = currentTopupId || '-';
       waitAmountEl.textContent = formatKip(selectedAmount);
-      stepPay.style.display = 'none';
+      stepAmount.style.display = 'none';
       stepWaiting.classList.remove('u-hidden');
       stepWaiting.style.display = '';
       window.scrollTo({ top: 0, behavior: 'smooth' });

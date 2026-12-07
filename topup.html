@@ -212,6 +212,44 @@
           ສ້າງ QR ໂອນເງິນ
         </button>
 <p class="topup-note">ເລືອກຍອດເງິນ ຫຼື ພິມເອງ ແລ້ວກົດ “ສ້າງ QR ໂອນເງິນ”</p>
+<section class="u-hidden tu-pay-inline" id="topupStepPay">
+<div class="topup-card topup-pay-amount-card u-mb-20">
+<div class="lbl">ຍອດທີ່ຕ້ອງໂອນ</div>
+<div class="val" id="topupPayAmount">0 ₭</div>
+</div>
+<div class="topup-card u-mb-22">
+<div class="topup-qr-frame" id="topupQrFrame">
+<div class="topup-qr-box" id="topupQrBox">[ QR ຮັບເງິນ ]</div>
+<div class="corner tl"></div><div class="corner tr"></div>
+<div class="corner bl"></div><div class="corner br"></div>
+<div class="scanline"></div>
+</div>
+<p class="topup-qr-hint">ສະແກນ QR ດ້ານເທິງດ້ວຍແອັບທະນາຄານ ແລ້ວໂອນຕາມຍອດທີ່ລະບຸໃຫ້ຖືກຕ້ອງ</p>
+<small class="topup-qr-amt" id="tuQrAmt"></small>
+</div>
+<p class="topup-label tu-up-l">ອັບໂຫຼດຮູບພາບສະລິບໂອນເງິນ</p>
+<div class="tref u-hidden" id="topupRefWrap">
+<p class="tref-title"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.4v.1"/></svg><span>ກະລຸນາໃສ່ເລກອ້າງອີງກ່ອນ</span><span class="tref-req">ຈຳເປັນ</span></p>
+<label class="tref-label" for="topupSlipRef">
+<svg fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M4 9h16M4 15h16M10 3L8 21M16 3l-2 18"/></svg>
+ເລກອ້າງອີງ
+</label>
+<input aria-required="true" autocomplete="off" class="tref-input" id="topupSlipRef" inputmode="numeric" maxlength="40" placeholder="ໃສ່ເລກອ້າງອີງຈາກສະລິບ" type="text"/>
+<p class="tref-hint">ເລກອ້າງອີງຢູ່ໃນສະລິບການໂອນ — <b>ຕ້ອງໃສ່ກ່ອນກົດຢືນຢັນ</b> ເພື່ອໃຫ້ລະບົບກວດໄດ້ໄວ ແລະ ແນ່ນອນຂຶ້ນ</p>
+</div>
+<label class="topup-upload" id="topupUploadLabel">
+<input accept="image/*" class="u-hidden" id="topupSlipInput" type="file"/>
+<img alt="" class="topup-upload-preview" id="topupUploadPreviewImg"/>
+<svg fill="none" id="topupUploadIcon" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" x2="12" y1="3" y2="15"></line></svg>
+<div class="fname" id="topupSlipName">ກົດເພື່ອເລືອກຮູບສະລິບ</div>
+<div class="fhint">ຮອງຮັບ JPG, PNG</div>
+</label>
+<div class="tu-warn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.4v.1"/></svg><span>ກະລຸນາໂອນເງິນເຂົ້າບັນຊີທີ່ລະບຸໄວ້ເທົ່ານັ້ນ ແລະ ອັບໂຫຼດສະລິບທີ່ມີ QR Code ຊັດເຈນ ລະບົບ/ແອດມິນຈະກວດສອບ ແລະ ເຕີມເງິນໃຫ້</span></div>
+<button class="topup-submit" disabled="" id="topupConfirmBtn" type="button">
+        ຢືນຢັນການໂອນເງິນ
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+</button>
+</section>
 <div class="topup-guide">
 <p class="topup-label">ວິທີເຕີມເງິນຜ່ານ QR ຮ້ານ</p>
 <ol>
@@ -230,46 +268,11 @@
 <p class="tu-row tu-gift"><span>🎁</span><span><b>ໂຄ້ດເຕີມເງິນຟຣີ:</b> ໃສ່ໂຄ້ດດ້ານເທິງ ເງິນຈະເຂົ້າບັນຊີທັນທີ ໂຄ້ດ 1 ອັນໃຊ້ໄດ້ຄັ້ງດຽວຕໍ່ບັນຊີ</span></p>
 <p class="tu-row tu-warn"><span>⚠️</span><span>ກະລຸນາອ່ານກ່ອນກົດເຕີມ: ໂອນເງິນໃຫ້ຖືກຈຳນວນທີ່ເລືອກ ແລະ ສົ່ງສະລິບທີ່ຖືກຕ້ອງເທົ່ານັ້ນ</span></p>
 </div>
+<section class="tu-trio">
+<div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7.5 3v5.5c0 4.6-3.1 8.4-7.5 9.5-4.4-1.1-7.5-4.9-7.5-9.5V6z"/></svg><b>ປອດໄພສູງ</b><small>ເຂົ້າລະຫັດຂໍ້ມູນ</small></div>
+<div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 3 5 13.5h6L10 21l9-11h-6.2z"/></svg><b>ວ່ອງໄວທັນໃຈ</b><small>ຍອດເຂົ້າໄວ</small></div>
+<div><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5.5l3.5 2"/></svg><b>ບໍລິການ 24 ຊມ.</b><small>ເຕີມໄດ້ຕະຫຼອດເວລາ</small></div>
 </section>
-<!-- ========== STEP 2: QR + ອັບໂຫຼດສະລິບ ========== -->
-<section class="u-hidden" id="topupStepPay">
-<button aria-label="ປ່ຽນຈຳນວນເງິນ" class="topup-back-btn u-mb-16" id="topupBackToAmount" type="button">
-<svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="M15 18l-6-6 6-6"></path></svg>
-</button>
-<div class="topup-card topup-pay-amount-card u-mb-20">
-<div class="lbl">ຍອດທີ່ຕ້ອງໂອນ</div>
-<div class="val" id="topupPayAmount">0 ₭</div>
-</div>
-<div class="topup-card u-mb-22">
-<div class="topup-qr-frame">
-<div class="topup-qr-box" id="topupQrBox">[ QR ຮັບເງິນ ]</div>
-<div class="corner tl"></div><div class="corner tr"></div>
-<div class="corner bl"></div><div class="corner br"></div>
-<div class="scanline"></div>
-</div>
-<p class="topup-qr-hint">ສະແກນ QR ດ້ານເທິງດ້ວຍແອັບທະນາຄານ ແລ້ວໂອນຕາມຍອດທີ່ລະບຸໃຫ້ຖືກຕ້ອງ</p>
-</div>
-<div class="tref u-hidden" id="topupRefWrap">
-<p class="tref-title"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.4v.1"/></svg><span>ກະລຸນາໃສ່ເລກອ້າງອີງກ່ອນ</span><span class="tref-req">ຈຳເປັນ</span></p>
-<label class="tref-label" for="topupSlipRef">
-<svg fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M4 9h16M4 15h16M10 3L8 21M16 3l-2 18"/></svg>
-ເລກອ້າງອີງ
-</label>
-<input aria-required="true" autocomplete="off" class="tref-input" id="topupSlipRef" inputmode="numeric" maxlength="40" placeholder="ໃສ່ເລກອ້າງອີງຈາກສະລິບ" type="text"/>
-<p class="tref-hint">ເລກອ້າງອີງຢູ່ໃນສະລິບການໂອນ — <b>ຕ້ອງໃສ່ກ່ອນກົດຢືນຢັນ</b> ເພື່ອໃຫ້ລະບົບກວດໄດ້ໄວ ແລະ ແນ່ນອນຂຶ້ນ</p>
-</div>
-<p class="topup-label">ອັບໂຫຼດສະລິບການໂອນ</p>
-<label class="topup-upload" id="topupUploadLabel">
-<input accept="image/*" class="u-hidden" id="topupSlipInput" type="file"/>
-<img alt="" class="topup-upload-preview" id="topupUploadPreviewImg"/>
-<svg fill="none" id="topupUploadIcon" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" x2="12" y1="3" y2="15"></line></svg>
-<div class="fname" id="topupSlipName">ກົດເພື່ອເລືອກຮູບສະລິບ</div>
-<div class="fhint">ຮອງຮັບ JPG, PNG</div>
-</label>
-<button class="topup-submit" disabled="" id="topupConfirmBtn" type="button">
-        ຢືນຢັນການໂອນເງິນ
-        <svg fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
-</button>
 </section>
 <!-- ========== STEP 3: ລໍຖ້າກວດສອບ ========== -->
 <section class="u-hidden" id="topupStepWaiting">

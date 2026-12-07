@@ -233,3 +233,36 @@ body.tu-ref .tc-sheet .topup-guide .topup-label{margin:0 0 14px;font-size:14px;f
 body.tu-ref .tc-sheet .topup-guide ol{gap:12px}
 body.tu-ref .tc-sheet .topup-guide li{gap:12px;font-size:13px;line-height:1.6;color:var(--r-dim)}
 body.tu-ref .tc-sheet .topup-guide .num{width:22px;height:22px;font:500 11.5px/1 inherit;font-family:inherit;background:rgba(var(--r-rgb),.14);border:1px solid rgba(var(--r-rgb),.45);color:var(--r-aclt);box-shadow:none}
+
+/* ======= QR แสดงในหน้าเดียวกัน (แบบไฟล์จำลอง) ======= */
+body.tu-ref .tc-sheet.qr-ready #topupCreateQrBtn,
+body.tu-ref .tc-sheet.qr-ready .topup-note{display:none}
+body.tu-ref .tc-sheet.qr-ready .topup-note + .tu-pay-inline{margin-top:6px}
+body.tu-ref #topupStepPay{margin-top:18px;animation:tuPayIn .45s cubic-bezier(.2,.8,.2,1) both}
+@keyframes tuPayIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+body.tu-ref #topupStepPay .topup-pay-amount-card{display:none}
+body.tu-ref #topupStepPay .topup-card{background:var(--r-card2);border:1px solid var(--r-line);border-radius:14px;padding:18px 14px 16px;margin:0 0 20px;text-align:center}
+body.tu-ref #topupStepPay .topup-qr-frame{width:244px;height:244px;margin:0 auto}
+body.tu-ref #topupStepPay .topup-qr-hint{font-size:14px;color:var(--r-tx);margin-top:14px;line-height:1.5}
+body.tu-ref .topup-qr-amt{display:block;color:var(--r-aclt);font-size:15px;font-weight:700;margin-top:6px}
+body.tu-ref .tu-up-l{margin:4px 0 11px;font-size:13.5px}
+body.tu-ref .tu-pay-inline .tref{margin-bottom:14px}
+
+/* เบลอ QR ตอนกำลังสร้าง แล้วค่อยๆ ชัดเมื่อเสร็จ */
+body.tu-ref .topup-qr-box{transition:filter .6s ease,transform .6s ease;filter:none}
+body.tu-ref .topup-qr-frame.tu-blur .topup-qr-box{filter:blur(14px);transform:scale(.97)}
+body.tu-ref .topup-qr-frame::after{content:"";position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;
+  border:3px solid rgba(var(--r-rgb),.25);border-top-color:var(--r-ac);opacity:0;pointer-events:none;transition:opacity .3s;animation:tuSpin .8s linear infinite;z-index:3}
+body.tu-ref .topup-qr-frame.tu-blur::after{opacity:1}
+body.tu-ref .topup-qr-frame.tu-blur .scanline,body.tu-ref .topup-qr-frame.tu-blur .corner{opacity:.35}
+@keyframes tuSpin{to{transform:rotate(360deg)}}
+
+/* กล่องเตือน + แถบรับรอง */
+body.tu-ref .tu-warn{margin:6px 0 4px;border:1px solid #473912;background:#1b1507;border-radius:12px;padding:15px 16px;display:flex;gap:11px;color:#f3b70a;font-size:14px;line-height:1.6;text-align:left}
+body.tu-ref .tu-warn svg{width:19px;height:19px;flex:none;margin-top:2px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+body.tu-ref .tu-pay-inline .topup-submit{margin-top:16px}
+body.tu-ref .tu-trio{margin-top:19px;background:var(--r-card);border:1px solid var(--r-line);border-radius:18px;padding:23px 6px 22px;display:grid;grid-template-columns:repeat(3,1fr);text-align:center}
+body.tu-ref .tu-trio svg{width:22px;height:22px;color:var(--r-ac);margin:0 auto 9px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;display:block}
+body.tu-ref .tu-trio b{font-weight:500;color:var(--r-dim);font-size:14px;display:block}
+body.tu-ref .tu-trio small{color:var(--r-mut);font-size:12.5px;display:block;margin-top:2px;line-height:1.35}
+@media (prefers-reduced-motion:reduce){body.tu-ref #topupStepPay{animation:none}}
