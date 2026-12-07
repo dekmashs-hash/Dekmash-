@@ -316,7 +316,7 @@
     box-shadow:0 0 4px var(--red-glow); flex-shrink:0;
   }
 
-  /* ---------- Weekly best sellers: 2 ການ໌ດ ເລື່ອນໄປຊ້າຍແບບວົນ (weekly-best.js) ---------- */
+  /* ---------- Weekly best sellers: 2 ການດ ເລື່ອນໄປຊ້າຍແບບວົນ (weekly-best.js) ---------- */
   .wb-viewport{
     position:relative;
     overflow:hidden;
@@ -875,54 +875,32 @@
     filter:drop-shadow(0 0 8px rgba(var(--t-rgb,255,0,1),.65));
   }
 
-  /* ---------- Product card v5: ສະຖານະ "ປັບປຸງ / ລໍຖ້າອັບເດດ" (admin ປິດຂາຍເອງ)
-     ໂຕນອຳພັນ (gold) = ບໍ່ແມ່ນຂາຍໝົດ ແຕ່ແອດມິນປິດໄວ້ຊົ່ວຄາວ, ຟັນເຟືອງ+ປະແຈ ໝູນ
-     ພ້ອມແຖບໂຫລດຄືບໜ້າ ໃຫ້ຮູ້ສຶກວ່າ "ກຳລັງເຮັດວຽກຢູ່" ບໍ່ແມ່ນຄ້າງ ---------- */
-  .prod-media.is-paused{
-    background:linear-gradient(165deg,#131313,#090909);
-    flex-direction:column; gap:8px; padding:18px 12px;
-  }
-  .prod-media.is-paused::before,
-  .prod-media.is-paused::after{ content:none; }
-  .paused-icon{
-    position:relative; width:46px; height:40px; color:var(--gold);
-    filter:drop-shadow(0 0 8px rgba(232,179,74,.45));
-  }
-  .paused-icon .gear{
-    position:absolute; left:0; top:0; width:26px; height:26px;
-    animation:gear-spin 6s linear infinite; transform-origin:50% 50%;
-  }
-  .paused-icon .gear svg{ width:100%; height:100%; }
-  .paused-icon .wrench{
-    position:absolute; right:0; bottom:0; width:24px; height:24px;
-    transform-origin:70% 30%; animation:wrench-turn 1.7s ease-in-out infinite;
-  }
-  .paused-icon .wrench svg{ width:100%; height:100%; }
-  @keyframes gear-spin{ to{ transform:rotate(360deg); } }
-  @keyframes wrench-turn{
-    0%,100%{ transform:rotate(-16deg); }
-    50%{ transform:rotate(12deg); }
-  }
-  .paused-title{ font-size:13px; font-weight:800; color:var(--gold); text-align:center; }
-  .paused-sub{ font-size:11px; color:var(--text-faint); font-weight:500; text-align:center; }
-  .paused-bar{
-    width:70%; height:3px; border-radius:99px; overflow:hidden;
-    background:rgba(255,255,255,.08); margin-top:2px;
-  }
-  .paused-bar i{
-    display:block; height:100%; width:40%; border-radius:99px;
-    background:linear-gradient(90deg,var(--gold),#fff3d0);
-    animation:paused-bar-fill 2.4s ease-in-out infinite;
-  }
-  @keyframes paused-bar-fill{
-    0%{ transform:translateX(-100%); }
-    100%{ transform:translateX(250%); }
-  }
-  @media (prefers-reduced-motion: reduce){
-    .paused-icon .gear, .paused-icon .wrench, .paused-bar i{ animation:none; }
-  }
+  /* ---------- Product card: ສະຖານະ "ປິດປັບປຸງ" (admin ປິດຂາຍເອງ)
+     ດີໄຊນ໌ອີງຕາມການດ "ສິນຄ້າໝົດ": ຮູບສິນຄ້າເປັນຂາວດຳ + ກ່ອງແກ້ວໂປ່ງໃສກາງຮູບ (ໄອຄອນປະແຈສີແດງ) ---------- */
+.prod-media.is-paused{
+  position:relative; display:block; padding:0; gap:0; overflow:hidden; background:#0a0a0c;
+}
+.prod-media.is-paused::before,
+.prod-media.is-paused::after{ content:none; }
+.prod-media.is-paused img.prod-img{ filter:grayscale(1) brightness(.82); }
+.pz-glass{
+  position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); z-index:2;
+  width:77px; height:70px; border-radius:14px;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  background:rgba(10,10,12,.58);
+  -webkit-backdrop-filter:blur(7px) saturate(1.1); backdrop-filter:blur(7px) saturate(1.1);
+  border:1px solid rgba(255,255,255,.12); box-shadow:0 6px 18px rgba(0,0,0,.35);
+}
+.pz-ico{ display:block; width:18px; height:18px; margin-bottom:5px; color:#ef2b33; transform-origin:70% 70%; animation:pz-swing 2.4s ease-in-out infinite; }
+.pz-ico svg{ display:block; width:100%; height:100%; }
+.pz-glass b{ font-size:12.5px; font-weight:700; line-height:16px; color:#ef2b33; white-space:nowrap; }
+.pz-glass span:not(.pz-ico){ font-size:10px; line-height:15px; color:#99a1ae; white-space:nowrap; }
+@keyframes pz-swing{ 0%,100%{ transform:rotate(-12deg); } 50%{ transform:rotate(10deg); } }
+@media (prefers-reduced-motion: reduce){ .pz-ico{ animation:none; } }
+.apc.is-paused .apc-nm{ color:var(--apc-mut); }
+.apc.is-paused .apc-btn svg{ width:15px; height:15px; }
 
-  /* ---------- Product card v5: ສະຖານະ "ສິນຄ້າໝົດ" (ຂາຍໝົດຈິງໆ) —
+/* ---------- Product card v5: ສະຖານະ "ສິນຄ້າໝົດ" (ຂາຍໝົດຈິງໆ) —
      "ນິລະໄພປິດຜະນຶກ": ໂບ hazard-tape ສີແດງພາດມຸມ + ໄອຄອນລັອກ, ອ່ານໄວ ຊັດເຈນ,
      ບໍ່ຈໍ້າຈີ້ເທົ່າ glitch/hologram ຮູບແບບເກົ່າ ---------- */
   .prod-media.is-soldout{
@@ -1807,15 +1785,15 @@ input, select, textarea{ font-size:16px !important; }
 .wb-viewport{ margin-top:-4px; padding-top:22px; }
 
 /* =========================================================
-   ການ໌ດໝວດໝູ່ v5 — ຮູບແບນເນີ່ເຕັມຄວາມກວ້າງ + ແຖບລຸ່ມ (ຊື່ໝວດ / ຈຳນວນ / ປຸ່ມ)
-   ແສງແດງວິ່ງວົນຮອບຂອບການ໌ດ, ຮອຍຕໍ່ລະຫວ່າງຮູບກັບແຖບລຸ່ມຈາງລົງແບບນຸ້ມໆ ບໍ່ມີເສັ້ນຕັດ
+   ການດໝວດໝູ່ v5 — ຮູບແບນເນີ່ເຕັມຄວາມກວ້າງ + ແຖບລຸ່ມ (ຊື່ໝວດ / ຈຳນວນ / ປຸ່ມ)
+   ແສງແດງວິ່ງວົນຮອບຂອບການດ, ຮອຍຕໍ່ລະຫວ່າງຮູບກັບແຖບລຸ່ມຈາງລົງແບບນຸ້ມໆ ບໍ່ມີເສັ້ນຕັດ
    ========================================================= */
 @property --cat-a{ syntax:'<angle>'; inherits:false; initial-value:0deg; }
 
 .cat-item{ border-color:#000; background:linear-gradient(105deg,#0a0a0a 0%,#090909 55%,#140506 100%); }
 
 @keyframes cat-spin{ to{ --cat-a:360deg; } }
-/* ໝາຍເຫດ: page-transition.js ໃສ່ perf-lite ໃຫ້ມືຖືສ່ວນໃຫຍ່ — ແສງນີ້ເປັນ CSS ລ້ວນ ແລະ ມີພຽງ 4 ການ໌ດ ຈຶ່ງເປີດໃຫ້ວິ່ງທຸກເຄື່ອງ
+/* ໝາຍເຫດ: page-transition.js ໃສ່ perf-lite ໃຫ້ມືຖືສ່ວນໃຫຍ່ — ແສງນີ້ເປັນ CSS ລ້ວນ ແລະ ມີພຽງ 4 ການດ ຈຶ່ງເປີດໃຫ້ວິ່ງທຸກເຄື່ອງ
    (ຄົນທີ່ຕັ້ງ "ລົດການເຄື່ອນໄຫວ" ໃນລະບົບຍັງນິ່ງຕາມເດີມ ດ້ານລຸ່ມ) */
 
 /* ຮູບຈາງລົງເຂົ້າແຖບລຸ່ມ */
@@ -1873,7 +1851,7 @@ input, select, textarea{ font-size:16px !important; }
 
 @keyframes fav-pop{ 0%{ transform:scale(.55); } 60%{ transform:scale(1.3); } 100%{ transform:scale(1); } }
 
-/* ການ໌ດໝວດໝູ່ປັບຂະໜາດຕາມຮູບເອງ — ກວ້າງ = ເຕັມກອບໜ້າຈໍ (ບໍ່ເກີນຂອບ), ສູງ = ຕາມສັດສ່ວນຮູບຈິງ (ຂະຫຍາຍຂຶ້ນ/ລົງໄດ້)
+/* ການດໝວດໝູ່ປັບຂະໜາດຕາມຮູບເອງ — ກວ້າງ = ເຕັມກອບໜ້າຈໍ (ບໍ່ເກີນຂອບ), ສູງ = ຕາມສັດສ່ວນຮູບຈິງ (ຂະຫຍາຍຂຶ້ນ/ລົງໄດ້)
    ຕອນຍັງໂຫຼດຮູບບໍ່ແລ້ວ ຈະຈອງພື້ນທີ່ຕາມສັດສ່ວນ 757:265 ກ່ອນ ເພື່ອບໍ່ໃຫ້ໜ້າກະຕຸກ */
 .cat-item{ min-width:0; max-width:100%; }
 .cat-banner.fit-img{ aspect-ratio:auto; }
@@ -1882,10 +1860,10 @@ input, select, textarea{ font-size:16px !important; }
 
 /* ປ້າຍ "ສິນຄ້າທີ່ແນະນຳ" + ຫົວໃຈ (ແບບ pill) ສຳລັບສິນຄ້າທີ່ຊື້ເກີນ 2 ຄັ້ງ */
 
-/* ===== ການ໌ດສິນຄ້າ: ຄວາມສູງປັບອັດຕະໂນມັດຕາມເນື້ອຫາ, ຄວາມກວ້າງຄົງທີ່ (ຍືດໄດ້ແຕ່ຂຶ້ນ-ລົງ) ===== */
+/* ===== ການດສິນຄ້າ: ຄວາມສູງປັບອັດຕະໂນມັດຕາມເນື້ອຫາ, ຄວາມກວ້າງຄົງທີ່ (ຍືດໄດ້ແຕ່ຂຶ້ນ-ລົງ) ===== */
 .prod-grid{ grid-template-columns:repeat(2, minmax(0, 1fr)); align-items:start; }
 
-/* ===== ການ໌ດສິນຄ້າ: ເສັ້ນຕັດລະຫວ່າງຮູບກັບເນື້ອຫາ -> ຈາງ/ເບລີ ແບບການ໌ດໝວດໝູ່ ===== */
+/* ===== ການດສິນຄ້າ: ເສັ້ນຕັດລະຫວ່າງຮູບກັບເນື້ອຫາ -> ຈາງ/ເບລີ ແບບການ໌ດໝວດໝູ່ ===== */
 
 /* ===== v2: ຮູບສິນຄ້າສູງອັດຕະໂນມັດຕາມສັດສ່ວນຮູບ (ກວ້າງຄົງທີ່) + ລຶບເສັ້ນຕັດລະຫວ່າງຮູບກັບເນື້ອຫາ ===== */
 
@@ -1897,7 +1875,7 @@ input, select, textarea{ font-size:16px !important; }
 .topup-mode-btn.active{border-color:#3b82f6;background:rgba(59,130,246,.15)}
 .topup-mode-hint{font-size:13px;opacity:.75;margin:0 0 14px}
 
-/* ===== ແຖບລຸ່ມການ໌ດໝວດໝູ່ v6 — ຊື່ + ຈຸດສີແດງ/ຂຽວ + ຕົວເລກ ຕໍ່ທ້າຍຊື່, ປຸ່ມລູກສອນນ້ອຍ, ແຖບສັ້ນລົງ ===== */
+/* ===== ແຖບລຸ່ມການດໝວດໝູ່ v6 — ຊື່ + ຈຸດສີແດງ/ຂຽວ + ຕົວເລກ ຕໍ່ທ້າຍຊື່, ປຸ່ມລູກສອນນ້ອຍ, ແຖບສັ້ນລົງ ===== */
 .cat-meta{ padding:2px 14px 10px; margin-top:-4px; gap:10px; min-height:0; }
 .cat-meta-name{ flex:0 1 auto; font-size:16px; font-weight:700; text-transform:none; }
 .cat-stats{ flex:0 0 auto; flex-direction:row; align-items:center; gap:10px; margin-right:auto; }

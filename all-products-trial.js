@@ -15,8 +15,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let resellerInfo = { isReseller: false, discountPercent: 0 };
 
   // ไอคอน (SVG ล้วน ไม่ใช้ emoji) — stroke/fill เป็น currentColor เพื่อเปลี่ยนสีตามธีมได้
-  const GEAR_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 13.5a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.04 1.56V19.5a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 8.96 17.85a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1.04H2.5a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.15 6.99a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H8.6a1.7 1.7 0 0 0 1.04-1.56V.5a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.04 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V6.6a1.7 1.7 0 0 0 1.56 1.04h.09a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.56 1.04Z"/></svg>`;
-  const WRENCH_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L2 19l3 3 7.3-7.3a4 4 0 0 0 5.4-5.4l-2.8 2.8-2-2Z"/></svg>`;
+  const MAINT_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>`;
   const LOCK_SVG = `<svg class="soldout-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>`;
   const BOX_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>`;
   const FLAME_SVG = `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.6 1.5c.4 2.6-.9 4.2-2.3 5.9C8.7 9.3 7 11.2 7 14.3a5.5 5.5 0 0 0 5.3 5.7c3.2.1 5.7-2.3 5.7-5.5 0-2.1-.9-3.7-2-5 .1 1.6-.5 2.7-1.5 3.3.6-3.5-.5-8-1.9-11.3Z"/></svg>`;
@@ -55,14 +54,14 @@ document.addEventListener('DOMContentLoaded', () => {
   function mediaBodyHTML(product, state, id) {
     const d = fxDelay(id);
     if (state === 'paused') {
+      const note = product.paused_note ? ` title="${escapeHtml(product.paused_note)}"` : '';
       return `
-        <div class="paused-icon">
-          <div class="gear" style="animation-delay:${d}s;">${GEAR_SVG}</div>
-          <div class="wrench" style="animation-delay:${d * 0.4}s;">${WRENCH_SVG}</div>
-        </div>
-        <div class="paused-title">ປັບປຸງ / ລໍຖ້າອັບເດດ</div>
-        <div class="paused-sub">${product.paused_note ? escapeHtml(product.paused_note) : 'ກຳລັງສ້ອມແປງ..'}</div>
-        <div class="paused-bar"><i style="animation-delay:${d}s;"></i></div>`;
+        ${mediaHTML(product)}
+        <div class="pz-glass"${note}>
+          <span class="pz-ico">${MAINT_SVG}</span>
+          <b>ປິດປັບປຸງ</b>
+          <span>ກຳລັງປັບປຸງ</span>
+        </div>`;
     }
     if (state === 'soldout') {
       return `
@@ -77,7 +76,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function buyLabel(state) {
-    if (state === 'paused') return 'ກຳລັງປັບປຸງ';
+    if (state === 'paused') return 'ປິດປັບປຸງ';
     if (state === 'soldout') return 'ສິນຄ້າໝົດ';
     return 'ລາຍລະອຽດ';
   }
@@ -141,7 +140,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <div class="apc-dv"></div>
         <div class="apc-pr">${priceHTML(product)}</div>
         <div class="apc-st"><span>ຄົງເຫຼືອ <em>${n(stock)}</em></span><i></i><span>ຂາຍແລ້ວ <span class="dm">${n(sold)}</span></span></div>
-        <button type="button" class="apc-btn" ${buyable ? '' : 'disabled'}>${buyLabel(state)}${state === 'ok' ? CHEV_SVG : ''}</button>
+        <button type="button" class="apc-btn" ${buyable ? '' : 'disabled'}>${state === 'paused' ? MAINT_SVG : ''}${buyLabel(state)}${state === 'ok' ? CHEV_SVG : ''}</button>
       </article>`;
   }
 
