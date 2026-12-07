@@ -35,9 +35,9 @@
 
 /* ---------- แท็บ ---------- */
 .th-seg{display:flex;width:271px;max-width:100%;height:43px;margin-top:28px;padding:4.5px 5px;border:1px solid var(--th-line);border-radius:14px;background:var(--th-raise)}
-.th-tab{flex:none;height:33px;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:10px;color:var(--th-t2);font-size:14.5px;white-space:nowrap;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.th-tab{flex:none;height:33px;display:flex;align-items:center;justify-content:center;gap:8px;margin:0;padding:0;border:0;border-radius:10px;background:none;color:var(--th-t2);font:inherit;font-size:14.5px;white-space:nowrap;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .2s ease,color .2s ease}
 .th-tab:first-child{width:126.5px}
-.th-tab.on{width:134.5px;background:rgba(var(--acc-rgb),.16);color:var(--th-t1);box-shadow:inset 0 0 0 1px rgba(var(--acc-rgb),.38)}
+.th-tab.on{width:134.5px;cursor:default;background:rgba(var(--acc-rgb),.16);color:var(--th-t1);box-shadow:inset 0 0 0 1px rgba(var(--acc-rgb),.38)}
 .th-tab svg{width:19px;height:19px}
 .th-tab.on svg{color:var(--t-red-light,var(--acc))}
 .th-n{min-width:19px;height:19px;margin-left:2px;padding:0 5px;border-radius:10px;background:rgba(127,127,135,.18);color:var(--th-t2);font:600 12px/19px 'Rajdhani','Noto Sans Lao',sans-serif;text-align:center}
@@ -87,3 +87,7 @@
   .th-main{max-width:640px;margin:0 auto}
 }
 @media (prefers-reduced-motion:reduce){.th-h1,.th-item{animation:none!important}}
+
+/* ---------- แท็บสั่งซื้อ (ใช้สไตล์การ์ดเดิมจาก orders.css = .oh-*) ---------- */
+.th-orders{margin-top:25px}
+.th-panel-in{animation:thFade .35s ease both}

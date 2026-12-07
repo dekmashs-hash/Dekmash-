@@ -51,8 +51,7 @@
     { key: 'shop',    label: 'ຮ້ານຄ້າ',            href: 'categories.html',    icon: I.cart },
     { key: 'rank',    label: 'ຈັດອັນດັບເຕີມເງິນ',   href: 'leaderboard.html',   icon: I.trophy },
     { key: 'topup',   label: 'ເຕີມເງິນ',           href: 'topup.html',         icon: I.card,  authOnly: true },
-    { key: 'orders',  label: 'ປະຫວັດການສັ່ງຊື້',    href: 'orders.html',        icon: I.hist,  authOnly: true },
-    { key: 'history', label: 'ປະຫວັດເຕີມເງິນ',      href: 'topup-history.html', icon: I.hist,  authOnly: true },
+    { key: 'history', label: 'ປະຫວັດ',      href: 'topup-history.html', icon: I.hist,  authOnly: true },
     { key: 'reseller',label: 'ຕົວແທນ',              href: 'reseller.html',      icon: I.tag,   authOnly: true },
     { key: 'admin',   label: 'ແອດມິນ',              href: 'admin.html',         icon: I.shield, adminOnly: true },
     { key: 'shopmanage', label: 'ຈັດການແຜງຮ້ານ',    href: 'shop-panel.html',    icon: I.shop3d, ico3d: true, adminOnly: true }
