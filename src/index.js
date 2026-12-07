@@ -2257,7 +2257,7 @@ async function handlePublicStorefront(request, env, opts) {
         qrUrl4: settings.qr_url_4 || null,
         qrSub1: settings.qr_sub_1 || null, qrSub2: settings.qr_sub_2 || null, qrSub3: settings.qr_sub_3 || null, qrSub4: settings.qr_sub_4 || null,
         qrBadge1: settings.qr_badge_1 || null, qrBadge2: settings.qr_badge_2 || null, qrBadge3: settings.qr_badge_3 || null, qrBadge4: settings.qr_badge_4 || null,
-        qrAuto1: settings.qr_auto_1 !== false, qrAuto2: settings.qr_auto_2 === true, qrAuto3: settings.qr_auto_3 === true, qrAuto4: settings.qr_auto_4 === true,
+        qrAuto1: settings.qr_auto_1 === true, qrAuto2: settings.qr_auto_2 === true, qrAuto3: settings.qr_auto_3 === true, qrAuto4: settings.qr_auto_4 === true,
         qrIcon1: settings.qr_icon_1 || null, qrIcon2: settings.qr_icon_2 || null, qrIcon3: settings.qr_icon_3 || null, qrIcon4: settings.qr_icon_4 || null,
         social: {
           facebook: settings.social_facebook || null,
@@ -3228,8 +3228,8 @@ async function handleTopupConfirm(request, env) {
       const bn = ['1', '2', '3', '4'].includes(bank) ? bank : '1';
       const rows = await supabaseSelect(env, 'site_settings', { select: `qr_auto_${bn}`, id: 'eq.1', limit: '1' });
       const v = rows && rows[0] ? rows[0][`qr_auto_${bn}`] : null;
-      if (v === false || (v === null && bn !== '1')) wantAuto = false;
-    } catch (e) { console.error('read qr_auto failed', e); }
+      if (v !== true) wantAuto = false; // ເປີດອັດຕະໂນມັດສະເພາະເມື່ອແອດມິນກົດເປີດໃຊ້ງານເທົ່ານັ້ນ
+    } catch (e) { console.error('read qr_auto failed', e); wantAuto = false; }
   }
   const qrText = String(form.get('qr') || '').slice(0, 2000);
   const refText = String(form.get('ref') || '').slice(0, 60);
