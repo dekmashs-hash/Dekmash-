@@ -448,6 +448,7 @@ document.addEventListener('DOMContentLoaded', () => {
         ? 'ໂອນແລ້ວສົ່ງສະລິບ ລະບົບກວດ ແລະ ເຕີມເງິນໃຫ້ເອງ (ຖ້າກວດບໍ່ໄດ້ ແອດມິນຈະກວດໃຫ້)'
         : 'ສົ່ງສະລິບ ແລ້ວລໍຖ້າແອດມິນກວດສອບ';
       updateBankText();
+      updateRefWrap();
     });
   });
 
@@ -455,7 +456,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let refEnabled = {};
   function updateRefWrap() {
     const refWrap = document.querySelector('#topupRefWrap');
-    if (refWrap) refWrap.classList.toggle('u-hidden', refEnabled[selectedBank] !== true);
+    if (refWrap) refWrap.classList.toggle('u-hidden', !(refEnabled[selectedBank] === true && topupMode === 'auto')); // ເລກອ້າງອີງ = ສະເພາະໂໝດອັດຕະໂນມັດ + ຊ່ອງທີ່ເປີດໃຊ້ເລກອ້າງອີງ
     syncConfirmVisibility();
   }
   // ຖ້າຊ່ອງທາງນີ້ເປີດຊ່ອງເລກອ້າງອີງ: ປຸ່ມ "ຢືນຢັນການໂອນເງິນ" ຈະບໍ່ໂຜ່ ຈົນກວ່າຈະໃສ່ເລກອ້າງອີງຄົບ

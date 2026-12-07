@@ -33,6 +33,10 @@
     var legacy = document.querySelector('.topup-method[data-bank="' + bank + '"]');
     if (legacyHidden(legacy)) { say('ວິທີນີ້ຍັງບໍ່ເປີດໃຫ້ບໍລິການ'); return; }
     legacy.click(); // ໃຫ້ topup.js ຕັ້ງ selectedBank + ຂໍ້ຄວາມທະນາຄານ
+    [].forEach.call(grid.querySelectorAll('.tc-card'), function (c) {
+      var b = c.querySelector('.tc-btn');
+      c.classList.toggle('on', !!b && b.getAttribute('data-tc-bank') === String(bank));
+    });
     var icon = sheet.querySelector('.topup-card-icon img');
     if (icon && imgSrc) icon.src = imgSrc;
     if (!revealed && custom) { revealed = true; custom.dispatchEvent(new Event('focus')); } // ເປີດຕົວເລືອກຈຳນວນເງິນທັງໝົດ
