@@ -1,87 +1,89 @@
-/* =========================================================
-   topup-history.css — ສະໄຕລ໌ສະເພາະໜ້າ "ປະຫວັດເຕີມເງິນ" (topup-history.html)
-   ໃຊ້ໂຕນສີ/ຕົວແປຮ່ວມກັບ style.css (--bg ດຳສະໜິດ #000000, --red-glow ແດງສະໜິດ)
-   ========================================================= */
+/* topup-history.css — หน้า "ປະຫວັດເຕີມເງິນ" (ดีไซน์ใหม่ตามแบบจำลอง: breadcrumb + แท็บ + ช่องค้นหา + รายการ/ว่างเปล่า)
+   สีใช้ตัวแปรธีมของเว็บ (--red / --t-rgb / --bg-raise / --card / --card-border / --text ...) เหมือนหน้าจัดอันดับ
+   → เปลี่ยนธีมแล้วหน้านี้เปลี่ยนตามอัตโนมัติ (ไม่ประกาศ :root ของตัวเอง) */
 
-.th-main{ padding:18px 20px 40px; position:relative; z-index:1; }
+.th-main{
+  --acc:var(--red,#ff0001);
+  --acc-rgb:var(--t-rgb,255,0,1);
+  --th-card:var(--card,#101012);
+  --th-raise:var(--bg-raise,#101012);
+  --th-line:var(--card-border,#222224);
+  --th-t1:var(--text,#ededed);
+  --th-t2:var(--text-dim,#8a8a8a);
+  --th-t3:var(--text-faint,#6a7282);
+  position:relative;z-index:1;padding:0 24px 40px;
+}
+.th-main svg{display:block;fill:none;flex:none}
+.th-main [hidden]{display:none!important}
 
-.th-title-row{ display:flex; align-items:center; gap:12px; margin:6px 0 6px; }
-.th-back-btn{
-  width:36px; height:36px; border-radius:11px; flex-shrink:0;
-  display:flex; align-items:center; justify-content:center;
-  background:var(--card); border:1px solid var(--card-border); color:var(--red-glow);
-}
-.th-back-btn svg{ width:18px; height:18px; }
-.th-title-row h1{ font-size:21px; font-weight:800; }
-.th-sub{ font-size:13px; color:var(--text-dim); margin:0 0 20px; }
+/* ---------- ปุ่มย้อนกลับ + breadcrumb ---------- */
+.th-crumb{display:flex;gap:8px;padding-top:30px}
+.th-sq,.th-bc{height:36px;display:flex;align-items:center;background:var(--th-card);border:1px solid var(--th-line);border-radius:12px;color:var(--th-t2);text-decoration:none;-webkit-tap-highlight-color:transparent}
+.th-sq{width:36px;justify-content:center;transition:transform .12s ease,border-color .2s ease}
+.th-sq svg{width:18px;height:18px}
+.th-sq:active{transform:scale(.92);border-color:rgba(var(--acc-rgb),.55)}
+.th-bc{min-width:0;padding:0 14px 0 13px;gap:3px;font-size:14px;color:var(--th-t1);white-space:nowrap}
+.th-bc svg{width:18px;height:18px;color:var(--th-t2)}
+.th-bc .th-bc-sep{width:14px;height:14px;margin:0 2px}
+.th-bc span{overflow:hidden;text-overflow:ellipsis}
 
-/* ---------- Stat cards (stacked, full width — ตามภาพตัวอย่าง) ---------- */
-.th-stats{ display:flex; flex-direction:column; gap:12px; margin-bottom:22px; }
-.th-stat{
-  background:var(--card); border:1px solid var(--card-border); border-radius:16px;
-  padding:16px 18px;
-}
-.th-stat-head{
-  display:flex; align-items:center; gap:7px;
-  font-size:12.5px; color:var(--text-faint); font-weight:600; margin-bottom:8px;
-}
-.th-stat-head svg{ width:14px; height:14px; }
-.th-stat-value{ font-size:24px; font-weight:800; color:var(--text); line-height:1; }
-.th-stat-value.is-green{ color:#37d67a; }
-.th-stat-value.is-red{ color:var(--red-glow); }
-.th-stat-value .unit{ font-size:14px; font-weight:700; margin-left:2px; }
+/* ---------- หัวข้อ ---------- */
+.th-h1{margin:16px 0 0;font-family:'Noto Sans Lao Looped','Noto Sans Lao',sans-serif;font-weight:500;font-size:24px;line-height:32px;color:var(--th-t1);animation:thFade .7s ease both}
+@keyframes thFade{from{opacity:.28;transform:translateY(5px)}to{opacity:1;transform:none}}
+.th-sub{margin:3px 0 0;font-size:13px;line-height:18px;color:var(--th-t2)}
+.th-hr{height:1px;margin-top:19px;background:var(--th-line)}
 
-/* ---------- Loading ---------- */
-.th-loading{ text-align:center; color:var(--text-faint); font-size:13px; padding:50px 20px; }
+/* ---------- แท็บ ---------- */
+.th-seg{display:flex;width:271px;max-width:100%;height:43px;margin-top:28px;padding:4.5px 5px;border:1px solid var(--th-line);border-radius:14px;background:var(--th-raise)}
+.th-tab{flex:none;height:33px;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:10px;color:var(--th-t2);font-size:14.5px;white-space:nowrap;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.th-tab:first-child{width:126.5px}
+.th-tab.on{width:134.5px;background:rgba(var(--acc-rgb),.16);color:var(--th-t1);box-shadow:inset 0 0 0 1px rgba(var(--acc-rgb),.38)}
+.th-tab svg{width:19px;height:19px}
+.th-tab.on svg{color:var(--t-red-light,var(--acc))}
+.th-n{min-width:19px;height:19px;margin-left:2px;padding:0 5px;border-radius:10px;background:rgba(127,127,135,.18);color:var(--th-t2);font:600 12px/19px 'Rajdhani','Noto Sans Lao',sans-serif;text-align:center}
+.th-tab.on .th-n{background:rgba(var(--acc-rgb),.28);color:var(--th-t1)}
 
-/* ---------- Empty state ---------- */
-.th-empty{
-  background:var(--card); border:1px solid var(--card-border); border-radius:20px;
-  padding:48px 24px; text-align:center;
-}
-.th-empty-icon{
-  width:56px; height:56px; margin:0 auto 18px; border-radius:16px;
-  display:flex; align-items:center; justify-content:center;
-  background:var(--bg-raise); color:var(--text-faint);
-}
-.th-empty-icon svg{ width:26px; height:26px; }
-.th-empty h2{ font-size:16px; font-weight:800; margin-bottom:6px; }
-.th-empty p{ font-size:12.5px; color:var(--text-faint); margin-bottom:22px; }
-.th-empty-btn{
-  display:inline-flex; align-items:center; gap:8px;
-  padding:12px 26px; border-radius:13px; border:none; font-family:inherit;
-  font-size:14px; font-weight:800; color:#fff;
-  background:var(--red);
-  box-shadow:none;
-}
+/* ---------- ค้นหา ---------- */
+.th-srch{display:flex;align-items:center;gap:9px;height:35px;margin-top:13px;padding:0 13px;border:1px solid var(--th-line);border-radius:10px;background:var(--th-card);transition:border-color .2s ease}
+.th-srch:focus-within{border-color:rgba(var(--acc-rgb),.55)}
+.th-srch svg{width:18px;height:18px;color:var(--th-t3)}
+.th-srch input{flex:1;min-width:0;padding:0;border:0;outline:0;background:none;color:var(--th-t1);font:inherit;font-size:14px;-webkit-appearance:none;appearance:none}
+.th-srch input::placeholder{color:var(--th-t3);opacity:1}
+.th-srch input::-webkit-search-cancel-button{-webkit-appearance:none}
 
-/* ---------- History list ---------- */
-.th-list{ display:flex; flex-direction:column; gap:12px; }
-.th-item{
-  background:var(--card); border:1px solid var(--card-border); border-radius:16px;
-  padding:14px 16px; display:flex; align-items:center; gap:12px;
-}
-.th-item-icon{
-  width:40px; height:40px; border-radius:12px; flex-shrink:0;
-  display:flex; align-items:center; justify-content:center;
-  background:var(--bg-raise); color:var(--red-glow);
-}
-.th-item-icon svg{ width:19px; height:19px; }
-.th-item-body{ flex:1; min-width:0; }
-.th-item-amount{ font-size:15px; font-weight:800; color:var(--text); }
-.th-item-date{ font-size:11.5px; color:var(--text-faint); margin-top:2px; }
-.th-item-ref{ font-size:11.5px; color:var(--text-faint); margin-top:2px; letter-spacing:.4px; }
-.th-item-status{
-  flex-shrink:0; font-size:11px; font-weight:800; padding:5px 11px; border-radius:999px;
-  white-space:nowrap;
-}
-.th-item-status.pending{ background:rgba(232,179,74,.12); color:var(--gold); border:1px solid rgba(232,179,74,.35); }
-.th-item-status.approved{ background:rgba(55,214,122,.12); color:#37d67a; border:1px solid rgba(55,214,122,.35); }
-.th-item-status.rejected{ background:rgba(var(--t-rgb,255,0,1),.12); color:var(--red-glow); border:1px solid rgba(var(--t-rgb,255,0,1),.35); }
+/* ---------- โหลด / ว่างเปล่า ---------- */
+.th-loading{margin-top:25px;padding:34px 0;text-align:center;font-size:14px;color:var(--th-t2)}
+.th-loading.th-error{color:#ff6b6b}
+.th-empty{display:flex;flex-direction:column;align-items:center;min-height:310px;margin-top:25px;padding:64px 12px 40px;border:1px dashed var(--th-line);border-radius:20px;background:var(--th-card);text-align:center}
+.th-ib{width:64px;height:64px;display:grid;place-items:center;border-radius:16px;background:rgba(127,127,135,.14)}
+.th-ib svg{width:30px;height:30px;color:var(--th-t3)}
+.th-empty h2{margin:16px 0 0;font-family:'Noto Sans Lao Looped','Noto Sans Lao',sans-serif;font-weight:500;font-size:17px;line-height:24px;color:var(--th-t1)}
+.th-empty p{margin:2px 0 0;font-size:13px;line-height:20px;color:var(--th-t2)}
+.th-cta{display:flex;align-items:center;justify-content:center;gap:9px;height:36px;margin-top:17px;padding:0 18px;border-radius:10px;background:linear-gradient(180deg,var(--t-red-light,var(--acc)),var(--acc));color:#fff;font-size:14px;text-decoration:none;white-space:nowrap;-webkit-tap-highlight-color:transparent;transition:transform .12s ease}
+.th-cta svg{width:18px;height:18px}
+.th-cta:active{transform:scale(.96)}
 
-.th-error{ text-align:center; color:var(--text-faint); font-size:12.5px; padding:20px; }
+/* ---------- รายการเติมเงิน ---------- */
+.th-list{margin-top:25px;display:flex;flex-direction:column;gap:10px}
+.th-item{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--th-line);border-radius:16px;background:var(--th-card);animation:thIn .45s cubic-bezier(.2,.9,.25,1) both;animation-delay:calc(var(--i,0) * 45ms)}
+@keyframes thIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.th-ico{width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:rgba(var(--acc-rgb),.1);color:var(--t-red-light,var(--acc))}
+.th-ico svg{width:21px;height:21px}
+.th-body{flex:1;min-width:0}
+.th-amt{font:700 16px/22px 'Rajdhani','Noto Sans Lao',sans-serif;color:var(--th-t1);white-space:nowrap}
+.th-date{font-size:12px;line-height:17px;color:var(--th-t2)}
+.th-ref{font-size:11.5px;line-height:16px;color:var(--th-t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.th-st{flex:none;padding:3px 10px;border-radius:9px;font-size:12px;line-height:18px;white-space:nowrap;border:1px solid transparent}
+.th-st.pending{color:#f5b942;background:rgba(245,185,66,.12);border-color:rgba(245,185,66,.3)}
+.th-st.approved{color:#3ddc84;background:rgba(61,220,132,.12);border-color:rgba(61,220,132,.3)}
+.th-st.rejected{color:#ff6b6b;background:rgba(255,107,107,.12);border-color:rgba(255,107,107,.3)}
+.th-noresult{padding:30px 0;text-align:center;font-size:14px;color:var(--th-t2)}
 
 @media (max-width:360px){
-  .th-stats{ gap:10px; }
-  .th-stat{ padding:14px; }
+  .th-main{padding-left:16px;padding-right:16px}
+  .th-h1{font-size:22px}
 }
+@media (min-width:768px){
+  .th-main{max-width:640px;margin:0 auto}
+}
+@media (prefers-reduced-motion:reduce){.th-h1,.th-item{animation:none!important}}
