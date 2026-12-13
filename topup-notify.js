@@ -1,11 +1,11 @@
 /* topup-notify.js — แจ้งเตือนเติมเงินใหม่ "ในหน้าแอดมิน" (ไม่ต้องพึ่ง Discord)
-   - เช็ค topup_requests ที่ status = pending ทุก 8 วินาที (ผ่าน supabaseClient เดิมของ admin.js)
+   - เช็ค topup_requests ที่ status = pending ทุก 20 วินาที (ผ่าน supabaseClient เดิมของ admin.js)
    - มีรายการใหม่ -> แบนเนอร์ด้านบน + เสียงติ๊ง + ป้ายที่แท็บเบราว์เซอร์ + (ถ้าอนุญาต) การแจ้งเตือนของเบราว์เซอร์
    - แตะแบนเนอร์ -> เปิดแผง "ຄຳຂໍເຕີມເງິນ" ให้กดยืนยัน/ปฏิเสธได้ทันที
    - ต้องแตะหน้าจอ 1 ครั้งหลังเปิดหน้า เบราว์เซอร์ถึงจะยอมให้เล่นเสียง (ข้อจำกัดของเบราว์เซอร์) */
 (function () {
   'use strict';
-  var POLL_MS = 8000;
+  var POLL_MS = 20000;
   var known = null;            // Set ของ id ที่เห็นแล้ว (null = ยังไม่ได้ baseline)
   var baseTitle = document.title;
   var unseen = 0;              // จำนวนรายการใหม่ที่ยังไม่ได้เปิดดู

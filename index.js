@@ -115,6 +115,31 @@ async function route(request, env, ctx) {
       return handleBotTopupDecision(request, env);
     }
 
+    // หน้า "ຈັດການແຜງຮ້ານ" (shop-panel.html) — สถิติสรุปของร้าน เฉพาะแอดมิน
+    if (url.pathname === '/api/admin/shop-stats') {
+      return handleShopStats(request, env);
+    }
+
+    // หน้า "ตั้งค่าเว็บไซต์" (shop-settings.html) — บันทึกชื่อเว็บไซต์ เฉพาะแอดมิน
+    if (url.pathname === '/api/admin/webhooks' || url.pathname === '/api/admin/webhooks/test') {
+      return handleAdminWebhooks(request, env, url);
+    }
+    if (url.pathname === '/api/admin/site-settings') {
+      return handleSiteSettings(request, env);
+    }
+    // ส่งรูปโลโก้ (ต้นฉบับ/ปัจจุบัน) ให้หน้าตั้งค่าผ่านโดเมนเดียวกัน — กัน CORS ทำให้ปรับขนาดไม่ได้
+    if (url.pathname === '/api/admin/home-stats') {
+      return handleHomeStats(request, env);
+    }
+    if (url.pathname === '/api/admin/site-logo') {
+      return handleSiteLogo(request, env, url);
+    }
+
+    // webhook จาก topup.com.la (ผลออเดอร์) — ตอนนี้แค่รับ + log ไม่แตะเงิน/ออเดอร์ใดๆ
+    if (url.pathname === '/webhook/topup') {
+      return handleTopupWebhook(request);
+    }
+
     // เช็คสถานะปิด/เปิดเว็บ (public) — ต้องอยู่ก่อน maintenanceGate เพื่อให้หน้าปิดปรับปรุงเช็คได้ว่าเว็บเปิดกลับมาหรือยัง
     if (url.pathname === '/api/maintenance-status') {
       return handleMaintenanceStatus(request, env);
@@ -172,19 +197,28 @@ async function route(request, env, ctx) {
       return handleSupabaseProxy(request, env, url);
     }
     if (url.pathname === '/api/public/storefront') {
-      return handlePublicStorefront(request, env);
+      return withEdgeCache(request, ctx, 90, () => handlePublicStorefront(request, env));
     }
     if (url.pathname === '/api/public/recent-purchases') {
-      return handleRecentPurchases(request, env);
+      return withEdgeCache(request, ctx, 180, () => handleRecentPurchases(request, env));
+    }
+    if (url.pathname === '/api/public/activity-feed') {
+      return withEdgeCache(request, ctx, 300, () => handleActivityFeed(request, env));
     }
     if (url.pathname === '/api/public/weekly-best-sellers') {
-      return handleWeeklyBestSellers(request, env);
+      return withEdgeCache(request, ctx, 1800, () => handleWeeklyBestSellers(request, env));
     }
     if (url.pathname === '/api/public/top-spenders') {
       return handleTopSpenders(request, env, ctx);
     }
     if (url.pathname.startsWith('/api/admin/customers')) {
       return handleAdminCustomers(request, env, url);
+    }
+    if (url.pathname === '/api/admin/members') {
+      return handleAdminMembers(request, env, url);
+    }
+    if (url.pathname === '/api/topup-links') {
+      return handleTopupLinks(request, env);
     }
     if (url.pathname === '/api/topup/create') {
       return handleTopupCreate(request, env);
@@ -199,7 +233,7 @@ async function route(request, env, ctx) {
       return handleAdminTopupDecision(request, env);
     }
     if (url.pathname === '/api/orders/create') {
-      return handleOrderCreate(request, env);
+      return handleOrderCreate(request, env, ctx);
     }
     if (url.pathname === '/api/orders/history') {
       return handleOrdersHistory(request, env);
@@ -213,11 +247,20 @@ async function route(request, env, ctx) {
     if (url.pathname === '/api/account/reseller-status') {
       return handleResellerStatusGet(request, env);
     }
+    if (url.pathname === '/api/topup/redeem-code') {
+      return handleRedeemTopupCode(request, env);
+    }
     if (url.pathname === '/api/account/redeem-reseller-key') {
       return handleRedeemResellerKey(request, env);
     }
     if (url.pathname === '/api/account/reseller-dashboard') {
       return handleResellerDashboard(request, env);
+    }
+
+    // /assets/logo.png — ทุกหน้าอ้างถึงไฟล์นี้ แต่ไม่มีไฟล์จริงใน repo (โลโก้ตั้งผ่านห้องแอดมิน -> site_settings.logo_url)
+    // เดิมได้ 404 + ไอคอนรูปแตกก่อน JS สลับโลโก้ -> ส่งต่อไปยังโลโก้ร้านจริง ถ้ายังไม่ได้ตั้งให้เป็นไอคอนสำรอง
+    if (url.pathname === '/assets/logo.png' && (request.method === 'GET' || request.method === 'HEAD')) {
+      return handleDefaultLogo(env);
     }
 
     // path อื่นๆ ทั้งหมด -> เสิร์ฟไฟล์ static เดิม (index.html, style.css, script.js, ...)
@@ -238,6 +281,7 @@ function durationToHours(label) {
 }
 
 export default {
+  async scheduled(event, env, ctx) { ctx.waitUntil(whCron(env)); },
   async fetch(request, env, ctx) {
     let response;
     try {
@@ -275,7 +319,7 @@ export default {
    ระหว่างปิดเว็บ: ลูกค้าเห็นหน้า "ปิดปรับปรุง" (HTTP 503) ส่วนแอดมินที่ล็อกอินอยู่ใช้งานได้ปกติ */
 const MAINTENANCE_KEY = 'maintenance:on';
 const MAINT_DB_KEY = 'maintenance';
-const MAINT_CACHE_MS = 4000;       // cache ต่อ isolate สั้นๆ กัน Supabase โดนยิงทุก request
+const MAINT_CACHE_MS = 60000;       // cache ต่อ isolate สั้นๆ กัน Supabase โดนยิงทุก request
 const MAINT_DB_SKIP_MS = 30000;    // ถ้าตารางยังไม่มี/Supabase ล่ม ข้ามไปใช้ KV สักพัก ไม่ต้องรอ timeout ทุกครั้ง
 let maintCache = null;             // { at, state }
 let maintDbSkipUntil = 0;
@@ -310,6 +354,12 @@ async function readMaintenanceFromDb(env) {
 }
 
 async function getMaintenanceState(env, fresh) {
+  // บังคับปิดเว็บด้วยตัวแปร MAINTENANCE_FORCE = "1" (ตั้งใน wrangler.toml [vars])
+  // ไม่ต้องอ่าน Supabase/KV เลย — ใช้ตอน Supabase ล่ม/โดนจำกัดโควตา จะได้ไม่ยิง Supabase ทุกครั้งที่มีคนเข้าเว็บ
+  // เปิดเว็บกลับ: เปลี่ยนเป็น "0" (หรือลบบรรทัดนี้) แล้ว deploy ใหม่
+  if (env.MAINTENANCE_FORCE === '1' || env.MAINTENANCE_FORCE === 'true') {
+    return { on: true, at: null, by: 'env', source: 'env' };
+  }
   const now = Date.now();
   if (!fresh && maintCache && now - maintCache.at < MAINT_CACHE_MS) return maintCache.state;
 
@@ -441,128 +491,149 @@ async function handleMaintenanceStatus(request, env) {
 
 const MAINTENANCE_HTML = `<!doctype html>
 <html lang="lo" data-maintenance><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta http-equiv="refresh" content="60">
-<title>ເວັບປິດປັບປຸງຊົ່ວຄາວ</title>
+<meta name="theme-color" content="#000000">
+<meta http-equiv="refresh" content="300">
+<title>DEK MASH SHOP — ປິດປັບປຸງລະບົບ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;600;800&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
 <style>
+  :root{
+    --ink:#000;
+    --panel:#0b0b0d;
+    --line:#26262b;
+    --red:#ff0001;
+    --red-deep:#8a0001;
+    --gold:#e8b34a;
+    --text:#fff;
+    --dim:#a4a4ab;
+    --lao:"Noto Sans Lao","Noto Sans Thai",system-ui,-apple-system,sans-serif;
+    --num:"Orbitron","Noto Sans Lao",system-ui,sans-serif;
+  }
   *{box-sizing:border-box}
-  html,body{height:100%;margin:0}
-  body{position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;
-       background:radial-gradient(ellipse at 50% 38%,#17203a 0%,#0b0e17 55%,#07090f 100%);
-       color:#e8eaf0;font-family:"Noto Sans Lao",system-ui,-apple-system,"Noto Sans Thai",sans-serif;
-       text-align:center;padding:24px}
+  html,body{margin:0;min-height:100%}
+  body{
+    background:var(--ink);color:var(--text);font-family:var(--lao);
+    min-height:100vh;min-height:100dvh;
+    padding:max(28px,env(safe-area-inset-top)) 22px max(28px,env(safe-area-inset-bottom));
+    display:flex;align-items:center;justify-content:center;
+    background-image:
+      radial-gradient(60% 45% at 50% 0%,rgba(255,0,1,.22),transparent 70%),
+      radial-gradient(rgba(255,255,255,.07) 1px,transparent 1.4px);
+    background-size:100% 100%,22px 22px;
+  }
+  .wrap{width:100%;max-width:520px}
 
-  /* พื้นหลังตาราง + แสงสีเคลื่อนไหว */
-  .grid{position:absolute;inset:0;pointer-events:none;
-        background-image:linear-gradient(rgba(120,140,255,.07) 1px,transparent 1px),
-                         linear-gradient(90deg,rgba(120,140,255,.07) 1px,transparent 1px);
-        background-size:44px 44px;
-        -webkit-mask-image:radial-gradient(ellipse at center,#000 15%,transparent 70%);
-        mask-image:radial-gradient(ellipse at center,#000 15%,transparent 70%);
-        animation:gridmove 14s linear infinite}
-  @keyframes gridmove{to{background-position:44px 44px}}
-  .blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.5;pointer-events:none}
-  .b1{width:300px;height:300px;background:#4f46e5;top:-80px;left:-90px;animation:drift 12s ease-in-out infinite alternate}
-  .b2{width:260px;height:260px;background:#06b6d4;bottom:-90px;right:-70px;animation:drift 15s ease-in-out infinite alternate-reverse}
-  @keyframes drift{to{transform:translate(40px,30px) scale(1.15)}}
+  .brand{font-family:var(--num);font-weight:900;font-size:13px;letter-spacing:.32em;color:var(--dim);margin:0 0 26px}
+  .brand b{color:var(--red);font-weight:900}
 
-  /* อนุภาคลอยขึ้น */
-  .sp{position:absolute;bottom:-10px;width:4px;height:4px;border-radius:50%;background:#7dd3fc;
-      box-shadow:0 0 8px #38bdf8;opacity:0;animation:rise 9s linear infinite}
-  .sp:nth-child(1){left:8%;animation-delay:0s}
-  .sp:nth-child(2){left:22%;animation-delay:2.2s;background:#c4b5fd;box-shadow:0 0 8px #a78bfa}
-  .sp:nth-child(3){left:37%;animation-delay:5s}
-  .sp:nth-child(4){left:58%;animation-delay:1.1s;background:#fda4af;box-shadow:0 0 8px #fb7185}
-  .sp:nth-child(5){left:73%;animation-delay:3.6s}
-  .sp:nth-child(6){left:88%;animation-delay:6.4s;background:#c4b5fd;box-shadow:0 0 8px #a78bfa}
-  @keyframes rise{0%{transform:translateY(0) scale(.6);opacity:0}15%{opacity:.9}100%{transform:translateY(-105vh) scale(1.2);opacity:0}}
+  /* ===== ໜ້າຈໍເກມ: ຈຸດເດັ່ນຂອງໜ້ານີ້ ===== */
+  .screen{
+    position:relative;border:2px solid var(--line);border-radius:22px;background:var(--panel);
+    padding:26px 22px 22px;box-shadow:0 0 0 6px #000,0 0 0 8px var(--red-deep),0 18px 50px rgba(255,0,1,.18);
+  }
+  .screen::before{
+    content:"";position:absolute;left:50%;top:-5px;width:46px;height:8px;margin-left:-23px;border-radius:0 0 8px 8px;background:var(--red);
+  }
+  .label{margin:0;color:var(--dim);font-size:14px;font-weight:600}
+  .big{
+    display:flex;align-items:baseline;gap:12px;margin:6px 0 4px;
+    font-family:var(--num);font-weight:900;line-height:1;
+  }
+  .big .n{font-size:clamp(76px,22vw,112px);letter-spacing:-.02em;color:var(--text);text-shadow:4px 4px 0 var(--red)}
+  .big .u{font-family:var(--lao);font-weight:800;font-size:clamp(24px,7vw,34px);color:var(--gold)}
 
-  .box{position:relative;z-index:1;max-width:440px;width:100%}
+  /* ແຖບ 9 ວັນ: 8 ຊ່ອງເຕັມ + 1 ຊ່ອງເສັ້ນປະ = 8–9 ວັນ */
+  .days{display:grid;grid-template-columns:repeat(9,1fr);gap:6px;margin:20px 0 6px;padding:0;list-style:none}
+  .days li{position:relative;height:30px;border-radius:5px;background:#1a1a1f;overflow:hidden}
+  .days li:last-child{background:transparent;border:2px dashed #4a4a52}
+  .days li::after{
+    content:"";position:absolute;inset:0;background:var(--red);transform:translateX(-101%);
+    animation:fill 3.6s cubic-bezier(.6,0,.3,1) infinite;animation-delay:calc(var(--i)*.16s);
+  }
+  .days li:last-child::after{background:var(--gold);opacity:.85}
+  @keyframes fill{0%{transform:translateX(-101%)}22%,62%{transform:translateX(0)}86%,100%{transform:translateX(101%)}}
+  .ticks{display:grid;grid-template-columns:repeat(9,1fr);gap:6px;margin:0;padding:0;list-style:none;
+         font-family:var(--num);font-size:11px;font-weight:700;color:#6a6a72;text-align:center}
+  .ticks li:last-child{color:var(--gold)}
 
-  /* ไอคอนเฟือง */
-  .icon{position:relative;width:240px;height:200px;margin:0 auto 18px;display:flex;align-items:center;justify-content:center;
-        animation:float 4.5s ease-in-out infinite}
-  @keyframes float{50%{transform:translateY(-8px)}}
-  .halo{position:absolute;width:190px;height:190px;border-radius:50%;
-        background:radial-gradient(circle,rgba(99,102,241,.45),rgba(56,189,248,.12) 55%,transparent 72%);
-        animation:pulse 3s ease-in-out infinite}
-  @keyframes pulse{50%{transform:scale(1.18);opacity:.65}}
-  .orbit{position:absolute;width:210px;height:210px;border-radius:50%;border:1px dashed rgba(148,163,255,.35);
-         animation:spin 22s linear infinite}
-  .orbit::after{content:"";position:absolute;top:-4px;left:50%;margin-left:-4px;width:8px;height:8px;border-radius:50%;
-         background:#fff;box-shadow:0 0 10px 3px #38bdf8}
-  @keyframes spin{to{transform:rotate(360deg)}}
-  .icon svg{position:relative;width:230px;height:auto;overflow:visible;
-            filter:drop-shadow(0 0 10px rgba(99,102,241,.7)) drop-shadow(0 0 22px rgba(56,189,248,.35))}
+  h1{margin:30px 0 12px;font-size:clamp(25px,6.6vw,32px);font-weight:800;line-height:1.4}
+  .msg{margin:0;color:var(--dim);font-size:16px;line-height:1.85}
+  .msg strong{color:var(--text);font-weight:600}
 
-  /* ป้ายสถานะ */
-  .chip{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;
-        background:rgba(99,102,241,.14);border:1px solid rgba(129,140,248,.4);
-        font-size:12px;font-weight:600;letter-spacing:.22em;color:#c7d2fe;margin-bottom:16px}
-  .chip i{width:8px;height:8px;border-radius:50%;background:#34d399;box-shadow:0 0 0 0 rgba(52,211,153,.7);animation:ping 1.8s ease-out infinite}
-  @keyframes ping{to{box-shadow:0 0 0 10px rgba(52,211,153,0)}}
+  .foot{margin:26px 0 0;padding-top:18px;border-top:1px solid var(--line);color:var(--dim);font-size:14px;line-height:1.8}
+  .foot b{color:var(--gold);font-weight:600}
 
-  h1{margin:0 0 12px;font-size:28px;font-weight:800;line-height:1.35;
-     background:linear-gradient(100deg,#e0e7ff 20%,#7dd3fc 40%,#c4b5fd 60%,#e0e7ff 80%);background-size:250% 100%;
-     -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;
-     animation:shine 5s linear infinite}
-  @keyframes shine{to{background-position:-250% 0}}
-  p{margin:0;color:#aab0bd;line-height:1.8;font-size:15px}
-
-  /* แถบโหลด */
-  .bar{position:relative;height:5px;width:220px;margin:26px auto 0;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
-  .bar::after{content:"";position:absolute;top:0;left:0;height:100%;width:40%;border-radius:99px;
-              background:linear-gradient(90deg,transparent,#38bdf8,#a78bfa,transparent);animation:load 1.8s ease-in-out infinite}
-  @keyframes load{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
-
+  @media (min-width:700px){
+    .wrap{max-width:560px}
+    .screen{padding:32px 30px 28px}
+  }
   @media (prefers-reduced-motion:reduce){
-    *,*::before,*::after{animation:none!important}
+    .days li::after{animation:none;transform:translateX(0)}
+    .days li:last-child::after{opacity:.4}
   }
 </style></head>
 <body>
-<div class="grid"></div><div class="blob b1"></div><div class="blob b2"></div>
-<span class="sp"></span><span class="sp"></span><span class="sp"></span><span class="sp"></span><span class="sp"></span><span class="sp"></span>
-<div class="box">
-  <div class="icon" aria-hidden="true">
-    <div class="halo"></div><div class="orbit"></div>
-    <svg viewBox="-56 -58 150 116" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <linearGradient id="gA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#a78bfa"/></linearGradient>
-        <linearGradient id="gB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f472b6"/><stop offset="1" stop-color="#fb923c"/></linearGradient>
-        <linearGradient id="fA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#232b4a"/><stop offset="1" stop-color="#121730"/></linearGradient>
-        <linearGradient id="fB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2238"/><stop offset="1" stop-color="#1c1224"/></linearGradient>
-      </defs>
-      <g transform="rotate(-18)">
-        <g transform="translate(0,0)">
-          <g>
-            <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="12s" repeatCount="indefinite"/>
-            <path fill-rule="evenodd" fill="url(#fA)" stroke="url(#gA)" stroke-width="1.6" stroke-linejoin="round" d="M32.07 -5.25L38.74 -4.48L38.74 4.48L32.07 5.25A32.50 32.50 0 0 1 30.40 11.49L35.79 15.49L31.31 23.25L25.15 20.58A32.50 32.50 0 0 1 20.58 25.15L23.25 31.31L15.49 35.79L11.49 30.40A32.50 32.50 0 0 1 5.25 32.07L4.48 38.74L-4.48 38.74L-5.25 32.07A32.50 32.50 0 0 1 -11.49 30.40L-15.49 35.79L-23.25 31.31L-20.58 25.15A32.50 32.50 0 0 1 -25.15 20.58L-31.31 23.25L-35.79 15.49L-30.40 11.49A32.50 32.50 0 0 1 -32.07 5.25L-38.74 4.48L-38.74 -4.48L-32.07 -5.25A32.50 32.50 0 0 1 -30.40 -11.49L-35.79 -15.49L-31.31 -23.25L-25.15 -20.58A32.50 32.50 0 0 1 -20.58 -25.15L-23.25 -31.31L-15.49 -35.79L-11.49 -30.40A32.50 32.50 0 0 1 -5.25 -32.07L-4.48 -38.74L4.48 -38.74L5.25 -32.07A32.50 32.50 0 0 1 11.49 -30.40L15.49 -35.79L23.25 -31.31L20.58 -25.15A32.50 32.50 0 0 1 25.15 -20.58L31.31 -23.25L35.79 -15.49L30.40 -11.49A32.50 32.50 0 0 1 32.07 -5.25 ZM12.00 0 A12.00 12.00 0 1 0 -12.00 0 A12.00 12.00 0 1 0 12.00 0 Z"/>
-            <circle r="22" fill="none" stroke="url(#gA)" stroke-width="1" stroke-dasharray="3 5" opacity=".7"/>
-            <circle r="5" fill="url(#gA)"/>
-          </g>
-        </g>
-        <g transform="translate(60,0)">
-          <g>
-            <animateTransform attributeName="transform" type="rotate" from="22.5" to="-337.5" dur="8s" repeatCount="indefinite"/>
-            <path fill-rule="evenodd" fill="url(#fB)" stroke="url(#gB)" stroke-width="1.6" stroke-linejoin="round" d="M19.90 -4.94L26.60 -4.64L26.60 4.64L19.90 4.94A20.50 20.50 0 0 1 17.56 10.57L22.09 15.53L15.53 22.09L10.57 17.56A20.50 20.50 0 0 1 4.94 19.90L4.64 26.60L-4.64 26.60L-4.94 19.90A20.50 20.50 0 0 1 -10.57 17.56L-15.53 22.09L-22.09 15.53L-17.56 10.57A20.50 20.50 0 0 1 -19.90 4.94L-26.60 4.64L-26.60 -4.64L-19.90 -4.94A20.50 20.50 0 0 1 -17.56 -10.57L-22.09 -15.53L-15.53 -22.09L-10.57 -17.56A20.50 20.50 0 0 1 -4.94 -19.90L-4.64 -26.60L4.64 -26.60L4.94 -19.90A20.50 20.50 0 0 1 10.57 -17.56L15.53 -22.09L22.09 -15.53L17.56 -10.57A20.50 20.50 0 0 1 19.90 -4.94 ZM8.00 0 A8.00 8.00 0 1 0 -8.00 0 A8.00 8.00 0 1 0 8.00 0 Z"/>
-            <circle r="14" fill="none" stroke="url(#gB)" stroke-width="1" stroke-dasharray="2 4" opacity=".7"/>
-            <circle r="3.5" fill="url(#gB)"/>
-          </g>
-        </g>
-      </g>
-    </svg>
-  </div>
-  <div class="chip"><i></i>MAINTENANCE</div>
-  <h1>ເວັບປິດປັບປຸງຊົ່ວຄາວ</h1>
-  <p>ພວກເຮົາກຳລັງປັບປຸງລະບົບ ກະລຸນາກັບມາໃໝ່ໃນພາຍຫຼັງ<br>ຂໍອະໄພໃນຄວາມບໍ່ສະດວກ</p>
-  <div class="bar"></div>
-</div>
+<main class="wrap">
+  <p class="brand">DEK <b>MASH</b> SHOP</p>
+
+  <section class="screen" aria-label="ເວລາທີ່ຂໍປັບປຸງ">
+    <p class="label">ເວລາທີ່ຂໍປັບປຸງລະບົບ</p>
+    <div class="big"><span class="n">8–9</span><span class="u">ວັນ</span></div>
+    <ol class="days" aria-hidden="true">
+      <li style="--i:0"></li><li style="--i:1"></li><li style="--i:2"></li><li style="--i:3"></li><li style="--i:4"></li>
+      <li style="--i:5"></li><li style="--i:6"></li><li style="--i:7"></li><li style="--i:8"></li>
+    </ol>
+    <ol class="ticks" aria-hidden="true"><li>1</li><li>2</li><li>3</li><li>4</li><li>5</li><li>6</li><li>7</li><li>8</li><li>9</li></ol>
+  </section>
+
+  <h1>ຂໍອະໄພ ລະບົບຂອງເຮົາມີບັນຫາ</h1>
+  <p class="msg">ທີມງານກຳລັງແກ້ໄຂ ແລະ ປັບປຸງລະບົບຢູ່ <strong>ຂໍເວລາ 8–9 ວັນ</strong> ເພື່ອກັບມາໃຫ້ບໍລິການຕາມປົກກະຕິ ໃນລະຫວ່າງນີ້ຍັງບໍ່ສາມາດສັ່ງຊື້ ຫຼື ເຕີມເງິນໄດ້</p>
+
+  <p class="foot"><b>ຂອບໃຈທີ່ລໍຖ້າ</b> ແລະ ຂໍອະໄພໃນຄວາມບໍ່ສະດວກ ເມື່ອເວັບກັບມາ ໜ້ານີ້ຈະພາທ່ານເຂົ້າຮ້ານອັດຕະໂນມັດ</p>
+</main>
 <script src="/maintenance-watch.js?v=20261014a"></script>
 </body></html>`;
+
+
+/* ---------- cache ที่ edge ของ Cloudflare สำหรับ endpoint สาธารณะ (GET) ----------
+   ข้อมูลหน้าร้านเหมือนกันทุกคน จึงเก็บผลไว้ไม่กี่สิบวินาที — ต่อให้มีคนเข้าพร้อมกันกี่ร้อยคน
+   Worker ก็ยิง Supabase แค่ครั้งเดียวต่อ ttl วินาที (ลด Egress/โควตา) เก็บเฉพาะคำตอบ 200 เท่านั้น */
+const PUBLIC_MEM = new Map(); // pathname -> { exp, body } : ใช้ได้แม้บน *.workers.dev ที่ Cache API ไม่ทำงาน
+async function withMemoryCache(path, ttlSeconds, producer) {
+  const hit = PUBLIC_MEM.get(path);
+  if (hit && Date.now() < hit.exp) return new Response(hit.body, { headers: hit.headers });
+  const res = await producer();
+  if (!res || res.status !== 200) return res;
+  const body = await res.text();
+  const headers = { 'Content-Type': 'application/json', 'Cache-Control': `public, max-age=${ttlSeconds}` };
+  PUBLIC_MEM.set(path, { exp: Date.now() + ttlSeconds * 1000, body, headers });
+  return new Response(body, { headers });
+}
+
+async function withEdgeCache(request, ctx, ttlSeconds, producer) {
+  if (request.method !== 'GET') return producer();
+  if (typeof caches === 'undefined' || !caches.default) return withMemoryCache(new URL(request.url).pathname, ttlSeconds, producer);
+  const u = new URL(request.url);
+  const cacheKey = new Request(u.origin + u.pathname, { method: 'GET' });
+  try {
+    const hit = await caches.default.match(cacheKey);
+    if (hit) return hit;
+  } catch (e) { /* cache อ่านไม่ได้ก็ไปดึงของจริง */ }
+  const res = await withMemoryCache(u.pathname, ttlSeconds, producer);
+  if (res && res.status === 200) {
+    const out = new Response(res.body, res);
+    out.headers.set('Cache-Control', `public, max-age=${ttlSeconds}`);
+    try {
+      const put = caches.default.put(cacheKey, out.clone());
+      if (ctx && ctx.waitUntil) ctx.waitUntil(put); else await put;
+    } catch (e) { /* เก็บไม่ได้ก็ข้าม */ }
+    return out;
+  }
+  return res;
+}
 
 /* คืน Response (หน้าปิดปรับปรุง/JSON 503) ถ้าต้องบล็อก, คืน null ถ้าปล่อยผ่าน */
 async function maintenanceGate(request, env, url) {
@@ -1268,25 +1339,24 @@ async function getSessionUser(request, env) {
   return user;
 }
 
-/* ---------- รายชื่อบัญชีที่ถูกแบน (ตาราง banned_users) — แคชใน isolate 10 วินาที ----------
+/* ---------- รายชื่อบัญชีที่ถูกแบน (ตาราง banned_users) — แคชใน isolate 60 วินาที ----------
    ถ้าอ่านฐานข้อมูลไม่ได้ จะใช้รายการเดิมที่แคชไว้ (ไม่ทำให้ลูกค้าทุกคนล็อกอินไม่ได้) */
-let BANNED_CACHE = { at: 0, set: new Set(), pending: null };
+/* หมายเหตุสำคัญ (แก้บั๊ก "ລະບົບຂັດຂ້ອງຊົ່ວຄາວ" ตอนสั่งซื้อ):
+   ห้ามเก็บ Promise ที่กำลัง fetch ไว้ในตัวแปรระดับโมดูลแล้วให้ request อื่นมา await ต่อ —
+   Cloudflare Workers ถือว่า I/O ผูกกับ request ที่สร้างมัน ถ้า request อื่นไป await จะ throw
+   "Cannot perform I/O on behalf of a different request" ซึ่งหลุดไปเป็น route crashed (500)
+   จึงเก็บแค่ "ผลลัพธ์" (Set + เวลา) ไว้แคช ส่วนการ fetch ให้แต่ละ request ทำของตัวเอง */
+let BANNED_CACHE = { at: 0, set: new Set() };
 async function getBannedSet(env) {
-  if (Date.now() - BANNED_CACHE.at < 10000) return BANNED_CACHE.set;
-  if (BANNED_CACHE.pending) return BANNED_CACHE.pending;
-  const p = (async () => {
-    try {
-      const rows = await supabaseSelect(env, 'banned_users', { select: 'user_id', limit: '10000' }, { timeoutMs: 4000 });
-      BANNED_CACHE.set = new Set((rows || []).map((r) => String(r.user_id)));
-    } catch (err) {
-      console.error('getBannedSet failed:', err);
-    }
-    BANNED_CACHE.at = Date.now();
-    BANNED_CACHE.pending = null;
-    return BANNED_CACHE.set;
-  })();
-  BANNED_CACHE.pending = p;
-  return p;
+  if (Date.now() - BANNED_CACHE.at < 60000) return BANNED_CACHE.set;
+  try {
+    const rows = await supabaseSelect(env, 'banned_users', { select: 'user_id', limit: '10000' }, { timeoutMs: 4000 });
+    BANNED_CACHE.set = new Set((rows || []).map((r) => String(r.user_id)));
+  } catch (err) {
+    console.error('getBannedSet failed:', err);
+  }
+  BANNED_CACHE.at = Date.now();
+  return BANNED_CACHE.set;
 }
 async function isUserBanned(env, userId) {
   if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) return false;
@@ -1436,6 +1506,7 @@ async function handlePasswordSignup(request, env) {
       { name: 'ອີເມວ', value: realEmail || '-', inline: true },
     ],
   });
+  await whNotifySignup(env, { username, email: realEmail });
 
   return jsonWithSession({ ok: true }, sessionId);
 }
@@ -1774,16 +1845,32 @@ async function handleSupabaseProxy(request, env, url) {
 
   // header ที่ไม่ควร forward ไปตรงๆ: host เดิม, cookie ของเว็บเรา (ไม่เกี่ยวกับ Supabase),
   // และ apikey/authorization ที่เบราว์เซอร์ส่งมา (จะถูกใส่ค่าจริงทับด้านล่างเสมอ)
-  const skipHeaders = new Set(['host', 'cookie', 'apikey', 'authorization', 'content-length']);
+  // + header ที่บอกว่าเป็น "เบราว์เซอร์" (origin/referer/user-agent/sec-*): Supabase จะปฏิเสธ secret key
+  //   ด้วย error "Forbidden use of secret API key in browser" ถ้าเห็น header พวกนี้ — Worker เป็นฝั่งเซิร์ฟเวอร์ ต้องไม่ส่งต่อ
+  const skipHeaders = new Set(['host', 'cookie', 'apikey', 'authorization', 'content-length', 'origin', 'referer', 'user-agent']);
   const headers = new Headers();
   for (const [key, value] of request.headers) {
-    if (!skipHeaders.has(key.toLowerCase())) headers.set(key, value);
+    const k = key.toLowerCase();
+    if (!skipHeaders.has(k) && !k.startsWith('sec-') && !k.startsWith('cf-') && !k.startsWith('x-forwarded-')) headers.set(key, value);
   }
   headers.set('apikey', env.SUPABASE_SERVICE_ROLE_KEY);
   headers.set('authorization', `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`);
 
   const targetUrl = env.SUPABASE_URL.replace(/\/$/, '') + targetPath + url.search;
   const hasBody = !['GET', 'HEAD'].includes(request.method);
+
+  // ---- แคชรูป public (สินค้า/แบนเนอร์/QR) ที่ขอบ Cloudflare: ลด egress ของ Supabase ----
+  // ชื่อไฟล์มี timestamp+random เสมอ (อัปโหลดใหม่ = URL ใหม่) จึงแคชนานได้อย่างปลอดภัย
+  // ไม่แคชสลิป (topup-slips) เพราะถูกลบทิ้งหลังใช้งาน
+  const cacheable = isPublicStorageRead && !targetPath.startsWith('/storage/v1/object/public/topup-slips/');
+  const edgeCache = cacheable && typeof caches !== 'undefined' ? caches.default : null;
+  const cacheKey = new Request(url.origin + url.pathname + url.search, { method: 'GET' });
+  if (edgeCache) {
+    try {
+      const hit = await edgeCache.match(cacheKey);
+      if (hit) return hit;
+    } catch { /* ข้าม แล้วไปดึงจริง */ }
+  }
 
   const upstream = await fetch(targetUrl, {
     method: request.method,
@@ -1794,6 +1881,13 @@ async function handleSupabaseProxy(request, env, url) {
 
   const respHeaders = new Headers(upstream.headers);
   respHeaders.delete('set-cookie'); // กันไม่ให้ response จาก Supabase ไปยุ่งกับ cookie ของเว็บเรา
+
+  if (edgeCache && upstream.status === 200) {
+    respHeaders.set('Cache-Control', 'public, max-age=31536000, immutable');
+    const out = new Response(upstream.body, { status: 200, headers: respHeaders });
+    try { await edgeCache.put(cacheKey, out.clone()); } catch { /* ข้าม */ }
+    return out;
+  }
 
   return new Response(upstream.body, { status: upstream.status, headers: respHeaders });
 }
@@ -1862,27 +1956,8 @@ async function sendDiscordAlert(env, { title, description, color, fields }) {
    ແບບແບ່ງໜ້າ (pagination) ຕໍ່ໄປ */
 async function getRegisteredUserCount(env) {
   if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) return 0;
-  try {
-    const res = await fetch(
-      `${env.SUPABASE_URL}/auth/v1/admin/users?per_page=1000`,
-      {
-        headers: {
-          apikey: env.SUPABASE_SERVICE_ROLE_KEY,
-          Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
-        },
-      }
-    );
-    if (!res.ok) {
-      console.error('getRegisteredUserCount failed:', await res.text());
-      return 0;
-    }
-    const data = await res.json();
-    const users = Array.isArray(data) ? data : (data.users || []);
-    return users.length;
-  } catch (err) {
-    console.error('getRegisteredUserCount error:', err);
-    return 0;
-  }
+  // ให้ฐานข้อมูลนับให้ (เดิมดึงบัญชีทั้งหมดมานับ = เปลือง Egress)
+  return Number(await supabaseRpc(env, 'dk_user_count', {})) || 0;
 }
 
 /* ---------- helper: ນັບຈຳນວນອໍເດີທີ່ຂາຍສຳເລັດແລ້ວ (ຂາຍແລ້ວ) ----------
@@ -1925,25 +2000,12 @@ async function getSoldCountsByProductName(env) {
     // Supabase/PostgREST คืนสูงสุด 1000 แถวต่อคำขอ (max-rows) — ถ้าไม่แบ่งหน้า ออเดอร์ที่เกิน 1000
     // จะไม่ถูกนับ ทำให้ "ขายแล้ว X อัน" ของแต่ละสินค้าต่ำกว่าความจริง (ขณะที่ยอดรวมใช้ count=exact ถูกต้อง)
     // จึงดึงทีละ 1000 แถว เรียงตาม id ให้ลำดับคงที่ แล้วนับต่อจนหมด
-    const PAGE = 1000;
     const counts = new Map();
-    for (let offset = 0; offset < 200000; offset += PAGE) {
-      const rows = await supabaseSelect(env, 'orders', {
-        select: 'product_id,product_name',
-        status: 'eq.completed',
-        order: 'id.asc',
-        limit: String(PAGE),
-        offset: String(offset),
-      });
-      (rows || []).forEach((row) => {
-        // นับตาม product_id (ไม่ใช่ชื่อ) — ถ้าเปลี่ยนชื่อสินค้าในภายหลัง ออเดอร์เก่าที่เก็บชื่อเดิมไว้จะไม่หลุดไปจากยอด
-        // ออเดอร์ที่ไม่มี product_id (สินค้าถูกลบ) ใช้ชื่อเป็นคีย์สำรอง
-        const key = row.product_id || (row.product_name ? `name:${row.product_name}` : null);
-        if (!key) return;
-        counts.set(key, (counts.get(key) || 0) + 1);
-      });
-      if (!rows || rows.length < PAGE) break;
-    }
+    const rows = await supabaseRpc(env, 'dk_sold_counts', {});
+    (rows || []).forEach((row) => {
+      const key = row.product_id || (row.product_name ? `name:${row.product_name}` : null);
+      if (key) counts.set(key, (counts.get(key) || 0) + Number(row.n));
+    });
     return counts;
   } catch (err) {
     console.error('getSoldCountsByProductName error:', err);
@@ -2009,7 +2071,7 @@ async function getActivePromotions(env) {
    ตัวเลขคงเหลือเท่านั้น ไม่ใช่รหัสสินค้าจริง) แล้วคืนเป็น JSON ก้อนเดียวให้ทั้ง index.html
    และ category.html ใช้งาน (category.html กรองด้วย ?cat=1..4 เอาเองฝั่ง client จาก
    products[].category ที่ตรงกับ categories[].name) */
-async function handlePublicStorefront(request, env) {
+async function handlePublicStorefront(request, env, opts) {
   if (request.method !== 'GET') {
     return json({ error: 'Method not allowed' }, 405);
   }
@@ -2024,8 +2086,11 @@ async function handlePublicStorefront(request, env) {
 
   try {
     const siteSettingsColumns = [
-      'store_name', 'tagline', 'announcement_text', 'hero_image', 'logo_url',
+      'store_name', 'tagline', 'announcement_text', 'hero_image', 'logo_url', 'discord_card_style',
+      'stats_fake_enabled', 'stats_fake_users', 'stats_fake_products', 'stats_fake_stock', 'stats_fake_sold',
       'qr_label', 'qr_label_2', 'qr_url', 'qr_url_2',
+      'qr_label_3', 'qr_url_3', 'qr_label_4', 'qr_url_4',
+      ...[1, 2, 3, 4].flatMap((n) => [`qr_sub_${n}`, `qr_badge_${n}`, `qr_icon_${n}`, `qr_auto_${n}`]),
       'social_facebook', 'social_discord', 'social_line', 'social_telegram', 'social_whatsapp',
       'promo_popup_enabled', 'promo_popup_image',
       ...Array.from({ length: CATEGORY_SLOT_COUNT }, (_, i) => `category_${i + 1}_name`),
@@ -2036,7 +2101,7 @@ async function handlePublicStorefront(request, env) {
       ...Array.from({ length: CATEGORY_SLOT_COUNT }, (_, i) => `category_${i + 1}_enabled`),
     ];
 
-    const [settingsRows, products, durations, userCount, totalSold, soldCountsByName, promoData] = await Promise.all([
+    const [settingsRows, products, durations, userCount, totalSold, soldCountsByName, promoData, speedRes, whyStyleRes, hdrRes] = await Promise.all([
       supabaseSelect(env, 'site_settings', {
         select: siteSettingsColumns.join(','),
         id: 'eq.1',
@@ -2054,8 +2119,13 @@ async function handlePublicStorefront(request, env) {
       }),
       getRegisteredUserCount(env),
       getSoldCount(env),
-      getSoldCountsByProductName(env),
-      getActivePromotions(env),
+      // opts.raw = หน้าแอดมินขอแค่ 4 ตัวเลขสถิติ -> ข้าม 2 อย่างนี้ (ไล่นับออเดอร์ทีละ 1000 แถว + โปรโมชั่น) ซึ่งช้ามาก
+      (opts && opts.raw) ? Promise.resolve(new Map()) : getSoldCountsByProductName(env),
+      (opts && opts.raw) ? Promise.resolve({ list: [], byProduct: new Map() }) : getActivePromotions(env),
+      // ความเร็วแถบประกาศ (คอลัมน์ announcement_speed) — แยกดึงแบบไม่ throw: ถ้ายังไม่ได้เพิ่มคอลัมน์ใน Supabase หน้าร้านต้องไม่พัง
+      (opts && opts.raw) ? Promise.resolve(null) : sbRaw(env, 'GET', 'site_settings?id=eq.1&select=announcement_speed,announcement_enabled,discord_card_bottom,why_content,recent_speed&limit=1').catch(() => null),
+      (opts && opts.raw) ? Promise.resolve(null) : sbRaw(env, 'GET', 'site_settings?id=eq.1&select=why_card_style&limit=1').catch(() => null),
+      (opts && opts.raw) ? Promise.resolve(null) : sbRaw(env, 'GET', 'site_settings?id=eq.1&select=header_cfg&limit=1').catch(() => null),
     ]);
 
     const settings = settingsRows[0] || {};
@@ -2152,13 +2222,30 @@ async function handlePublicStorefront(request, env) {
       store: {
         name: settings.store_name || null,
         tagline: settings.tagline || null,
-        announcement: settings.announcement_text || null,
+        // สวิตช์ปิดแถบประกาศ (announcement_enabled=false) -> ไม่ส่งข้อความ = หน้าแรกซ่อนแถบ (ข้อความที่พิมพ์ไว้ยังไม่หาย)
+        announcement: (speedRes && speedRes.ok && Array.isArray(speedRes.data) && speedRes.data[0] && speedRes.data[0].announcement_enabled === false) ? null : (settings.announcement_text || null),
+        announcementSpeed: (speedRes && speedRes.ok && Array.isArray(speedRes.data) && speedRes.data[0] && Number(speedRes.data[0].announcement_speed)) || null,
         heroImage: settings.hero_image || null,
         logoUrl: settings.logo_url || null,
+        discordStyle: ['a', 'b'].includes(settings.discord_card_style) ? settings.discord_card_style : 'classic',
+        // สวิตช์ "ย้ายการ์ด Discord ไปท้ายเว็บ" (คอลัมน์ discord_card_bottom — ดึงแบบไม่ throw)
+        whyContent: (speedRes && speedRes.ok && Array.isArray(speedRes.data) && speedRes.data[0] && speedRes.data[0].why_content && typeof speedRes.data[0].why_content === 'object') ? speedRes.data[0].why_content : null,
+        whyStyle: (whyStyleRes && whyStyleRes.ok && Array.isArray(whyStyleRes.data) && whyStyleRes.data[0] && whyStyleRes.data[0].why_card_style === 'b') ? 'b' : 'classic',
+        headerCfg: (hdrRes && hdrRes.ok && Array.isArray(hdrRes.data) && hdrRes.data[0] && hdrRes.data[0].header_cfg && typeof hdrRes.data[0].header_cfg === 'object') ? hdrRes.data[0].header_cfg : null,
+        recentSpeed: (speedRes && speedRes.ok && Array.isArray(speedRes.data) && speedRes.data[0] && Number(speedRes.data[0].recent_speed)) || null,
+        discordBottom: !!(speedRes && speedRes.ok && Array.isArray(speedRes.data) && speedRes.data[0] && speedRes.data[0].discord_card_bottom === true),
         qrLabel1: settings.qr_label || null,
         qrLabel2: settings.qr_label_2 || null,
         qrUrl1: settings.qr_url || null,
         qrUrl2: settings.qr_url_2 || null,
+        qrLabel3: settings.qr_label_3 || null,
+        qrUrl3: settings.qr_url_3 || null,
+        qrLabel4: settings.qr_label_4 || null,
+        qrUrl4: settings.qr_url_4 || null,
+        qrSub1: settings.qr_sub_1 || null, qrSub2: settings.qr_sub_2 || null, qrSub3: settings.qr_sub_3 || null, qrSub4: settings.qr_sub_4 || null,
+        qrBadge1: settings.qr_badge_1 || null, qrBadge2: settings.qr_badge_2 || null, qrBadge3: settings.qr_badge_3 || null, qrBadge4: settings.qr_badge_4 || null,
+        qrAuto1: settings.qr_auto_1 === true, qrAuto2: settings.qr_auto_2 === true, qrAuto3: settings.qr_auto_3 === true, qrAuto4: settings.qr_auto_4 === true,
+        qrIcon1: settings.qr_icon_1 || null, qrIcon2: settings.qr_icon_2 || null, qrIcon3: settings.qr_icon_3 || null, qrIcon4: settings.qr_icon_4 || null,
         social: {
           facebook: settings.social_facebook || null,
           discord: settings.social_discord || null,
@@ -2173,7 +2260,13 @@ async function handlePublicStorefront(request, env) {
       },
       categories,
       promotions: promoData.list,
-      stats: {
+      // สวิตช์ "ตัวเลขจำลอง" (ตั้งค่าเว็บไซต์): เปิด = ใช้เลขที่แอดมินตั้ง / ปิด = ตัวเลขจริง (opts.raw = หน้าแอดมินขอเลขจริงเสมอ)
+      stats: (settings.stats_fake_enabled === true && !(opts && opts.raw)) ? {
+        productCount: Number(settings.stats_fake_products) || 0,
+        totalStock: Number(settings.stats_fake_stock) || 0,
+        userCount: Number(settings.stats_fake_users) || 0,
+        totalSold: Number(settings.stats_fake_sold) || 0,
+      } : {
         productCount: visibleProductsWithStock.length,
         totalStock,
         userCount,
@@ -2198,6 +2291,130 @@ async function handlePublicStorefront(request, env) {
        ຈຶ່ງເອົາ local-part ຂອງອີເມວ (ກ່ອນ @) ມາປິດບັງບາງສ່ວນ (3 ໂຕທຳອິດ + ***) ກ່ອນສົ່ງອອກ
        ໄປ browser (ບໍ່ສົ່ງອີເມວເຕັມອອກໄປເດັດຂາດ, ນີ້ເປັນ public endpoint ບໍ່ຕ້ອງ login ອ່ານໄດ້)
    ເປັນ public/GET ອย่างเดียว (ไม่ต้อง login) เพราะเป็นข้อมูลโชว์หน้าร้านทั่วไปเหมือน storefront */
+/* ---------- 6b-1) GET /api/public/activity-feed ----------
+   index.html -> activity-feed.js ใช้แสดงการ์ด "ເຕີມສະຕ໋ອກລ່າສຸດ" + "ລາຍການສັ່ງຊື້ລ່າສຸດ"
+   - ເຕີມສະຕ໋ອກ: ເອົາຈາກຕາຕະລາງ product_codes (ແຕ່ລະແຖວ = ສະຕ໋ອກ 1 ຊິ້ນ ທີ່ແອດມິນເພີ່ມ)
+     ຈັດກຸ່ມແຖວທີ່ເປັນສິນຄ້າ/ໄລຍະເວລາດຽວກັນ ແລະ ເພີ່ມຫ່າງກັນບໍ່ເກີນ 30 ນາທີ ເປັນ 1 ຄັ້ງ (ຈຳນວນ = ຈຳນວນຊິ້ນ)
+   - ສັ່ງຊື້: orders status = completed ລ່າສຸດ; ຜູ້ຊື້+ສິນຄ້າ+ໄລຍະເວລາດຽວກັນ ຫ່າງກັນບໍ່ເກີນ 2 ນາທີ ລວມເປັນ x ຈຳນວນ
+   - ບໍ່ສົ່ງລະຫັດສິນຄ້າຈິງ ແລະ ປິດບັງອີເມວຜູ້ຊື້ (ສະແດງ 2 ຕົວທຳອິດ + ****) */
+async function handleActivityFeed(request, env) {
+  if (request.method !== 'GET') return json({ error: 'Method not allowed' }, 405);
+  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
+    return json({ error: 'Worker ຍັງບໍ່ໄດ້ຕັ້ງຄ່າ SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY' }, 500);
+  }
+
+  const STOCK_MAX = 10;
+  const ORDER_MAX = 10;
+  const STOCK_GAP_MS = 30 * 60 * 1000;
+  const ORDER_GAP_MS = 2 * 60 * 1000;
+
+  function maskBuyer(email) {
+    const local = String(email || '').split('@')[0] || '';
+    if (!local) return null;
+    return local.slice(0, 2) + '****';
+  }
+
+  try {
+    const [codeRows, orderRows, products, durations] = await Promise.all([
+      supabaseSelect(env, 'product_codes', {
+        select: 'product_id,duration_id,created_at',
+        order: 'created_at.desc',
+        limit: '600',
+      }),
+      supabaseSelect(env, 'orders', {
+        select: 'product_id,product_name,duration_id,duration_label,user_email,created_at',
+        status: 'eq.completed',
+        order: 'created_at.desc',
+        limit: '80',
+      }),
+      supabaseSelect(env, 'products', { select: 'id,name,image_url,archived' }),
+      supabaseSelect(env, 'product_durations', { select: 'id,label' }),
+    ]);
+
+    const productById = new Map((products || []).map((p) => [p.id, p]));
+    const durationLabelById = new Map((durations || []).map((d) => [d.id, d.label]));
+
+    // ---- ເຕີມສະຕ໋ອກ ----
+    const batches = [];
+    const openByKey = new Map(); // key -> batch ທີ່ຍັງຮັບແຖວເພີ່ມໄດ້
+    (codeRows || []).forEach((row) => {
+      const p = productById.get(row.product_id);
+      if (!p || p.archived) return;
+      const t = new Date(row.created_at).getTime();
+      if (Number.isNaN(t)) return;
+      const key = row.product_id + '|' + (row.duration_id || '');
+      const cur = openByKey.get(key);
+      if (cur && cur.oldest - t <= STOCK_GAP_MS) {
+        cur.qty += 1;
+        cur.oldest = t;
+        return;
+      }
+      const batch = {
+        productName: p.name,
+        durationLabel: (row.duration_id && durationLabelById.get(row.duration_id)) || null,
+        image: p.image_url || null,
+        qty: 1,
+        at: row.created_at,
+        oldest: t,
+      };
+      openByKey.set(key, batch);
+      batches.push(batch);
+    });
+    const stock = batches.slice(0, STOCK_MAX).map((b) => ({
+      productName: b.productName,
+      durationLabel: b.durationLabel,
+      image: b.image,
+      qty: b.qty,
+      at: b.at,
+    }));
+
+    // ---- ສັ່ງຊື້ ----
+    const grouped = [];
+    (orderRows || []).forEach((o) => {
+      const t = new Date(o.created_at).getTime();
+      if (Number.isNaN(t)) return;
+      const last = grouped[grouped.length - 1];
+      if (
+        last &&
+        last.user === o.user_email &&
+        last.pid === o.product_id &&
+        (last.did || '') === (o.duration_id || '') &&
+        last.oldest - t <= ORDER_GAP_MS
+      ) {
+        last.qty += 1;
+        last.oldest = t;
+        return;
+      }
+      const p = productById.get(o.product_id);
+      grouped.push({
+        user: o.user_email,
+        pid: o.product_id,
+        did: o.duration_id,
+        productName: o.product_name || (p && p.name) || 'ສິນຄ້າ',
+        durationLabel: o.duration_label || null,
+        image: (p && p.image_url) || null,
+        buyer: maskBuyer(o.user_email),
+        qty: 1,
+        at: o.created_at,
+        oldest: t,
+      });
+    });
+    const orders = grouped.slice(0, ORDER_MAX).map((g) => ({
+      productName: g.productName,
+      durationLabel: g.durationLabel,
+      image: g.image,
+      buyer: g.buyer,
+      qty: g.qty,
+      at: g.at,
+    }));
+
+    return json({ ok: true, stock, orders });
+  } catch (err) {
+    console.error('handleActivityFeed failed:', err);
+    return json({ error: 'ດຶງຂໍ້ມູນເຕີມສະຕ໋ອກ/ສັ່ງຊື້ລ່າສຸດບໍ່ສຳເລັດ' }, 502);
+  }
+}
+
 async function handleRecentPurchases(request, env) {
   if (request.method !== 'GET') return json({ error: 'Method not allowed' }, 405);
   if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
@@ -2263,8 +2480,6 @@ async function handleWeeklyBestSellers(request, env) {
 
   const TOP_N = 6;
   const DAYS = 7;
-  const PAGE = 1000;
-  const MAX_PAGES = 10;
 
   try {
     const since = new Date(Date.now() - DAYS * 24 * 60 * 60 * 1000).toISOString();
@@ -2281,24 +2496,15 @@ async function handleWeeklyBestSellers(request, env) {
 
     // นับยอดขายรายสินค้าในช่วง 7 วัน (แบ่งหน้าทีละ 1000 แถว เหมือน getSoldCountsByProductName)
     const stats = new Map(); // name -> { count, last }
-    for (let page = 0; page < MAX_PAGES; page++) {
-      const rows = await supabaseSelect(env, 'orders', {
-        select: 'product_id,product_name,created_at',
-        status: 'eq.completed',
-        created_at: `gte.${since}`,
-        order: 'created_at.desc',
-        limit: String(PAGE),
-        offset: String(page * PAGE),
-      });
-      (rows || []).forEach((row) => {
-        const key = row.product_id || (row.product_name ? `name:${row.product_name}` : null);
-        if (!key) return;
-        const cur = stats.get(key) || { count: 0, last: row.created_at };
-        cur.count += 1;
-        stats.set(key, cur);
-      });
-      if (!rows || rows.length < PAGE) break;
-    }
+    const soldRows = await supabaseRpc(env, 'dk_sold_counts', { p_since: since });
+    if (!soldRows) throw new Error('dk_sold_counts failed');
+    soldRows.forEach((row) => {
+      const key = row.product_id || (row.product_name ? `name:${row.product_name}` : null);
+      if (!key) return;
+      const cur = stats.get(key) || { count: 0, last: row.last };
+      cur.count += Number(row.n);
+      stats.set(key, cur);
+    });
 
     const settings = (settingsRows && settingsRows[0]) || {};
     const disabledCategoryNames = new Set();
@@ -2389,65 +2595,78 @@ function isHiddenFromLeaderboard(env, userId, email) {
       ผู้ใช้จึงไม่ต้องรอ Supabase/KV เลย (เดิมทุกคนที่โดนแคชหมดต้องรอคำนวณเต็มๆ ~หลายวินาที)
    3) Cache API ของ Cloudflare (ใช้ร่วมกันทุก isolate ใน datacenter เดียวกัน, อายุ 10 วิ) → isolate ใหม่ไม่ต้องคำนวณตั้งแต่ศูนย์
    + รวม request ที่ยิงพร้อมกันให้ใช้การคำนวณเดียว */
-const TOP_FRESH_MS = 8000;
+const TOP_FRESH_MS = 60000;
 const TOP_STALE_MS = 10 * 60 * 1000;
-const TOP_EDGE_KEY = 'https://cache.internal/top-spenders-v1';
-let TOP_SPENDERS_CACHE = { at: 0, items: null, pending: null };
+const TOP_EDGE_KEY = 'https://cache.internal/top-spenders-v2-';
+/* แคชแยกตามช่วง: all = ตลอดกาล, month = ประจำเดือนนี้ (เวลาลาว UTC+7) ; m = เดือนที่คำนวณ กันโชว์อันดับเดือนเก่าหลังขึ้นเดือนใหม่ */
+let TOP_SPENDERS_CACHE = { all: { at: 0, items: null, m: '' }, month: { at: 0, items: null, m: '' } }; // ห้ามเก็บ Promise ข้าม request (Workers: Cannot perform I/O on behalf of a different request)
 let TOP_BACKFILL_BUSY = false;
 
-async function readEdgeTop() {
+/* เดือนปัจจุบันตามเวลาลาว/ไทย (UTC+7) รูปแบบ "YYYY-MM" — ใช้กรองอันดับประจำเดือนและรีเซ็ตทุกวันที่ 1 เวลา 00:00 */
+function laoMonthKey(ms) {
+  const d = new Date((ms == null ? Date.now() : ms) + 7 * 60 * 60 * 1000);
+  return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0');
+}
+// เวลาเริ่มต้นเดือนนี้ (00:00 UTC+7) เป็น ISO UTC — ใช้เป็นตัวกรอง created_at ตอนดึงข้อมูลจาก Supabase
+function laoMonthStartISO() {
+  const d = new Date(Date.now() + 7 * 60 * 60 * 1000);
+  return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1) - 7 * 60 * 60 * 1000).toISOString();
+}
+function topPeriod(v) { return v === 'month' ? 'month' : 'all'; }
+
+async function readEdgeTop(period) {
   try {
-    const r = await caches.default.match(TOP_EDGE_KEY);
+    const r = await caches.default.match(TOP_EDGE_KEY + period);
     if (!r) return null;
-    const items = await r.json();
-    return Array.isArray(items) ? items : null;
+    const o = await r.json();
+    return o && Array.isArray(o.items) ? o : null;
   } catch { return null; }
 }
-async function writeEdgeTop(items) {
+async function writeEdgeTop(period, items, m) {
   try {
-    await caches.default.put(TOP_EDGE_KEY, new Response(JSON.stringify(items), {
+    await caches.default.put(TOP_EDGE_KEY + period, new Response(JSON.stringify({ m, items }), {
       headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=10' },
     }));
   } catch { /* ข้าม */ }
 }
 
-function refreshTopSpenders(env, ctx) {
-  if (TOP_SPENDERS_CACHE.pending) return TOP_SPENDERS_CACHE.pending;
-  const p = computeTopSpenders(env, ctx).then(async (items) => {
-    TOP_SPENDERS_CACHE = { at: Date.now(), items, pending: null };
-    await writeEdgeTop(items);
-    return items;
-  }, (err) => {
-    TOP_SPENDERS_CACHE.pending = null;
-    throw err;
-  });
-  TOP_SPENDERS_CACHE.pending = p;
-  return p;
+let TOP_REFRESH_STARTED = { all: 0, month: 0 }; // เวลาเริ่มรีเฟรชล่าสุดของแต่ละช่วง (ตัวเลข ไม่ใช่ Promise) กันยิงคำนวณซ้ำถี่ๆ
+async function refreshTopSpenders(env, ctx, period) {
+  TOP_REFRESH_STARTED[period] = Date.now();
+  const m = laoMonthKey();
+  const items = await computeTopSpenders(env, ctx, period);
+  TOP_SPENDERS_CACHE[period] = { at: Date.now(), items, m };
+  await writeEdgeTop(period, items, m);
+  return items;
 }
 
-async function getTopSpenders(env, ctx) {
-  const c = TOP_SPENDERS_CACHE;
+async function getTopSpenders(env, ctx, period) {
+  const c = TOP_SPENDERS_CACHE[period];
+  const mNow = laoMonthKey();
+  // อันดับประจำเดือน: ถ้าแคชเป็นของเดือนก่อน (ขึ้นเดือนใหม่แล้ว) ห้ามใช้
+  const monthOk = period !== 'month' || c.m === mNow;
   const age = Date.now() - c.at;
-  if (c.items && age < TOP_FRESH_MS) return c.items;
-  if (c.items && age < TOP_STALE_MS) {
+  if (c.items && monthOk && age < TOP_FRESH_MS) return c.items;
+  if (c.items && monthOk && age < TOP_STALE_MS) {
     // ตอบข้อมูลเก่าทันที แล้วรีเฟรชเบื้องหลัง
-    const bg = refreshTopSpenders(env, ctx).catch((e) => console.error('top-spenders refresh failed:', e));
-    if (ctx && ctx.waitUntil) ctx.waitUntil(bg);
+    if (Date.now() - TOP_REFRESH_STARTED[period] > TOP_FRESH_MS) {
+      const bg = refreshTopSpenders(env, ctx, period).catch((e) => console.error('top-spenders refresh failed:', e));
+      if (ctx && ctx.waitUntil) ctx.waitUntil(bg);
+    }
     return c.items;
   }
-  if (c.pending) return c.pending;
   // isolate ใหม่/แคชหมดนานแล้ว: ลองอ่านจากแคชกลางของ datacenter ก่อน
-  const edge = await readEdgeTop();
-  if (edge) {
-    TOP_SPENDERS_CACHE = { at: Date.now(), items: edge, pending: null };
-    return edge;
+  const edge = await readEdgeTop(period);
+  if (edge && (period !== 'month' || edge.m === mNow)) {
+    TOP_SPENDERS_CACHE[period] = { at: Date.now(), items: edge.items, m: edge.m || mNow };
+    return edge.items;
   }
-  return refreshTopSpenders(env, ctx);
+  return refreshTopSpenders(env, ctx, period);
 }
 
 // hash สั้น ๆ ไว้เทียบว่าอันดับเปลี่ยนไหม (ไม่ใช่เรื่องความปลอดภัย)
-function topSpendersVersion(items) {
-  const str = items.map((i) => `${i.key}|${i.name}|${i.amount}|${i.avatar || ''}`).join(';');
+function topSpendersVersion(items, period) {
+  const str = period + '#' + items.map((i) => `${i.key}|${i.name}|${i.amount}|${i.count || 0}|${i.avatar || ''}`).join(';');
   let h = 5381;
   for (let i = 0; i < str.length; i++) h = ((h * 33) ^ str.charCodeAt(i)) >>> 0;
   return h.toString(16) + '-' + items.length;
@@ -2455,26 +2674,14 @@ function topSpendersVersion(items) {
 
 /* ดึง topup_requests ที่ approved "ทั้งหมด" แบบแบ่งหน้า — PostgREST/Supabase ตัดผลลัพธ์ที่ max-rows (ปกติ 1000 แถว)
    แม้ส่ง limit มากกว่านั้น ถ้าไม่แบ่งหน้า ยอดรวมจะผิดเมื่อมีรายการเกิน 1000 ; เรียงตาม id เพื่อให้แบ่งหน้าไม่ซ้ำ/ไม่ตกหล่น */
-async function fetchAllApprovedTopups(env) {
-  const PAGE = 1000, MAX_PAGES = 200;
-  const all = [];
-  for (let page = 0; page < MAX_PAGES; page++) {
-    const rows = await supabaseSelect(env, 'topup_requests', {
-      select: 'id,user_id,user_email,amount,created_at',
-      status: 'eq.approved',
-      amount: 'gt.0',
-      order: 'id.asc',
-      limit: String(PAGE),
-      offset: String(page * PAGE),
-    }, { timeoutMs: 8000 });
-    if (!rows || !rows.length) break;
-    for (const r of rows) all.push(r);
-    if (rows.length < PAGE) break;
-  }
-  return all;
+async function fetchApprovedTopupTotals(env, sinceISO) {
+  const rows = await supabaseRpc(env, 'dk_topup_totals', { p_since: sinceISO || null });
+  if (!rows) throw new Error('dk_topup_totals failed');
+  return rows;
 }
 
-async function computeTopSpenders(env, ctx) {
+async function computeTopSpenders(env, ctx, period) {
+  period = topPeriod(period);
   function maskName(email) {
     const local = String(email || '').split('@')[0] || '';
     if (!local) return '???***';
@@ -2488,25 +2695,15 @@ async function computeTopSpenders(env, ctx) {
     return `${p(d.getUTCDate())}/${p(d.getUTCMonth() + 1)}/${d.getUTCFullYear()}`;
   }
 
-  const rows = await fetchAllApprovedTopups(env);
-
-  // รอบแรก: หา "คน" ที่ถูกซ่อน (ทุกแถวของคนนั้นต้องหายหมด แม้บางแถวไม่มีอีเมล)
-  const hidden = new Set();
-  for (const r of rows) {
-    if (isHiddenFromLeaderboard(env, r.user_id, r.user_email)) hidden.add(r.user_id || r.user_email);
-  }
-
+  // ฐานข้อมูลรวมยอดรายคนมาให้แล้ว (กรองเดือนด้วย p_since)
+  const rows = await fetchApprovedTopupTotals(env, period === 'month' ? laoMonthStartISO() : null);
   const byUser = new Map();
   for (const r of rows) {
-    const key = r.user_id || r.user_email;
-    const amt = Number(r.amount) || 0;
-    if (!key || amt <= 0) continue;
-    if (hidden.has(key)) continue;
-    const cur = byUser.get(key) || { email: r.user_email, total: 0, first: r.created_at };
-    cur.total += amt;
-    if (!cur.email && r.user_email) cur.email = r.user_email;
-    if (r.created_at && (!cur.first || r.created_at < cur.first)) cur.first = r.created_at;
-    byUser.set(key, cur);
+    const emails = r.emails || [];
+    const key = r.user_id || emails[0];
+    if (!key) continue;
+    if (isHiddenFromLeaderboard(env, r.user_id, null) || emails.some((e) => isHiddenFromLeaderboard(env, r.user_id, e))) continue;
+    byUser.set(key, { email: emails[0], total: Number(r.total) || 0, count: Number(r.n) || 0, first: r.first });
   }
 
   // ยอดเท่ากัน: คนที่เติมครั้งแรกก่อนอยู่เหนือกว่า ; ยังเท่าอีก → เรียงตาม key เพื่อให้ลำดับนิ่ง ไม่สลับไปมาระหว่างการโพล
@@ -2571,6 +2768,7 @@ async function computeTopSpenders(env, ctx) {
     key: keys[i],
     name: maskName(u.email),
     amount: u.total,
+    count: u.count,
     joined: fmtDate(u.first),
     avatar: stored[i].avatar,
   }));
@@ -2586,13 +2784,14 @@ async function handleTopSpenders(request, env, ctx) {
     'cache-control': 'no-store',
   };
   try {
-    const items = await getTopSpenders(env, ctx);
-    const version = topSpendersVersion(items);
+    const period = topPeriod(new URL(request.url).searchParams.get('period'));
+    const items = await getTopSpenders(env, ctx, period);
+    const version = topSpendersVersion(items, period);
     const known = new URL(request.url).searchParams.get('v');
     if (known && known === version) {
-      return new Response(JSON.stringify({ ok: true, version, unchanged: true }), { status: 200, headers });
+      return new Response(JSON.stringify({ ok: true, version, period, unchanged: true }), { status: 200, headers });
     }
-    return new Response(JSON.stringify({ ok: true, version, items }), { status: 200, headers });
+    return new Response(JSON.stringify({ ok: true, version, period, items }), { status: 200, headers });
   } catch (err) {
     console.error('handleTopSpenders failed:', err);
     return json({ error: 'ດຶງອັນດັບຍອດເຕີມບໍ່ສຳເລັດ' }, 502);
@@ -2756,12 +2955,167 @@ async function handleAdminCustomers(request, env, url) {
   }
 }
 
+/* ---------- หน้า \"จัดการสมาชิก\" V2 (shop-members.html) — เฉพาะแอดมิน ----------
+   GET  /api/admin/members?q=   -> รายชื่อ + สถิติ + วันที่สมัคร
+   POST /api/admin/members      { action:'create', username, email, password, balance }
+                                { action:'update', user_id, username, password, balance }
+   ลบผู้ใช้ใช้ /api/admin/customers/delete เดิม */
+async function handleAdminMembers(request, env, url) {
+  const admin = await getSessionUser(request, env);
+  if (!admin || !admin.isAdmin) return json({ error: 'ບໍ່ມີສິດເຂົ້າເຖິງ — ຕ້ອງລ໋ອກອິນເປັນແອດມິນກ່ອນ' }, 403);
+  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) return json({ error: 'Worker ຍັງບໍ່ໄດ້ຕັ້ງຄ່າ SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY' }, 500);
+  const adminName = String(admin.email || admin.username || admin.id || 'admin');
+  const authHdr = { 'Content-Type': 'application/json', apikey: env.SUPABASE_SERVICE_ROLE_KEY, Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}` };
+  const setBalance = async (uid, email, target) => {
+    const w = await sbRaw(env, 'GET', `wallets?select=balance&user_id=eq.${encodeURIComponent(uid)}&limit=1`);
+    const cur = w.ok && Array.isArray(w.data) && w.data[0] ? Number(w.data[0].balance) || 0 : 0;
+    const delta = target - cur;
+    if (!delta) return true;
+    const r = await sbRaw(env, 'POST', 'rpc/admin_adjust_balance', { p_user_id: uid, p_delta: delta, p_reason: 'ແກ້ໄຂຈາກໜ້າຈັດການສະມາຊິກ', p_admin: adminName, p_email: email || null });
+    return r.ok;
+  };
+  try {
+    if (request.method === 'GET') {
+      const q = (url.searchParams.get('q') || '').trim().slice(0, 100);
+      const [r, wl, au] = await Promise.all([
+        sbRaw(env, 'POST', 'rpc/admin_customers', { p_q: q || null, p_limit: 200, p_offset: 0 }),
+        supabaseSelect(env, 'wallets', { select: 'balance', limit: '10000' }, { timeoutMs: 8000 }).catch(() => []),
+        fetch(`${env.SUPABASE_URL.replace(/\/$/, '')}/auth/v1/admin/users?per_page=1000`, { headers: authHdr, signal: AbortSignal.timeout(8000) }).then((x) => x.json()).catch(() => null),
+      ]);
+      if (!r.ok) { console.error('members list failed', r.status, r.text); return json({ error: 'ດຶງລາຍຊື່ບໍ່ສຳເລັດ' }, 502); }
+      const created = {};
+      for (const u of (au && au.users) || []) created[u.id] = { at: u.created_at, email: u.email };
+      const rows = Array.isArray(r.data) ? r.data : [];
+      const items = rows.map((x) => ({
+        user_id: x.user_id, username: x.username, email: x.email || (created[x.user_id] && created[x.user_id].email) || null,
+        balance: Number(x.balance) || 0, total_topup: Number(x.total_topup) || 0,
+        created_at: created[x.user_id] ? created[x.user_id].at : null,
+        is_admin: !!(x.email && ADMIN_EMAILS.includes(String(x.email).toLowerCase())),
+      }));
+      return json({
+        ok: true, items,
+        stats: {
+          total: rows.length ? Number(rows[0].total_count) : 0,
+          admins: items.filter((i) => i.is_admin).length,
+          balance: (wl || []).reduce((a, b) => a + (Number(b.balance) || 0), 0),
+        },
+      });
+    }
+    if (request.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
+    let body = {};
+    try { body = await request.json(); } catch { return json({ error: 'ຂໍ້ມູນທີ່ສົ່ງມາບໍ່ຖືກຕ້ອງ' }, 400); }
+    const username = String(body.username || '').trim();
+    const password = String(body.password || '');
+    const email = String(body.email || '').trim().toLowerCase();
+    const hasBal = body.balance !== undefined && body.balance !== null && body.balance !== '';
+    const balance = hasBal ? Number(body.balance) : null;
+    if (hasBal && (!Number.isFinite(balance) || balance < 0 || balance > 1e12)) return json({ error: 'ຍອດເງິນບໍ່ຖືກຕ້ອງ' }, 400);
+    if (!/^[A-Za-z0-9._-]{3,24}$/.test(username) && (body.action === 'create' || username)) return json({ error: 'Username must be 3-24 characters: English letters, numbers, . _ - only' }, 400);
+
+    if (body.action === 'create') {
+      if (email && (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || isPlaceholderEmail(email))) return json({ error: 'ອີເມວບໍ່ຖືກຕ້ອງ' }, 400);
+      if (password.length < 4) return json({ error: 'ລະຫັດຜ່ານຕ້ອງມີຢ່າງໜ້ອຍ 4 ໂຕ' }, 400);
+      if (RESERVED_USERNAMES.has(username.toLowerCase())) return json({ error: 'ຊື່ຜູ້ໃຊ້ນີ້ຖືກຈອງໄວ້' }, 400);
+      if (await isUsernameTaken(env, username)) return json({ error: 'ຊື່ຜູ້ໃຊ້ນີ້ມີຄົນໃຊ້ແລ້ວ' }, 400);
+      const cr = await fetch(`${env.SUPABASE_URL.replace(/\/$/, '')}/auth/v1/admin/users`, {
+        method: 'POST', headers: authHdr, signal: AbortSignal.timeout(10000),
+        body: JSON.stringify({ email: email || (username.toLowerCase() + PLACEHOLDER_EMAIL_DOMAIN), password, email_confirm: true, user_metadata: { username } }),
+      });
+      const cd = await cr.json().catch(() => ({}));
+      if (!cr.ok) {
+        const msg = (cd && (cd.msg || cd.message || cd.error_description)) || '';
+        if (cd.error_code === 'email_exists' || /already/i.test(msg)) return json({ error: 'ອີເມວນີ້ຖືກໃຊ້ແລ້ວ' }, 400);
+        if (cd.error_code === 'weak_password') return json({ error: 'ລະຫັດຜ່ານບໍ່ປອດໄພພໍ (ຢ່າງໜ້ອຍ 6 ໂຕ)' }, 400);
+        console.error('members create failed', cr.status, JSON.stringify(cd));
+        return json({ error: 'ເພີ່ມຜູ້ໃຊ້ບໍ່ສຳເລັດ' + (msg ? ': ' + msg : '') }, 502);
+      }
+      await supabaseUpsert(env, 'user_profiles', 'user_id', { user_id: String(cd.id), username, updated_at: new Date().toISOString() });
+      if (balance) await setBalance(String(cd.id), cd.email, balance);
+      return json({ ok: true, user_id: cd.id });
+    }
+
+    if (body.action === 'update') {
+      const uid = String(body.user_id || '');
+      if (!CUSTOMER_ID_RE.test(uid)) return json({ error: 'user_id ບໍ່ຖືກຕ້ອງ' }, 400);
+      if (username) {
+        const cur = await sbRaw(env, 'GET', `user_profiles?select=username&user_id=eq.${encodeURIComponent(uid)}&limit=1`);
+        const old = cur.ok && Array.isArray(cur.data) && cur.data[0] ? cur.data[0].username : null;
+        if (old !== username) {
+          if (RESERVED_USERNAMES.has(username.toLowerCase())) return json({ error: 'ຊື່ຜູ້ໃຊ້ນີ້ຖືກຈອງໄວ້' }, 400);
+          if (await isUsernameTaken(env, username)) return json({ error: 'ຊື່ຜູ້ໃຊ້ນີ້ມີຄົນໃຊ້ແລ້ວ' }, 400);
+          await supabaseUpsert(env, 'user_profiles', 'user_id', { user_id: uid, username, updated_at: new Date().toISOString() });
+        }
+      }
+      if (password) {
+        if (password.length < 4) return json({ error: 'ລະຫັດຜ່ານຕ້ອງມີຢ່າງໜ້ອຍ 4 ໂຕ' }, 400);
+        const pr = await fetch(`${env.SUPABASE_URL.replace(/\/$/, '')}/auth/v1/admin/users/${encodeURIComponent(uid)}`, {
+          method: 'PUT', headers: authHdr, body: JSON.stringify({ password }), signal: AbortSignal.timeout(10000),
+        });
+        if (!pr.ok) return json({ error: 'ປ່ຽນລະຫັດຜ່ານບໍ່ໄດ້ (ບັນຊີນີ້ອາດລ໋ອກອິນດ້ວຍ Discord/Google)' }, 400);
+      }
+      if (balance !== null && !(await setBalance(uid, body.email || null, balance))) return json({ error: 'ປັບຍອດເງິນບໍ່ສຳເລັດ' }, 502);
+      return json({ ok: true });
+    }
+    return json({ error: 'Not found' }, 404);
+  } catch (err) {
+    console.error('handleAdminMembers failed:', err);
+    return json({ error: 'ເກີດຂໍ້ຜິດພາດ, ລອງໃໝ່ອີກຄັ້ງ' }, 502);
+  }
+}
+
 /* ---------- 7) POST /api/topup/create ----------
    ลูกค้ากดสร้างรายการเติมเงิน (ยังไม่มีสลิป) — ก่อนหน้านี้ path นี้ไม่มีอยู่จริงเลย
    (fetch ไปแล้วโดน env.ASSETS ตอบ 404 กลับมา) topup.js เลยเงียบๆ fallback ไปสร้าง
    topupId ปลอมฝั่ง browser เอง ไม่มีอะไรถูกบันทึกจริง — ตอนนี้เช็ค login จริง + คืน
    topupId จริงให้ (แถวจริงใน topup_requests จะถูกสร้างตอน /api/topup/confirm พร้อม
    สลิปเลย ไม่ใช่ตอนนี้ เพราะขั้นนี้ยังไม่มีสลิปให้แอดมินตรวจ) */
+/* ---------- ລິ້ງຄລິບສອນເຕີມເງິນ  /api/topup-links ----------
+   GET  (ທຸກຄົນ)  -> { links: [{ label, url }] }  ສະແດງໃນໜ້າ topup.html
+   POST (ແອດມິນ)  -> body { links: [{ label, url }] } ບັນທຶກທັບທັງຊຸດ
+   ເກັບໃນ KV (SESSIONS) key 'topup:links' — ບໍ່ຕ້ອງສ້າງຕາຕະລາງ/ຄໍລໍາໃໝ່ໃນ Supabase */
+const TOPUP_LINKS_KEY = 'topup:links';
+const TOPUP_REFS_KEY = 'topup:refs'; // { "1": true, ... } ຊ່ອງທີ່ເປີດໃຫ້ໃສ່ເລກອ້າງອີງ
+async function handleTopupLinks(request, env) {
+  if (request.method === 'GET') {
+    let links = [];
+    let refs = {};
+    try {
+      const raw = await env.SESSIONS.get(TOPUP_LINKS_KEY);
+      if (raw) links = JSON.parse(raw);
+    } catch { links = []; }
+    try {
+      const rawRefs = await env.SESSIONS.get(TOPUP_REFS_KEY);
+      if (rawRefs) refs = JSON.parse(rawRefs);
+    } catch { refs = {}; }
+    return json({ links: Array.isArray(links) ? links : [], refs: refs && typeof refs === 'object' ? refs : {} });
+  }
+  if (request.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
+  const admin = await getSessionUser(request, env);
+  if (!admin || !admin.isAdmin) return json({ error: 'ບໍ່ມີສິດເຂົ້າເຖິງ — ຕ້ອງລ໋ອກອິນເປັນແອດມິນກ່ອນ' }, 403);
+  let body = {};
+  try { body = await request.json(); } catch { /* ตรวจด้านล่าง */ }
+  if (!body || !Array.isArray(body.links)) return json({ error: 'ຂໍ້ມູນບໍ່ຖືກຕ້ອງ' }, 400);
+  // ຄລິບສອນຕໍ່ຊ່ອງ: ch = 1..4 (ຊ່ອງລະ 1 ຄລິບ)
+  const byCh = {};
+  for (const it of body.links) {
+    const ch = Number(it && it.ch);
+    if (!(ch >= 1 && ch <= 4)) continue;
+    const label = String((it && it.label) || '').trim().slice(0, 120);
+    const u = String((it && it.url) || '').trim().slice(0, 1000);
+    if (!label || !u) continue;
+    if (!/^https?:\/\//i.test(u)) return json({ error: 'URL ຕ້ອງຂຶ້ນຕົ້ນດ້ວຍ http:// ຫຼື https://' }, 400);
+    byCh[ch] = { ch, label, url: u };
+  }
+  const links = Object.keys(byCh).sort().map((k) => byCh[k]);
+  await env.SESSIONS.put(TOPUP_LINKS_KEY, JSON.stringify(links));
+  const refs = {};
+  if (body.refs && typeof body.refs === 'object') {
+    for (const n of ['1', '2', '3', '4']) refs[n] = body.refs[n] === true;
+    await env.SESSIONS.put(TOPUP_REFS_KEY, JSON.stringify(refs));
+  }
+  return json({ ok: true, links, refs });
+}
+
 async function handleTopupCreate(request, env) {
   if (request.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
 
@@ -2810,15 +3164,27 @@ async function handleTopupConfirm(request, env) {
     return json({ error: 'ອ່ານຟອມທີ່ສົ່ງມາບໍ່ສຳເລັດ' }, 400);
   }
 
-  const amount = Number(form.get('amount')) || 0;
+  const amount = Math.round(Number(form.get('amount')) || 0); // ເງິນກີບເປັນຈຳນວນເຕັມ (ກັນ 1000.4 ທີ່ບັນທຶກກັບທີ່ກວດບໍ່ຕົງກັນ)
   const bank = form.get('bank') != null ? String(form.get('bank')) : null;
   const slip = form.get('slip');
-  const wantAuto = String(form.get('mode') || '') === 'auto';
+  let wantAuto = String(form.get('mode') || '') === 'auto';
+  // ເຊີບເວີເຊື່ອສະວິດໃນແອດມິນ (ຕັ້ງຄ່າຮ້ານ > QR ໂອນເງິນ) ບໍ່ເຊື່ອ browser: ຖ້າຊ່ອງນັ້ນປິດການກວດສະລິບອັດຕະໂນມັດ ກໍສົ່ງໃຫ້ແອດມິນກວດ
+  if (wantAuto) {
+    try {
+      const bn = ['1', '2', '3', '4'].includes(bank) ? bank : '1';
+      const rows = await supabaseSelect(env, 'site_settings', { select: `qr_auto_${bn}`, id: 'eq.1', limit: '1' });
+      const v = rows && rows[0] ? rows[0][`qr_auto_${bn}`] : null;
+      if (v !== true) wantAuto = false; // ເປີດອັດຕະໂນມັດສະເພາະເມື່ອແອດມິນກົດເປີດໃຊ້ງານເທົ່ານັ້ນ
+    } catch (e) { console.error('read qr_auto failed', e); wantAuto = false; }
+  }
   const qrText = String(form.get('qr') || '').slice(0, 2000);
   const refText = String(form.get('ref') || '').slice(0, 60);
 
   if (amount < 1000) {
     return json({ error: 'ຈຳນວນເງິນຕ້ອງບໍ່ຕ່ຳກວ່າ 1,000 ກີບ' }, 400);
+  }
+  if (amount > 100000000) {
+    return json({ error: 'ຈຳນວນເງິນສູງເກີນໄປ' }, 400);
   }
   if (!(slip instanceof File) || slip.size === 0) {
     return json({ error: 'ກະລຸນາອັບໂຫຼດຮູບສະລິບກ່ອນ' }, 400);
@@ -2836,6 +3202,7 @@ async function handleTopupConfirm(request, env) {
     return json({ error: 'ໄຟລ໌ຮູບໃຫຍ່ເກີນໄປ (ຈຳກັດ 8MB)' }, 400);
   }
 
+  let slipUrl = null;
   try {
     const SAFE_EXT_BY_TYPE = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif' };
     const extMatch = /\.([a-zA-Z0-9]{1,8})$/.exec(slip.name || '');
@@ -2844,21 +3211,38 @@ async function handleTopupConfirm(request, env) {
       || (rawExt && /^(jpg|jpeg|png|webp|gif)$/.test(rawExt) ? rawExt : 'jpg');
     const objectPath = `${user.id}/${Date.now()}-${crypto.randomUUID()}.${ext}`;
 
-    const slipUrl = await uploadToSupabaseStorage(env, 'topup-slips', objectPath, slip);
+    slipUrl = await uploadToSupabaseStorage(env, 'topup-slips', objectPath, slip);
 
     // ໝາຍເຫດ: ບໍ່ໃສ່ຄໍລໍາ "bank" ໃນນີ້ ເພາະຕາຕະລາງ topup_requests ທີ່ໃຊ້ຢູ່ (ອ້າງອີງ
     // ຈາກ admin.js) ບໍ່ໄດ້ອ່ານ/ໂຊວ໌ຄ່ານີ້ຢູ່ແລ້ວ — ຖ້າ column ບໍ່ມີໃນ Supabase ຈິງ ການ
     // insert ຈະ error ທັງແຖວ. ຖ້າຢາກເກັບ bank ໄວ້ນຳ ໃຫ້ເພີ່ມຄໍລໍານີ້ໃນ Supabase ກ່ອນ
     // ແລ້ວຄ່ອຍໃສ່ "bank" ກັບຄືນເຂົ້າ object ດ້ານລຸ່ມນີ້
     // ---- ໂໝດອັດຕະໂນມັດ: ກວດສະລິບດ້ວຍ API ແລ້ວເຕີມເງິນເອງ (ຖ້າກວດບໍ່ໄດ້ -> ຕົກໄປໃຫ້ແອດມິນກວດຄືເກົ່າ) ----
+    let fallbackReason = null, fallbackDebug = '';
     if (wantAuto) {
       const auto = await handleAutoSlipTopup(env, { user, amount, slip, slipUrl, qr: qrText, ref: refText });
-      if (auto.response) return auto.response;
+      if (auto.response) {
+        let em = ''; try { const j = await auto.response.clone().json(); em = (j && j.error) || ''; } catch { /* ข้าม */ }
+        await whNotifyTopupFail(env, { user: user.email || user.id, amount, reason: em || 'ສະລິບບໍ່ຜ່ານ', ref: refText, detail: 'HTTP ' + auto.response.status + (em ? ' · ' + em : '') });
+        await deleteTopupSlip(env, slipUrl); return auto.response;
+      } // สลิปไม่ผ่าน/ซ้ำ -> ไม่มีแถวให้เก็บ ลบไฟล์ทิ้ง
       if (auto.rows) {
-        await sendTopupToDiscord(env, { id: auto.rows[0] && auto.rows[0].id, amount, user, slipUrl });
+        // ອັດຕະໂນມັດເຕີມສຳເລັດແລ້ວ (approved) -> ບໍ່ຕ້ອງສົ່ງການແຈ້ງເຕືອນ "ໃຫ້ແອດມິນກົດຢືນຢັນ" ອີກ (ມີ embed ແຈ້ງຜົນອັດຕະໂນມັດສົ່ງແລ້ວ)
+        // ຖ້າຍັງ pending (ຍອດບໍ່ຕົງ/ສະລິບເກົ່າ/ເຕີມບໍ່ສຳເລັດ) ຍັງຕ້ອງສົ່ງໃຫ້ແອດມິນກົດຢືນຢັນຄືເດີມ
+        if (auto.status !== 'approved') {
+          await sendTopupToDiscord(env, { id: auto.rows[0] && auto.rows[0].id, amount, user, slipUrl, slip });
+        }
         return json({ ok: true, id: auto.rows[0] && auto.rows[0].id, auto: true, status: auto.status, note: auto.note || null });
       }
-      // auto.fallback -> ໄປ insert ແບບ pending ປົກກະຕິລຸ່ມນີ້
+      // auto.fallback -> ໄປ insert ແບບ pending ປົກກະຕິລຸ່ມນີ້ (ບັນທຶກເຫດຜົນໄວ້ ເພື່ອຮູ້ວ່າເປັນຫຍັງບໍ່ຜ່ານອັດຕະໂນມັດ)
+      fallbackReason = auto.reason || 'unknown';
+      fallbackDebug = auto.debug || '';
+      console.error('auto slip fallback:', fallbackReason);
+      try {
+        await sendDiscordAlert(env, { title: '⚠️ ເຕີມເງິນອັດຕະໂນມັດບໍ່ໄດ້ — ສົ່ງໃຫ້ແອດມິນ', color: 0xf1c40f,
+          fields: [{ name: 'ເຫດຜົນ', value: String(fallbackReason).slice(0, 200), inline: false }, { name: 'ລູກຄ້າ', value: user.email || '-', inline: true }] });
+      } catch { /* ຂ້າມ */ }
+      await whNotifyTopupFail(env, { user: user.email || user.id, amount, reason: whTopupReasonLao(fallbackReason), ref: refText, handed: true, detail: String(fallbackReason).slice(0, 200) });
     }
 
     const rows = await supabaseInsert(env, 'topup_requests', {
@@ -2867,6 +3251,8 @@ async function handleTopupConfirm(request, env) {
       amount,
       slip_url: slipUrl,
       status: 'pending',
+      // ບັນທຶກເຫດຜົນທີ່ຕົກມາໃຫ້ແອດມິນກວດ (ໃຊ້ວິເຄາະບັນຫາ; ຄໍລຳ auto_debug ຕ້ອງມີໃນຕາຕະລາງ)
+      auto_debug: wantAuto ? (String(fallbackReason || 'no reason') + (fallbackDebug ? ' | ' + fallbackDebug : '')).slice(0, 900) : 'mode=' + (String(form.get('mode') || '') || 'none') + ' (not auto)',
     });
 
     // ---- แจ้งเตือนเข้า Discord: มีคนส่งสลิปเติมเงินเข้ามา รอแอดมินตรวจสอบ ----
@@ -2875,11 +3261,13 @@ async function handleTopupConfirm(request, env) {
       amount,
       user,
       slipUrl,
+      slip,
     });
 
-    return json({ ok: true, id: (rows && rows[0] && rows[0].id) || null });
+    return json({ ok: true, id: (rows && rows[0] && rows[0].id) || null, note: fallbackReason ? 'ກວດອັດຕະໂນມັດບໍ່ໄດ້ — ສົ່ງໃຫ້ແອດມິນກວດ [' + fallbackReason.slice(0, 60) + ']' : null });
   } catch (err) {
     console.error('handleTopupConfirm failed:', err);
+    await deleteTopupSlip(env, slipUrl); // บันทึกไม่สำเร็จ -> ไม่ทิ้งไฟล์ค้างใน Storage
     return json({ error: 'ບັນທຶກລາຍການເຕີມເງິນບໍ່ສຳເລັດ, ລອງໃໝ່ພາຍຫຼັງ' }, 502);
   }
 }
@@ -2894,32 +3282,73 @@ async function callSlipApi(env, { qr, ref }, expectAmount) {
   const body = { expect_amount: expectAmount };
   if (qr) body.qr = qr; else body.ref = ref;
   // ບໍ່ສົ່ງ expect_account: ສະລິບ BCEL ເຊື່ອງເລກບັນຊີ ເຫັນພຽງ 3 ຕົວທ້າຍ (xxxxx907) ຈຶ່ງທຽບ 4 ຕົວບໍ່ໄດ້ -> ກວດເອງດ້ານລຸ່ມ
-  const res = await fetch('https://api.topup.com.la/v1/slip/check', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'X-Api-Key': env.TOPUP_API_KEY },
-    body: JSON.stringify(body),
-    signal: AbortSignal.timeout(25000), // ตามเอกสาร: timeout 25 วินาที
-  });
-  const j = await res.json().catch(() => null);
-  return { status: res.status, json: j };
+  const doCall = async () => {
+    const res = await fetch('https://api.topup.com.la/v1/slip/check', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Api-Key': env.TOPUP_API_KEY },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(25000), // ตามเอกสาร: timeout 25 วินาที
+    });
+    const j = await res.json().catch(() => null);
+    return { status: res.status, json: j };
+  };
+  let r = await doCall();
+  // 503 SLIP_UNAVAILABLE = ระบบตรวจสลิปของผู้ให้บริการล่มชั่วคราว "ไม่คิดเงิน" (ตามข้อความของ API) -> ลองใหม่ 2 ครั้งสั้นๆ
+  // ก่อนจะส่งให้แอดมินกวดเอง (เดิมล้มเลยทันที ทำให้ลูกค้าที่โชคร้ายเจอช่วงล่มวูบเดียวต้องรอแอดมินทั้งที่สลิปปกติ)
+  // ลองซ้ำเฉพาะกรณีที่ API ตอบมาชัดว่าไม่คิดเงิน (ไม่ลองซ้ำเมื่อ timeout/exception เพราะอาจถูกหักเงินไปแล้ว)
+  for (const waitMs of [1500, 3000]) {
+    if (!(r.status === 503 || (r.json && r.json.code === 'SLIP_UNAVAILABLE'))) break;
+    console.error('slip api 503, retry in', waitMs, 'ms');
+    await new Promise((resolve) => setTimeout(resolve, waitMs));
+    r = await doCall();
+  }
+  return r;
 }
 
-// "21/11/2026 10:15:32" (ເວລາລາວ UTC+7) -> ms
+// ອ່ານເວລາໃນສະລິບໄດ້ຫຼາຍຮູບແບບ (ເວລາລາວ UTC+7 ຖ້າບໍ່ບອກ timezone): "21/11/2026 22:19:34", "21/11/2026 22:19",
+// "2026-11-21 22:19:34", "2026-11-21T22:19:34+07:00", ຕົວເລກ epoch (ວິນາທີ/ມິນລິວິນາທີ) -> ms ຫຼື null ຖ້າອ່ານບໍ່ໄດ້
 function parseSlipTime(t) {
-  const m = /^(\d{2})\/(\d{2})\/(\d{4}) (\d{2}):(\d{2}):(\d{2})$/.exec(String(t || ''));
-  if (!m) return null;
-  const ms = Date.parse(`${m[3]}-${m[2]}-${m[1]}T${m[4]}:${m[5]}:${m[6]}+07:00`);
+  if (t === null || t === undefined || t === '') return null;
+  if (typeof t === 'number' || /^\d{10,13}$/.test(String(t).trim())) {
+    const n = Number(t);
+    return Number.isFinite(n) ? (n < 1e12 ? n * 1000 : n) : null;
+  }
+  const str = String(t).trim();
+  let m = /^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})[ T,]+(\d{1,2}):(\d{2})(?::(\d{2}))?/.exec(str);
+  let iso = null;
+  if (m) {
+    const p = (x) => String(x).padStart(2, '0');
+    iso = `${m[3]}-${p(m[2])}-${p(m[1])}T${p(m[4])}:${m[5]}:${m[6] || '00'}+07:00`;
+  } else {
+    m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?(?:\.\d+)?\s*(Z|[+-]\d{2}:?\d{2})?$/.exec(str);
+    if (m) {
+      let tz = m[7] || '+07:00';
+      if (/^[+-]\d{4}$/.test(tz)) tz = tz.slice(0, 3) + ':' + tz.slice(3);
+      iso = `${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:${m[6] || '00'}${tz}`;
+    }
+  }
+  if (!iso) return null;
+  const ms = Date.parse(iso);
   return Number.isFinite(ms) ? ms : null;
 }
 
 /* ຄືນ {response} = ຕອບ error ທັນທີ | {rows,status,note} = ບັນທຶກແລ້ວ | {fallback:true} = ໃຫ້ແອດມິນກວດ */
 async function handleAutoSlipTopup(env, { user, amount, slip, slipUrl, qr, ref }) {
-  if (!env.TOPUP_API_KEY) return { fallback: true };
-  if (!qr && !(ref && /^[A-Za-z0-9 ]{6,40}$/.test(ref))) return { fallback: true }; // ອ່ານ QR ບໍ່ໄດ້ ແລະ ບໍ່ມີເລກອ້າງອີງ
+  if (!env.TOPUP_API_KEY) return { fallback: true, reason: 'no TOPUP_API_KEY' };
+  // ເລກອ້າງອີງ: ຕົວເລກ ຫຼື ຕົວອັກສອນ+ຕົວເລກ (ເຊັ່ນ 202611221740117 ຫຼື Ticket BFTQ1B9FGXRV) — ຕັດຊ່ອງວ່າງ/ຂີດອອກກ່ອນກວດ
+  if (ref) ref = String(ref).replace(/[\s-]+/g, '');
+  if (!qr && !(ref && /^[A-Za-z0-9]{6,40}$/.test(ref))) return { fallback: true, reason: 'no QR and ref missing/invalid format' };
+
+  // ---- fail-closed: ຕ້ອງຕັ້ງບັນຊີ/ຊື່ຜູ້ຮັບຢ່າງໜ້ອຍອັນໃດອັນໜຶ່ງ ບໍ່ຢ່າງນັ້ນສະລິບທີ່ໂອນເຂົ້າບັນຊີ BCEL ຂອງໃຜກໍ່ຜ່ານໄດ້ ----
+  const wants = String(env.SLIP_RECEIVER_ACCOUNT || '').split(',').map((x) => x.replace(/\D/g, '').slice(-2)).filter((x) => x.length === 2);
+  const wantNames = String(env.SLIP_RECEIVER_NAME || '').split(',').map((x) => x.trim().toUpperCase()).filter(Boolean);
+  if (!wants.length && !wantNames.length) { console.error('slip auto disabled: set SLIP_RECEIVER_ACCOUNT / SLIP_RECEIVER_NAME'); return { fallback: true, reason: 'receiver config missing' }; }
+  // ບໍ່ມີ KV = ຈຳກັດຈຳນວນຄັ້ງບໍ່ໄດ້ = ອາດຖືກຍິງໃຫ້ເສຍ 100 ₭/ຄັ້ງ -> ໃຫ້ແອດມິນກວດແທນ
+  if (!env.SESSIONS) return { fallback: true, reason: 'no KV SESSIONS' };
 
   // ຈຳກັດຈຳນວນຄັ້ງກວດຕໍ່ລູກຄ້າ (ແຕ່ລະຄັ້ງເສຍ 100 ₭)
   const kvKey = `slipchk:${user.id}`;
-  if (env.SESSIONS) {
+  {
     const n = Number(await env.SESSIONS.get(kvKey)) || 0;
     if (n >= 10) return { response: json({ error: 'ກວດສະລິບຫຼາຍເກີນໄປ ລອງໃໝ່ພາຍຫຼັງ 1 ຊົ່ວໂມງ' }, 429) };
     await env.SESSIONS.put(kvKey, String(n + 1), { expirationTtl: 3600 });
@@ -2927,13 +3356,19 @@ async function handleAutoSlipTopup(env, { user, amount, slip, slipUrl, qr, ref }
 
   let r;
   try { r = await callSlipApi(env, { qr, ref: ref && ref.replace(/\s+/g, '') }, Math.round(amount)); }
-  catch (e) { console.error('slip api error', e); return { fallback: true }; }
+  catch (e) { console.error('slip api error', e); return { fallback: true, reason: 'api exception: ' + String(e && e.message || e).slice(0, 80) }; }
 
+  // QR ທີ່ອ່ານໄດ້ໃຊ້ບໍ່ໄດ້ (400 / ບໍ່ພົບ) ແຕ່ລູກຄ້າພິມເລກອ້າງອີງໄວ້ນຳ -> ລອງດ້ວຍເລກອ້າງອີງອີກຄັ້ງ
+  if (qr && ref && /^[A-Za-z0-9]{6,40}$/.test(ref) &&
+      (r.status === 400 || (r.json && r.json.ok && r.json.data && r.json.data.found === false))) {
+    try { r = await callSlipApi(env, { qr: '', ref }, Math.round(amount)); }
+    catch (e) { console.error('slip api retry error', e); }
+  }
   const j = r.json;
   if (r.status === 400) return { response: json({ error: 'ສະລິບບໍ່ຖືກຕ້ອງ (ບໍ່ແມ່ນ QR ສະລິບ BCEL ຫຼື ເລກອ້າງອີງຜິດ)' }, 422) };
   if (!j || !j.ok || !j.data) {
     console.error('slip api not ok', r.status, JSON.stringify(j));
-    return { fallback: true }; // 401/402/403/429/503/ອື່ນໆ -> ໃຫ້ແອດມິນກວດແທນ
+    return { fallback: true, reason: 'api http ' + r.status, debug: JSON.stringify(j).slice(0, 700) }; // 401/402/403/429/503/ອື່ນໆ -> ໃຫ້ແອດມິນກວດແທນ
   }
   const d = j.data;
   if (!d.found) return { response: json({ error: 'ບໍ່ພົບສະລິບນີ້ໃນລະບົບທະນາຄານ' }, 422) };
@@ -2941,19 +3376,17 @@ async function handleAutoSlipTopup(env, { user, amount, slip, slipUrl, qr, ref }
   const checks = d.checks || {};
   // ກວດບັນຊີຜູ້ຮັບເອງ: API ສົ່ງເລກບັນຊີມາເຊື່ອງໄວ້ (010-12-XXXXXX07) ເຫັນພຽງ 2 ຕົວທ້າຍ -> ທຽບ 2 ຕົວທ້າຍ
   // (ຮອງຮັບຫຼາຍບັນຊີ ຄັ່ນດ້ວຍ , ເຊັ່ນ 5907,1234) ແລະ ຖ້າຕັ້ງ SLIP_RECEIVER_NAME ຈະທຽບຊື່ຜູ້ຮັບຄູ່ກັນ (ປອດໄພກວ່າ)
-  const wants = String(env.SLIP_RECEIVER_ACCOUNT || '').split(',').map((x) => x.replace(/\D/g, '').slice(-2)).filter((x) => x.length === 2);
-  const wantNames = String(env.SLIP_RECEIVER_NAME || '').split(',').map((x) => x.trim().toUpperCase()).filter(Boolean);
   const gotAcc = String(d.receiver_account || '').replace(/\D/g, '');
   const gotName = String(d.receiver_name || '').trim().toUpperCase();
   if (wants.length) {
-    if (gotAcc.length < 2) return { fallback: true }; // API ບໍ່ສົ່ງບັນຊີຜູ້ຮັບມາ -> ໃຫ້ແອດມິນກວດ
+    if (gotAcc.length < 2) return { fallback: true, reason: 'api no receiver_account', debug: JSON.stringify(d).slice(0, 700) }; // API ບໍ່ສົ່ງບັນຊີຜູ້ຮັບມາ -> ໃຫ້ແອດມິນກວດ
     if (!wants.includes(gotAcc.slice(-2))) {
       console.error('receiver mismatch', d.receiver_account, 'want', wants.join(','));
       return { response: json({ error: 'ເງິນບໍ່ໄດ້ໂອນເຂົ້າບັນຊີຂອງຮ້ານ' }, 422) };
     }
   }
   if (wantNames.length) {
-    if (!gotName) return { fallback: true };
+    if (!gotName) return { fallback: true, reason: 'api no receiver_name', debug: JSON.stringify(d).slice(0, 700) };
     if (!wantNames.some((n) => gotName.includes(n))) {
       console.error('receiver name mismatch', d.receiver_name, 'want', wantNames.join(','));
       return { response: json({ error: 'ເງິນບໍ່ໄດ້ໂອນເຂົ້າບັນຊີຂອງຮ້ານ' }, 422) };
@@ -2962,12 +3395,17 @@ async function handleAutoSlipTopup(env, { user, amount, slip, slipUrl, qr, ref }
   if (checks.account === false) return { response: json({ error: 'ເງິນບໍ່ໄດ້ໂອນເຂົ້າບັນຊີຂອງຮ້ານ' }, 422) };
 
   const slipRef = String(d.ref || '');
-  if (!slipRef) return { fallback: true };
+  if (!slipRef) return { fallback: true, reason: 'api no ref', debug: JSON.stringify(d).slice(0, 700) };
 
   const maxAgeMs = (Number(env.SLIP_MAX_AGE_HOURS) || 24) * 3600 * 1000;
   const t = parseSlipTime(d.time);
+  // ເວລາອ່ານບໍ່ໄດ້ -> ບໍ່ຖືວ່າເກົ່າ (ຍັງມີ ຍອດ/ບັນຊີຜູ້ຮັບ/ຊື່/ເລກອ້າງອີງບໍ່ຊ້ຳ ປ້ອງກັນຢູ່) ແຕ່ບັນທຶກ log ແລະແຈ້ງໃນ Discord
+  if (t === null) console.error('slip time unparsed:', JSON.stringify(d.time));
   const tooOld = t !== null && Date.now() - t > maxAgeMs;
   const amountOk = checks.amount !== false && Number(d.amount) === Math.round(amount);
+  // ລູກຄ້າພິມເລກເອງ (ບໍ່ມີ QR) ສ່ຽງໃຊ້ເລກຈາກສະລິບຄົນອື່ນ -> ຍອດເກີນເພດານ ໃຫ້ແອດມິນກວດ (ຕັ້ງ SLIP_REF_AUTO_MAX ໄດ້)
+  const refCap = Number(env.SLIP_REF_AUTO_MAX) || 500000;
+  const refOverCap = !qr && Math.round(amount) > refCap;
 
   let rows;
   try {
@@ -2982,14 +3420,16 @@ async function handleAutoSlipTopup(env, { user, amount, slip, slipUrl, qr, ref }
     throw e;
   }
 
-  if (!amountOk || tooOld) {
-    return { rows, status: 'pending', note: !amountOk ? 'ຍອດໃນສະລິບບໍ່ຕົງກັບທີ່ເລືອກ — ສົ່ງໃຫ້ແອດມິນກວດ' : 'ສະລິບເກົ່າເກີນໄປ — ສົ່ງໃຫ້ແອດມິນກວດ' };
+  if (!amountOk || tooOld || refOverCap) {
+    return { rows, status: 'pending', note: !amountOk ? 'ຍອດໃນສະລິບບໍ່ຕົງກັບທີ່ເລືອກ — ສົ່ງໃຫ້ແອດມິນກວດ' : refOverCap ? 'ຍອດສູງ — ສົ່ງໃຫ້ແອດມິນກວດ' : 'ສະລິບເກົ່າເກີນໄປ — ສົ່ງໃຫ້ແອດມິນກວດ' };
   }
 
   // ຜ່ານຄົບ -> ໃຊ້ logic atomic ເດີມ (ຈອງ pending -> approved ແລ້ວບວກກະເປົ໋າ ຄັ້ງດຽວ)
   const id = rows[0] && rows[0].id;
   const ap = await applyTopupDecision(env, id, 'approved');
   if (ap.status === 200) {
+    // เติมออโต้ผ่านแล้ว = ตรวจเสร็จ ไม่ต้องใช้สลิปอีก -> ลบทิ้งทันที (ไม่รอ 24 ชม.; ที่เก็บ 24 ชม. ใช้เฉพาะรายการที่แอดมินกดในดิส)
+    await deleteTopupSlip(env, slipUrl, id);
     try {
       await sendDiscordAlert(env, {
         title: '🤖 ເຕີມເງິນອັດຕະໂນມັດ (ກວດສະລິບຜ່ານ)', color: 0x3498db,
@@ -2997,6 +3437,7 @@ async function handleAutoSlipTopup(env, { user, amount, slip, slipUrl, qr, ref }
           { name: 'ລູກຄ້າ', value: user.email || '-', inline: true },
           { name: 'ຈຳນວນເງິນ', value: `${Number(amount).toLocaleString()} ກີບ`, inline: true },
           { name: 'ref', value: slipRef.slice(0, 40), inline: false },
+          { name: 'ວິທີກວດ', value: (qr ? 'QR' : 'ພິມເລກອ້າງອີງເອງ') + (t === null ? ' · ເວລາໃນສະລິບອ່ານບໍ່ໄດ້' : ''), inline: true },
         ],
       });
     } catch { /* ຂ້າມ */ }
@@ -3044,10 +3485,17 @@ async function handleTopupHistory(request, env) {
    SQL ທ້າຍໂປຣເຈັກ) ເຊິ່ງເຮັດວຽກແບບ atomic ໃນ transaction ດຽວ: ລ໋ອກແຖວສິນຄ້າ/ກະເປົາເງິນ,
    ເບິ່ງຍອດເງິນພຽງພໍບໍ່, ດຶງລະຫັດສິນຄ້າທີ່ຍັງບໍ່ຖືກໃຊ້ 1 ລະຫັດ, ຫັກເງິນ, ບັນທຶກແຖວໃໝ່ໃນ
    ຕາຕະລາງ orders — ຖ້າຂັ້ນຕອນໃດລົ້ມເຫລວ ຈະ rollback ທັງໝົດ (ບໍ່ຫັກເງິນ/ບໍ່ອອກລະຫັດຊ້ຳ) */
-async function handleOrderCreate(request, env) {
+async function handleOrderCreate(request, env, ctx) {
   if (request.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
 
-  const user = await getSessionUser(request, env);
+  // อ่าน session พลาด (เช่น KV/Supabase สะดุด) ต้องไม่ทำให้ทั้ง route crash — ตอบ 503 ให้ลองใหม่ (ยังไม่ได้แตะเงิน/สต็อก)
+  let user;
+  try {
+    user = await getSessionUser(request, env);
+  } catch (err) {
+    console.error('handleOrderCreate: read session failed:', err);
+    return json({ error: 'ສັ່ງຊື້ບໍ່ສຳເລັດ, ລອງໃໝ່ພາຍຫຼັງ (ຍັງບໍ່ໄດ້ຫັກເງິນ)', retryable: true }, 503);
+  }
   if (!user) {
     return json({ error: 'ກະລຸນາລ໋ອກອິນກ່ອນສັ່ງຊື້', requireLogin: true }, 401);
   }
@@ -3104,11 +3552,13 @@ async function handleOrderCreate(request, env) {
       return json({ error: 'ສັ່ງຊື້ບໍ່ສຳເລັດ, ລອງໃໝ່ພາຍຫຼັງ' }, 502);
     }
 
+    whBg(ctx, whCheckStock(env, productId));
     return json({ ok: true, orderId: row.order_id, code: row.code });
   } catch (err) {
     const msg = String((err && err.message) || '');
     const matchedKey = Object.keys(ERROR_LABEL).find((key) => msg.includes(key));
     console.error('handleOrderCreate failed:', err);
+    whBg(ctx, whNotifyPurchaseFail(env, { userId: user.id, email: user.email, productId, durationId, reason: whReasonFromKey(matchedKey), detail: matchedKey ? '' : msg }));
     return json({ error: matchedKey ? ERROR_LABEL[matchedKey] : 'ສັ່ງຊື້ບໍ່ສຳເລັດ, ລອງໃໝ່ພາຍຫຼັງ', code: matchedKey || null }, matchedKey === 'INSUFFICIENT_BALANCE' || matchedKey === 'OUT_OF_STOCK' || (matchedKey && matchedKey.startsWith('COUPON_')) ? 400 : 502);
   }
 }
@@ -3302,7 +3752,7 @@ async function handleResellerStatusGet(request, env) {
 
   try {
     const rows = await supabaseSelect(env, 'reseller_status', {
-      select: 'is_reseller,duration_type,period_start,period_end,quota_target,discount_percent,display_name',
+      select: 'is_reseller,duration_type,period_start,period_end,quota_target,discount_percent,display_name,use_shared_price',
       user_id: `eq.${user.id}`,
       limit: '1',
     });
@@ -3330,6 +3780,59 @@ async function handleResellerStatusGet(request, env) {
     console.error('handleResellerStatusGet failed:', err);
     return json({ ok: true, status: null });
   }
+}
+
+/* ---------- POST /api/topup/redeem-code  { code } ----------
+   โค้ดเติมเงินฟรี: จองสิทธิ์ผ่าน RPC claim_topup_code (atomic, 1 บัญชีต่อ 1 โค้ด) แล้วเติมเงินด้วย admin_adjust_balance
+   ถ้าเติมไม่สำเร็จจะคืนสิทธิ์ผ่าน unclaim_topup_code · ตาราง/ฟังก์ชันอยู่ใน sql/topup_codes.sql */
+async function handleRedeemTopupCode(request, env) {
+  if (request.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
+  const user = await getSessionUser(request, env);
+  if (!user) return json({ error: 'ກະລຸນາລ໋ອກອິນກ່ອນ', requireLogin: true }, 401);
+  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
+    return json({ error: 'Worker ຍັງບໍ່ໄດ້ຕັ້ງຄ່າ SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY' }, 500);
+  }
+  let body = {};
+  try { body = await request.json(); } catch { /* ว่าง -> โดน validate ด้านล่าง */ }
+  const code = body.code ? String(body.code).trim().toUpperCase() : '';
+  if (!code) return json({ error: 'ກະລຸນາໃສ່ໂຄ້ດ' }, 400);
+  if (!/^[A-Z0-9_-]{3,40}$/.test(code)) return json({ error: 'ຮູບແບບໂຄ້ດບໍ່ຖືກຕ້ອງ' }, 400);
+
+  const rlKey = `topupcodelimit:${user.id}`;
+  if (await isRateLimited(env, rlKey, 10, 15 * 60)) {
+    return json({ error: 'ລອງໃສ່ໂຄ້ດຫຼາຍເທື່ອເກີນໄປ ກະລຸນາລໍຖ້າ 15 ນາທີແລ້ວລອງໃໝ່' }, 429);
+  }
+  const ERROR_LABEL = {
+    CODE_NOT_FOUND: 'ບໍ່ພົບໂຄ້ດນີ້ ກະລຸນາກວດສອບອີກຄັ້ງ',
+    CODE_EXPIRED: 'ໂຄ້ດນີ້ໝົດອາຍຸແລ້ວ',
+    CODE_USED_UP: 'ໂຄ້ດນີ້ຖືກໃຊ້ຄົບຈຳນວນແລ້ວ',
+    CODE_ALREADY_USED: 'ທ່ານໃຊ້ໂຄ້ດນີ້ໄປແລ້ວ',
+  };
+  const uid = String(user.id);
+  let amount;
+  try {
+    amount = Number(await supabaseRpcStrict(env, 'claim_topup_code', { p_user_id: uid, p_code: code }));
+  } catch (err) {
+    const msg = String((err && err.message) || '');
+    const key = Object.keys(ERROR_LABEL).find((k) => msg.includes(k));
+    await bumpRateLimit(env, rlKey, 15 * 60);
+    if (!key) console.error('claim_topup_code failed:', err);
+    return json({ error: key ? ERROR_LABEL[key] : 'ໃຊ້ໂຄ້ດບໍ່ສຳເລັດ, ລອງໃໝ່ພາຍຫຼັງ' }, key ? 400 : 500);
+  }
+  if (!Number.isFinite(amount) || amount <= 0) {
+    await supabaseRpc(env, 'unclaim_topup_code', { p_user_id: uid, p_code: code });
+    return json({ error: 'ໃຊ້ໂຄ້ດບໍ່ສຳເລັດ, ລອງໃໝ່ພາຍຫຼັງ' }, 500);
+  }
+  try {
+    await supabaseRpcStrict(env, 'admin_adjust_balance', {
+      p_user_id: user.id, p_delta: amount, p_reason: 'ໂຄ້ດເຕີມເງິນຟຣີ: ' + code, p_admin: 'topup-code', p_email: user.email || null,
+    });
+  } catch (err) {
+    console.error('redeem topup code: adjust balance failed:', err);
+    await supabaseRpc(env, 'unclaim_topup_code', { p_user_id: uid, p_code: code });
+    return json({ error: 'ເຕີມເງິນບໍ່ສຳເລັດ, ລອງໃໝ່ພາຍຫຼັງ' }, 500);
+  }
+  return json({ ok: true, amount });
 }
 
 /* ---------- 14) POST /api/account/redeem-reseller-key ----------
@@ -3682,6 +4185,55 @@ async function uploadToSupabaseStorage(env, bucket, path, file) {
   return `${env.SUPABASE_URL.replace(/\/$/, '')}/storage/v1/object/public/${bucket}/${path}`;
 }
 
+/* ลบสลิปออกจาก Storage (กันโควตา Storage เต็ม) — กรณีสลิปไม่ผ่าน/บันทึกไม่สำเร็จลบทันที
+   ส่วนสลิปที่ถูกอนุมัติ/ปฏิเสธแล้ว cron (cleanupDecidedSlips) จะเรียกลบเมื่อครบ 24 ชม.
+   รับ public URL ของสลิป -> ลบไฟล์ใน bucket topup-slips แล้วเคลียร์ slip_url ในแถว (ถ้าส่ง topupId มา)
+   best-effort: ล้มเหลวไม่กระทบการเติมเงิน แค่ log ไว้ */
+async function deleteTopupSlip(env, slipUrl, topupId) {
+  try {
+    if (!slipUrl) return;
+    const marker = '/storage/v1/object/public/topup-slips/';
+    const i = String(slipUrl).indexOf(marker);
+    if (i < 0) return;
+    const objectPath = decodeURIComponent(String(slipUrl).slice(i + marker.length).split('?')[0]);
+    if (!objectPath || objectPath.includes('..')) return;
+    const res = await fetch(`${env.SUPABASE_URL.replace(/\/$/, '')}/storage/v1/object/topup-slips/${objectPath.split('/').map(encodeURIComponent).join('/')}`, {
+      method: 'DELETE',
+      headers: { apikey: env.SUPABASE_SERVICE_ROLE_KEY, authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}` },
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!res.ok && res.status !== 404) {
+      const body = await res.text();
+      // Supabase Storage ตอบ 400 ("Object not found" / ไฟล์ไม่อยู่แล้ว) เมื่อสลิปถูกลบไปก่อน (เช่นย้ายมาจากโปรเจกต์เก่า)
+      // ถือว่า "หายไปแล้ว" แล้วเคลียร์ slip_url ต่อ — ไม่งั้น cron จะวนลบรายการเดิม 200 แถวซ้ำทุกชั่วโมงไม่จบ
+      // (400 = ลองซ้ำก็ไม่มีวันสำเร็จ จึงถือเป็น "หายแล้ว" ทุกกรณี)
+      const gone = res.status === 400;
+      if (!gone) { console.error('deleteTopupSlip failed', res.status, body); return; }
+    }
+    if (topupId) {
+      try { await sbRaw(env, 'PATCH', `topup_requests?id=eq.${encodeURIComponent(String(topupId))}`, { slip_url: null }); } catch { /* ข้าม */ }
+    }
+  } catch (e) { console.error('deleteTopupSlip error', e); }
+}
+
+
+/* ลบสลิปของรายการที่ตัดสินแล้ว (อนุมัติ/ปฏิเสธ) และเก็บครบ SLIP_KEEP_HOURS (ค่าเริ่มต้น 24 ชม.) แล้ว
+   เรียกจาก cron รายชั่วโมง (whCron) — นับจาก decided_at ; รายการเก่าที่ไม่มี decided_at ใช้ created_at แทน
+   best-effort: พลาดรอบนี้ก็ถูกลบในรอบถัดไป (slip_url ยังไม่ถูกเคลียร์จนกว่าไฟล์จะถูกลบจริง) */
+async function cleanupDecidedSlips(env) {
+  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) return;
+  const hours = Math.max(1, Number(env.SLIP_KEEP_HOURS) || 24);
+  const cutoff = new Date(Date.now() - hours * 3600 * 1000).toISOString();
+  const queries = [
+    `topup_requests?select=id,slip_url&slip_url=not.is.null&decided_at=lt.${encodeURIComponent(cutoff)}&limit=200`,
+    `topup_requests?select=id,slip_url&slip_url=not.is.null&decided_at=is.null&status=in.(approved,rejected)&created_at=lt.${encodeURIComponent(cutoff)}&limit=200`,
+  ];
+  for (const q of queries) {
+    const r = await sbRaw(env, 'GET', q);
+    if (!r.ok || !Array.isArray(r.data)) { console.error('cleanupDecidedSlips query failed', r.status, String(r.text).slice(0, 200)); continue; }
+    for (const row of r.data) await deleteTopupSlip(env, row.slip_url, row.id);
+  }
+}
 
 /* เทียบ secret แบบกัน timing attack */
 function safeEqual(a, b) {
@@ -3697,30 +4249,42 @@ function safeEqual(a, b) {
 /* ส่งสลิปใหม่ไปที่ Edge Function เดิม -> โพสต์เข้าห้องแอดมินพร้อมปุ่ม ✅ ❌
    ต้องตั้ง DISCORD_EDGE_URL และ BOT_API_SECRET  ถ้าไม่ได้ตั้งหรือส่งไม่สำเร็จ
    จะ fallback ไปแจ้งผ่าน webhook เดิม (ไม่มีปุ่ม) */
-async function sendTopupToDiscord(env, { id, amount, user, slipUrl }) {
-  if (!env.DISCORD_EDGE_URL || !env.BOT_API_SECRET) {
-    console.warn('sendTopupToDiscord: ยังไม่ได้ตั้ง DISCORD_EDGE_URL / BOT_API_SECRET -> ใช้ webhook (ไม่มีปุ่มกด)');
+async function sendTopupToDiscord(env, { id, amount, user, slipUrl, slip }) {
+  // DISCORD_EDGE_URL เป็นตัวแปรธรรมดา (ไม่ลับ) ที่เคยหายตอน deploy ทำให้แจ้งเตือนเงียบ — ถ้าไม่ได้ตั้ง
+  // ให้สร้างจาก SUPABASE_URL อัตโนมัติ (Edge Function ชื่อ discord-topup) จะได้ไม่ต้องพึ่งตัวแปรนี้
+  const edgeUrl = env.DISCORD_EDGE_URL
+    || (env.SUPABASE_URL ? env.SUPABASE_URL.replace(/\/$/, '') + '/functions/v1/discord-topup' : '');
+  if (!edgeUrl || !env.BOT_API_SECRET) {
+    console.error('sendTopupToDiscord: ยังไม่ได้ตั้ง BOT_API_SECRET (หรือไม่มี SUPABASE_URL) -> ใช้ webhook (ไม่มีปุ่มกด)');
   } else if (id == null) {
-    console.warn('sendTopupToDiscord: insert topup_requests ไม่คืน id -> ใช้ webhook (ไม่มีปุ่มกด)');
+    console.error('sendTopupToDiscord: insert topup_requests ไม่คืน id -> ใช้ webhook (ไม่มีปุ่มกด)');
   }
-  if (env.DISCORD_EDGE_URL && env.BOT_API_SECRET && id != null) {
-    try {
-      const res = await fetch(env.DISCORD_EDGE_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-site-secret': env.BOT_API_SECRET },
-        body: JSON.stringify({
+  if (edgeUrl && env.BOT_API_SECRET && id != null) {
+    // ลองสูงสุด 2 ครั้ง (เผื่อ Edge Function เพิ่งตื่น/เน็ตสะดุด) ก่อนจะ fallback ไป webhook
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      try {
+        // แนบไฟล์สลิปต้นฉบับไปเลย Discord จะได้ไม่ต้องมาโหลดจาก Supabase ซ้ำ (ลด Egress, ไม่ย่อรูป)
+        const fd = new FormData();
+        fd.append('payload', JSON.stringify({
           id: String(id),
           amount,
           username: (user && user.username) || '-',
           email: (user && user.email) || '-',
           slip_url: slipUrl,
-        }),
-        signal: AbortSignal.timeout(6000),
-      });
-      if (res.ok) return;
-      console.error('sendTopupToDiscord failed:', res.status, await res.text());
-    } catch (err) {
-      console.error('sendTopupToDiscord error:', err);
+        }));
+        if (slip && slip.size <= 8 * 1024 * 1024) fd.append('slip', slip, 'slip.' + (String(slipUrl).split('.').pop() || 'jpg'));
+        const res = await fetch(edgeUrl, {
+          method: 'POST',
+          headers: { 'x-site-secret': env.BOT_API_SECRET },
+          body: fd,
+          signal: AbortSignal.timeout(15000),
+        });
+        if (res.ok) return;
+        console.error('sendTopupToDiscord failed (try ' + attempt + '):', res.status, await res.text());
+        if (res.status === 401 || res.status === 400) break; // secret ผิด/ข้อมูลผิด ลองซ้ำไม่ช่วย
+      } catch (err) {
+        console.error('sendTopupToDiscord error (try ' + attempt + '):', err);
+      }
     }
   }
   // fallback: webhook เดิม (ไม่มีปุ่ม)
@@ -3808,7 +4372,7 @@ async function applyTopupDecision(env, rawTopupId, decision) {
     // 1) "จอง" รายการ: เปลี่ยนสถานะได้เฉพาะแถวที่ยัง pending เท่านั้น
     const claim = await sbRaw(
       env, 'PATCH', `topup_requests?id=eq.${idQ}&status=eq.pending`,
-      { status: decision }, { prefer: 'return=representation' }
+      { status: decision, decided_at: new Date().toISOString() }, { prefer: 'return=representation' }
     );
     if (!claim.ok) {
       console.error('topup claim failed', claim.status, claim.text);
@@ -3830,10 +4394,14 @@ async function applyTopupDecision(env, rawTopupId, decision) {
         });
       } catch (err) {
         console.error('increment_wallet_balance failed', err);
-        try { await sbRaw(env, 'PATCH', `topup_requests?id=eq.${idQ}`, { status: 'pending' }); } catch { /* ข้าม */ }
+        try { await sbRaw(env, 'PATCH', `topup_requests?id=eq.${idQ}`, { status: 'pending', decided_at: null }); } catch { /* ข้าม */ }
         return json({ error: 'เติมเงินเข้ากระเป๋าไม่สำเร็จ: ' + err.message }, 502);
       }
     }
+
+    // 3) ตัดสินแล้ว (อนุมัติ/ปฏิเสธ — ทั้งปุ่มหน้าเว็บ, ปุ่ม Discord, และเติมออโต้ API)
+    //    เดิมลบสลิปทิ้งทันที -> ตอนนี้เก็บไว้ SLIP_KEEP_HOURS (ค่าเริ่มต้น 24 ชม.) แล้วให้ cron รายชั่วโมง
+    //    (cleanupDecidedSlips) ลบให้เอง นับจาก decided_at — รูปในดิสจึงยังเปิดดูย้อนหลังได้ระหว่างนั้น
 
     return json({
       ok: true,
@@ -3845,4 +4413,662 @@ async function applyTopupDecision(env, rawTopupId, decision) {
     console.error('applyTopupDecision failed:', err);
     return json({ error: 'เกิดข้อผิดพลาด ลองใหม่อีกครั้ง' }, 502);
   }
+}
+
+
+/* ---------- POST /webhook/topup ----------
+   topup.com.la ยิงผลออเดอร์มาที่นี่ (ตั้งในหน้า API > Webhook URL)
+   เวอร์ชันนี้: รับแล้วตอบ 200 + บันทึก log (ดูได้ใน Cloudflare > Workers > Logs) เท่านั้น
+   ยังไม่เติมเงิน/แก้ออเดอร์ เพราะยังไม่ได้ตรวจลายเซ็น (signature) — ห้ามเชื่อข้อมูลจากที่นี่จนกว่าจะเพิ่มการตรวจ */
+async function handleTopupWebhook(request) {
+  if (request.method !== 'POST') return json({ ok: true }, 200);
+  try {
+    const text = (await request.text()).slice(0, 2000);
+    const hdr = {};
+    for (const [k, v] of request.headers) if (/sign|event|id|type|content-type/i.test(k)) hdr[k] = v.slice(0, 120);
+    console.log('topup webhook', JSON.stringify(hdr), text);
+  } catch (e) { console.error('topup webhook read failed', e); }
+  return json({ ok: true }, 200);
+}
+
+
+/* ---------- POST /api/admin/site-settings ----------
+   บันทึก site_settings.store_name (id=1) จากหน้า shop-settings.html — ตรวจสิทธิ์แอดมินทุกครั้ง */
+async function handleSiteSettings(request, env) {
+  if (request.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
+  const admin = await getSessionUser(request, env);
+  if (!admin || !admin.isAdmin) return json({ error: 'ไม่มีสิทธิ์เข้าถึง — ต้องล็อกอินเป็นแอดมินก่อน' }, 403);
+  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) return json({ error: 'Worker ยังไม่ได้ตั้งค่า SUPABASE' }, 500);
+  let body = null;
+  try { body = await request.json(); } catch { return json({ error: 'ข้อมูลไม่ถูกต้อง' }, 400); }
+  const patch = {};
+  if (body && body.store_name !== undefined) {
+    const name = String(body.store_name || '').trim();
+    if (!name || name.length > 60) return json({ error: 'ชื่อเว็บไซต์ต้องมี 1–60 ตัวอักษร' }, 400);
+    patch.store_name = name;
+  }
+  if (body && body.tagline !== undefined) {
+    const tg = String(body.tagline == null ? '' : body.tagline).replace(/\r/g, '').trim();
+    if (tg.length > 300) return json({ error: 'ຄຳອະທິບາຍຍາວເກີນ 300 ຕົວອັກສອນ' }, 400);
+    patch.tagline = tg || null;
+  }
+  if (body && body.discord_style !== undefined) {
+    const ds = String(body.discord_style);
+    if (!['classic', 'a', 'b'].includes(ds)) return json({ error: 'รูปแบบการ์ด Discord ไม่ถูกต้อง' }, 400);
+    patch.discord_card_style = ds;
+  }
+  if (body && body.announcement_text !== undefined) {
+    const t = String(body.announcement_text == null ? '' : body.announcement_text).replace(/\s+/g, ' ').trim();
+    if (t.length > 300) return json({ error: 'ข้อความประกาศยาวเกิน 300 ตัวอักษร' }, 400);
+    patch.announcement_text = t || null;
+  }
+  if (body && body.why && typeof body.why === 'object') {
+    const lim = { heading: 60, c1_title: 80, c2_title: 80, c1_desc: 400, c2_desc: 400 };
+    const out = {};
+    for (const k of Object.keys(lim)) {
+      const v = String(body.why[k] == null ? '' : body.why[k]).replace(/\s+/g, ' ').trim();
+      if (v.length > lim[k]) return json({ error: 'ข้อความส่วน "ทำไมต้องเลือก" ยาวเกินกำหนด' }, 400);
+      if (v) out[k] = v;
+    }
+    patch.why_content = Object.keys(out).length ? out : null;
+  }
+  if (body && body.why_style !== undefined) {
+    const ws = String(body.why_style);
+    if (!['classic', 'b'].includes(ws)) return json({ error: 'รูปแบบส่วน "ทำไมต้องเลือก" ไม่ถูกต้อง' }, 400);
+    patch.why_card_style = ws;
+  }
+  if (body && body.header_cfg && typeof body.header_cfg === 'object') {
+    const h = body.header_cfg, hx = (v, d) => (/^#[0-9a-fA-F]{6}$/.test(String(v)) ? String(v).toLowerCase() : d);
+    patch.header_cfg = {
+      style: ['classic', 'a', 'b'].includes(h.style) ? h.style : 'classic',
+      bgA: hx(h.bgA, '#eceef2'), bgB: hx(h.bgB, '#e4202f'),
+      transparent: h.transparent === true,
+      alpha: Math.min(90, Math.max(0, Math.round(Number(h.alpha)) || 0)),
+      font: /^[a-z0-9-]{1,24}$/.test(String(h.font)) ? String(h.font) : 'default',
+      theme: { main: hx(h.theme && h.theme.main, '#ff0001'), bg: hx(h.theme && h.theme.bg, '#000000'), mode: (h.theme && h.theme.mode === 'gradient') ? 'gradient' : 'solid' },
+    };
+  }
+  if (body && body.recent_speed !== undefined) {
+    const rs = Math.round(Number(body.recent_speed));
+    if (!Number.isFinite(rs) || rs < 20 || rs > 300) return json({ error: 'ความเร็วแถบสินค้าที่ซื้อล่าสุดต้องอยู่ระหว่าง 20–300' }, 400);
+    patch.recent_speed = rs;
+  }
+  if (body && body.discord_bottom !== undefined) patch.discord_card_bottom = body.discord_bottom === true;
+  if (body && body.announcement_enabled !== undefined) patch.announcement_enabled = body.announcement_enabled === true;
+  if (body && body.announcement_speed !== undefined) {
+    const sp = Math.round(Number(body.announcement_speed));
+    if (!Number.isFinite(sp) || sp < 10 || sp > 300) return json({ error: 'ความเร็วประกาศต้องอยู่ระหว่าง 10–300' }, 400);
+    patch.announcement_speed = sp;
+  }
+  if (body && body.stats_fake_enabled !== undefined) patch.stats_fake_enabled = body.stats_fake_enabled === true;
+  if (body && body.stats_fake && typeof body.stats_fake === 'object') {
+    const map = { users: 'stats_fake_users', products: 'stats_fake_products', stock: 'stats_fake_stock', sold: 'stats_fake_sold' };
+    for (const k of Object.keys(map)) {
+      if (body.stats_fake[k] === undefined) continue;
+      const n = Math.floor(Number(body.stats_fake[k]));
+      if (!Number.isFinite(n) || n < 0 || n > 999999999) return json({ error: 'ตัวเลขสถิติต้องอยู่ระหว่าง 0–999,999,999' }, 400);
+      patch[map[k]] = n;
+    }
+  }
+  try {
+    const base = env.SUPABASE_URL.replace(/\/$/, '');
+    const putImg = async (dataUrl, path, maxBytes) => {
+      const m = /^data:image\/(png|webp|jpeg);base64,([A-Za-z0-9+/=]+)$/.exec(String(dataUrl));
+      if (!m) return { error: 'ไฟล์รูปไม่ถูกต้อง', status: 400 };
+      const bin = atob(m[2]);
+      if (bin.length > maxBytes) return { error: 'ไฟล์รูปใหญ่เกินไป', status: 413 };
+      const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+      const up = await fetch(`${base}/storage/v1/object/site-assets/${path}`, {
+        method: 'POST',
+        headers: { apikey: env.SUPABASE_SERVICE_ROLE_KEY, authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`, 'content-type': `image/${m[1]}`, 'x-upsert': 'true' },
+        body: bytes,
+        signal: AbortSignal.timeout(15000),
+      });
+      if (!up.ok) { console.error('site image upload failed', up.status, await up.text()); return { error: 'อัปโหลดรูปไม่สำเร็จ', status: 502 }; }
+      return { url: `${base}/storage/v1/object/public/site-assets/${path}` };
+    };
+    // แบนเนอร์หน้าแรก: รับ data URL (ย่อมาจากหน้าเว็บแล้ว) -> bucket site-assets/hero/ -> เก็บ URL ใน hero_image
+    if (body && body.banner_data) {
+      const b = await putImg(body.banner_data, `hero/${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${/^data:image\/png/.test(String(body.banner_data)) ? 'png' : /^data:image\/webp/.test(String(body.banner_data)) ? 'webp' : 'jpg'}`, 3 * 1024 * 1024);
+      if (b.error) return json({ error: b.error }, b.status);
+      patch.hero_image = b.url;
+    }
+    // โลโก้ร้าน: รับ data URL (PNG/WEBP/JPEG ที่ย่อ+ปรับขนาดมาจากหน้าเว็บแล้ว) -> อัปโหลดเข้า bucket site-assets -> เก็บ URL ใน logo_url
+    if (body && body.logo_data) {
+      // ต้นฉบับ (ไม่ย่อ) เก็บไว้ที่ logo/original.png เพื่อให้กลับมาปรับขนาดภายหลังได้โดยภาพไม่เล็กลงสะสม
+      if (body.logo_orig) {
+        const o = await putImg(body.logo_orig, 'logo/original.png', 2 * 1024 * 1024);
+        if (o.error) return json({ error: o.error }, o.status);
+      }
+      const scale = Math.min(150, Math.max(30, Math.round(Number(body.logo_scale) || 100)));
+      // ใส่ค่าขนาดไว้ท้ายชื่อไฟล์ (_s65) หน้าตั้งค่าอ่านกลับมาตั้งแถบเลื่อนได้
+      const r1 = await putImg(body.logo_data, `logo/${Date.now()}_${Math.random().toString(36).slice(2, 8)}_s${scale}.png`, 1024 * 1024);
+      if (r1.error) return json({ error: r1.error }, r1.status);
+      patch.logo_url = r1.url;
+    }
+    if (!Object.keys(patch).length) return json({ error: 'ไม่มีข้อมูลให้บันทึก' }, 400);
+    patch.updated_at = new Date().toISOString();
+    let r = await sbRaw(env, 'PATCH', 'site_settings?id=eq.1', patch, { Prefer: 'return=minimal' });
+    // ยังไม่ได้เพิ่มคอลัมน์ announcement_speed ใน Supabase -> บันทึกส่วนอื่นต่อให้ แล้วแจ้งกลับไปให้หน้าเว็บบอกผู้ใช้
+    let speedMissing = false;
+    if (!r.ok && patch.why_card_style !== undefined && /why_card_style/.test(String(r.text || ''))) {
+      delete patch.why_card_style; // ยังไม่มีคอลัมน์ why_card_style: ข้ามเฉพาะตัวนี้ ส่วนอื่นยังบันทึกตามปกติ
+      r = await sbRaw(env, 'PATCH', 'site_settings?id=eq.1', patch, { Prefer: 'return=minimal' });
+    }
+    if (!r.ok && (patch.announcement_speed !== undefined || patch.announcement_enabled !== undefined || patch.discord_card_bottom !== undefined || patch.why_content !== undefined || patch.why_card_style !== undefined || patch.recent_speed !== undefined || patch.header_cfg !== undefined) && /announcement_(speed|enabled)|discord_card_bottom|why_content|recent_speed|why_card_style|header_cfg/.test(String(r.text || ''))) {
+      delete patch.announcement_speed; delete patch.announcement_enabled; delete patch.discord_card_bottom; delete patch.why_content; delete patch.why_card_style; delete patch.recent_speed; delete patch.header_cfg; speedMissing = true;
+      r = await sbRaw(env, 'PATCH', 'site_settings?id=eq.1', patch, { Prefer: 'return=minimal' });
+    }
+    if (!r.ok) { console.error('site-settings patch failed', r.status, r.text); return json({ error: 'บันทึกไม่สำเร็จ' }, 502); }
+    return json({ ok: true, speed_missing: speedMissing, store_name: patch.store_name, logo_url: patch.logo_url || null, discord_style: patch.discord_card_style || null });
+  } catch (err) {
+    console.error('handleSiteSettings failed:', err);
+    return json({ error: 'เกิดข้อผิดพลาด ลองใหม่อีกครั้ง' }, 502);
+  }
+}
+
+/* ---------- GET /api/admin/home-stats ----------
+   หน้า "ตั้งค่าเว็บไซต์": ตัวเลขจริงของ 4 การ์ดสถิติ + ค่าจำลองที่ตั้งไว้ + สถานะสวิตช์ (เฉพาะแอดมิน, ไม่ผ่าน cache) */
+let HOME_STATS_CACHE = { at: 0, real: null };
+async function handleHomeStats(request, env) {
+  if (request.method !== 'GET') return json({ error: 'Method not allowed' }, 405);
+  const admin = await getSessionUser(request, env);
+  if (!admin || !admin.isAdmin) return json({ error: 'ไม่มีสิทธิ์เข้าถึง' }, 403);
+  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) return json({ error: 'Worker ยังไม่ได้ตั้งค่า SUPABASE' }, 500);
+  try {
+    // ตัวเลขจริงคำนวณหนัก -> จำไว้ใน isolate 30 วินาที (ค่าจำลองที่แอดมินตั้งอ่านสดทุกครั้งเสมอ)
+    const cached = HOME_STATS_CACHE.real && Date.now() - HOME_STATS_CACHE.at < 30000 ? HOME_STATS_CACHE.real : null;
+    const [pub, set] = await Promise.all([
+      cached ? Promise.resolve(null) : handlePublicStorefront(request, env, { raw: true }).then((r) => r.json()),
+      sbRaw(env, 'GET', 'site_settings?id=eq.1&select=stats_fake_enabled,stats_fake_users,stats_fake_products,stats_fake_stock,stats_fake_sold&limit=1'),
+    ]);
+    let real = cached;
+    if (!real) {
+      if (!pub || !pub.stats) return json({ error: 'ดึงสถิติไม่สำเร็จ' }, 502);
+      real = { users: pub.stats.userCount || 0, products: pub.stats.productCount || 0, stock: pub.stats.totalStock || 0, sold: pub.stats.totalSold || 0 };
+      HOME_STATS_CACHE = { at: Date.now(), real };
+    }
+    const f = set.ok && Array.isArray(set.data) && set.data[0] ? set.data[0] : {};
+    return json({
+      ok: true,
+      enabled: f.stats_fake_enabled === true,
+      real,
+      fake: { users: Number(f.stats_fake_users) || 0, products: Number(f.stats_fake_products) || 0, stock: Number(f.stats_fake_stock) || 0, sold: Number(f.stats_fake_sold) || 0 },
+    });
+  } catch (err) {
+    console.error('handleHomeStats failed:', err);
+    return json({ error: 'เกิดข้อผิดพลาด ลองใหม่อีกครั้ง' }, 502);
+  }
+}
+
+/* ---------- GET /api/admin/site-logo?which=original|current ---------- */
+async function handleDefaultLogo(env) {
+  try {
+    if (env.SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY) {
+      const r = await sbRaw(env, 'GET', 'site_settings?id=eq.1&select=logo_url&limit=1');
+      const u = r.ok && Array.isArray(r.data) && r.data[0] ? String(r.data[0].logo_url || '') : '';
+      if (/^https:\/\//i.test(u)) {
+        return new Response(null, { status: 302, headers: { Location: u, 'Cache-Control': 'public, max-age=300' } });
+      }
+    }
+  } catch { /* ใช้ไอคอนสำรอง */ }
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#1b1b2f"/>' +
+    '<text x="32" y="42" font-family="Arial,sans-serif" font-size="26" font-weight="700" text-anchor="middle" fill="#fff">DM</text></svg>';
+  return new Response(svg, { status: 200, headers: { 'Content-Type': 'image/svg+xml', 'Cache-Control': 'public, max-age=300' } });
+}
+
+async function handleSiteLogo(request, env, url) {
+  if (request.method !== 'GET') return json({ error: 'Method not allowed' }, 405);
+  const admin = await getSessionUser(request, env);
+  if (!admin || !admin.isAdmin) return json({ error: 'ไม่มีสิทธิ์เข้าถึง' }, 403);
+  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) return json({ error: 'Worker ยังไม่ได้ตั้งค่า SUPABASE' }, 500);
+  const base = env.SUPABASE_URL.replace(/\/$/, '');
+  let target = `${base}/storage/v1/object/public/site-assets/logo/original.png`;
+  try {
+    if (url.searchParams.get('which') === 'current') {
+      const r = await sbRaw(env, 'GET', 'site_settings?id=eq.1&select=logo_url&limit=1');
+      const u = r.ok && Array.isArray(r.data) && r.data[0] ? String(r.data[0].logo_url || '') : '';
+      // รับเฉพาะรูปใน bucket site-assets ของโปรเจกต์นี้ (กันถูกใช้ดึงลิงก์ภายนอก)
+      if (!u.startsWith(`${base}/storage/v1/object/public/site-assets/`)) return json({ error: 'ไม่มีโลโก้' }, 404);
+      target = u;
+    }
+    const res = await fetch(target, { signal: AbortSignal.timeout(10000) });
+    if (!res.ok) return json({ error: 'ไม่พบรูป' }, 404);
+    const ct = res.headers.get('content-type') || 'image/png';
+    if (!/^image\//.test(ct)) return json({ error: 'ไม่พบรูป' }, 404);
+    return new Response(res.body, { status: 200, headers: { 'content-type': ct, 'cache-control': 'no-store' } });
+  } catch (err) {
+    console.error('handleSiteLogo failed:', err);
+    return json({ error: 'เกิดข้อผิดพลาด' }, 502);
+  }
+}
+
+/* ---------- GET /api/admin/shop-stats ----------
+   สถิติสรุปสำหรับหน้า shop-panel.html (เฉพาะแอดมิน) — คำนวณใน Postgres ด้วย RPC admin_shop_stats()
+   + อายุแพ็กเกจเว็บ: ตั้งตัวแปร SHOP_EXPIRES_AT (เช่น 2026-12-17T18:27:00+07:00) และ SHOP_RENEW_URL ใน Cloudflare */
+async function handleShopStats(request, env) {
+  if (request.method !== 'GET') return json({ error: 'Method not allowed' }, 405);
+  const admin = await getSessionUser(request, env);
+  if (!admin || !admin.isAdmin) return json({ error: 'ບໍ່ມີສິດເຂົ້າເຖິງ — ຕ້ອງລ໋ອກອິນເປັນແອດມິນກ່ອນ' }, 403);
+  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) return json({ error: 'Worker ຍັງບໍ່ໄດ້ຕັ້ງຄ່າ SUPABASE' }, 500);
+  try {
+    // ?lite=1 (หน้าตั้งค่าเว็บไซต์) ไม่ต้องใช้ตัวเลขสถิติ -> ข้าม RPC admin_shop_stats ที่หนัก
+    const lite = new URL(request.url).searchParams.get('lite') === '1';
+    const [st, set, spd, wsr, hdr] = await Promise.all([
+      lite ? Promise.resolve({ ok: true, data: null }) : sbRaw(env, 'POST', 'rpc/admin_shop_stats', {}),
+      sbRaw(env, 'GET', 'site_settings?id=eq.1&select=store_name,tagline,logo_url,discord_card_style,hero_image,announcement_text&limit=1'),
+      sbRaw(env, 'GET', 'site_settings?id=eq.1&select=announcement_speed,announcement_enabled,discord_card_bottom,why_content,recent_speed&limit=1').catch(() => null),
+      sbRaw(env, 'GET', 'site_settings?id=eq.1&select=why_card_style&limit=1').catch(() => null),
+      sbRaw(env, 'GET', 'site_settings?id=eq.1&select=header_cfg&limit=1').catch(() => null),
+    ]);
+    if (!st.ok) { console.error('admin_shop_stats failed', st.status, st.text); return json({ error: 'ດຶງສະຖິຕິບໍ່ສຳເລັດ' }, 502); }
+    const s0 = set.ok && Array.isArray(set.data) && set.data[0] ? set.data[0] : {};
+    const exp = env.SHOP_EXPIRES_AT ? Date.parse(env.SHOP_EXPIRES_AT) : NaN;
+    const renew = /^https:\/\//.test(String(env.SHOP_RENEW_URL || '')) ? String(env.SHOP_RENEW_URL) : null;
+    return json({
+      ok: true,
+      stats: st.data,
+      shop: { name: s0.store_name || 'DEK MASH', tagline: s0.tagline || '', logo: s0.logo_url || null, banner: s0.hero_image || null, announcement: s0.announcement_text || '', recent_speed: (spd && spd.ok && Array.isArray(spd.data) && spd.data[0] && Number(spd.data[0].recent_speed)) || null, why: (spd && spd.ok && Array.isArray(spd.data) && spd.data[0] && spd.data[0].why_content) || null, discord_bottom: !!(spd && spd.ok && Array.isArray(spd.data) && spd.data[0] && spd.data[0].discord_card_bottom === true), announcement_enabled: !(spd && spd.ok && Array.isArray(spd.data) && spd.data[0] && spd.data[0].announcement_enabled === false), announcement_speed: (spd && spd.ok && Array.isArray(spd.data) && spd.data[0] && Number(spd.data[0].announcement_speed)) || null, discord_style: ['a', 'b'].includes(s0.discord_card_style) ? s0.discord_card_style : 'classic', header_cfg: (hdr && hdr.ok && Array.isArray(hdr.data) && hdr.data[0] && hdr.data[0].header_cfg) || null, why_style: (wsr && wsr.ok && Array.isArray(wsr.data) && wsr.data[0] && wsr.data[0].why_card_style === 'b') ? 'b' : 'classic' },
+      rental: { expires_at: Number.isFinite(exp) ? new Date(exp).toISOString() : null, renew_url: renew },
+      admin: { name: String(admin.username || admin.email || 'A') },
+    });
+  } catch (err) {
+    console.error('handleShopStats failed:', err);
+    return json({ error: 'ເກີດຂໍ້ຜິດພາດ ລອງໃໝ່ອີກຄັ້ງ' }, 502);
+  }
+}
+
+
+/* =====================================================================
+   Webhook Discord แยกห้อง 6 ประเภท (หน้า webhook-settings.html)
+   - เก็บค่าใน KV (SESSIONS) คีย์ webhook:cfg — ไม่ต้องเพิ่มคอลัมน์ใน Supabase
+   - ลิงก์ webhook เป็นความลับ: ส่งกลับหน้าแอดมินแบบปิดบังเท่านั้น
+   - ข้อความที่ส่งเข้า Discord เป็นภาษาลาวทั้งหมด
+   ===================================================================== */
+const WH_KEYS = ['low_stock', 'signup', 'purchase_fail', 'out_of_stock', 'topup_fail', 'daily'];
+const WH_NAME_TH = { low_stock: 'สินค้าใกล้หมด', signup: 'สมาชิกใหม่', purchase_fail: 'ซื้อไม่สำเร็จ', out_of_stock: 'สินค้าหมด', topup_fail: 'เติมเงินออโต้ไม่สำเร็จ', daily: 'สรุปยอดรายวัน' };
+const WH_REASON_LAO = {
+  INSUFFICIENT_BALANCE: 'ຍອດເງິນບໍ່ພຽງພໍ',
+  OUT_OF_STOCK: 'ສິນຄ້າໝົດສະຕັອກ',
+  PRODUCT_PAUSED: 'ສິນຄ້າຢຸດຂາຍຊົ່ວຄາວ',
+  PRODUCT_NOT_FOUND: 'ບໍ່ພົບສິນຄ້າ / ໄລຍະເວລາ',
+  COUPON: 'ໂຄ້ດສ່ວນຫຼຸດໃຊ້ບໍ່ໄດ້',
+  SYSTEM: 'ລະບົບຂັດຂ້ອງ (ບໍ່ຮູ້ສາເຫດ)',
+};
+const WH_URL_RE = /^https:\/\/(?:(?:canary|ptb)\.)?discord(?:app)?\.com\/api\/(?:v\d+\/)?webhooks\/\d+\/[\w-]+$/;
+const WH_FOOT = 'DEKMASH STORE • ລະບົບແຈ້ງເຕືອນອັດຕະໂນມັດ';
+const WH_DEF = () => ({
+  low_stock: { on: false, url: '', threshold: 3, all: false, products: [] },
+  signup: { on: false, url: '' },
+  purchase_fail: { on: false, url: '', reasons: ['INSUFFICIENT_BALANCE', 'OUT_OF_STOCK', 'PRODUCT_NOT_FOUND', 'SYSTEM'] },
+  out_of_stock: { on: false, url: '', all: false, products: [] },
+  topup_fail: { on: false, url: '' },
+  daily: { on: false, url: '', hour: 0 },
+});
+let whCache = null, whCacheAt = 0;
+const whThrottle = new Map();
+
+async function whGetCfg(env, fresh) {
+  if (!fresh && whCache && Date.now() - whCacheAt < 30000) return whCache;
+  let saved = null;
+  if (env.SESSIONS) { try { saved = JSON.parse((await env.SESSIONS.get('webhook:cfg')) || 'null'); } catch { saved = null; } }
+  const cfg = WH_DEF();
+  if (saved && typeof saved === 'object') for (const k of WH_KEYS) if (saved[k] && typeof saved[k] === 'object') Object.assign(cfg[k], saved[k]);
+  whCache = cfg; whCacheAt = Date.now();
+  return cfg;
+}
+
+const whFmt = (n) => String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+const whP2 = (n) => String(n).padStart(2, '0');
+const whDayInfo = (startMs) => { const d = new Date(startMs + 7 * 3600000); return { key: `${d.getUTCFullYear()}-${whP2(d.getUTCMonth() + 1)}-${whP2(d.getUTCDate())}`, text: `${whP2(d.getUTCDate())}/${whP2(d.getUTCMonth() + 1)}/${d.getUTCFullYear()}` }; };
+const whDayStart = (nowMs) => Math.floor((nowMs + 7 * 3600000) / 86400000) * 86400000 - 7 * 3600000;
+const whCut = (s, n) => String(s == null ? '' : s).slice(0, n) || '-';
+
+async function whPost(url, embed) {
+  try {
+    const res = await fetch(url, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: 'DEKMASH Alert', embeds: [embed] }),
+      signal: AbortSignal.timeout(6000),
+    });
+    if (res.ok) return { ok: true };
+    const t = await res.text();
+    console.error('whPost: Discord ตอบ', res.status, t.slice(0, 200));
+    return { ok: false, status: res.status };
+  } catch (e) { console.error('whPost failed', e); return { ok: false, status: 0 }; }
+}
+async function whSend(env, key, embed, opts) {
+  const cfg = await whGetCfg(env);
+  const c = cfg[key];
+  const url = (opts && opts.url) || c.url;
+  if (!url) return { ok: false, error: 'no_url' };
+  if (!(opts && opts.force) && !c.on) return { ok: false, error: 'off' };
+  return whPost(url, embed);
+}
+const whEmbed = (o) => ({ title: o.title, description: o.desc, color: o.color, fields: (o.fields || []).map((f) => ({ name: f.name, value: String(f.value).slice(0, 1000) || '-', inline: !!f.inline })), timestamp: new Date().toISOString(), footer: { text: WH_FOOT } });
+const whBg = (ctx, p) => { const q = p.catch((e) => console.error('wh task failed', e)); if (ctx && ctx.waitUntil) ctx.waitUntil(q); return q; };
+
+async function whBump(env, name) {
+  if (!env.SESSIONS) return 0;
+  try {
+    const k = `whc:${whDayInfo(whDayStart(Date.now())).key}:${name}`;
+    const n = (Number(await env.SESSIONS.get(k)) || 0) + 1;
+    await env.SESSIONS.put(k, String(n), { expirationTtl: 3 * 86400 });
+    return n;
+  } catch { return 0; }
+}
+
+/* ---------- embed ของแต่ละประเภท (ตัวอย่างข้อมูลใช้ตอนกดทดสอบ) ---------- */
+function whEmbedLowStock(d) {
+  return whEmbed({ title: '⚠️ ສິນຄ້າໃກ້ຈະໝົດສະຕັອກ', color: 0xf5a623,
+    desc: `ສິນຄ້າ **${whCut(d.name, 200)}** ເຫຼືອສະຕັອກໜ້ອຍແລ້ວ\nກະລຸນາເພີ່ມສະຕັອກໂດຍໄວ ເພື່ອບໍ່ໃຫ້ເສຍໂອກາດຂາຍ 🛒`,
+    fields: [
+      { name: '📦 ສິນຄ້າ', value: whCut(d.name, 200), inline: true },
+      ...(d.duration ? [{ name: '⏱️ ໄລຍະເວລາ', value: whCut(d.duration, 100), inline: true }] : []),
+      { name: '📉 ເຫຼືອສະຕັອກ', value: `**${d.stock}** ຊິ້ນ`, inline: true },
+      { name: '🔔 ເກນແຈ້ງເຕືອນ', value: `ເຫຼືອ ≤ ${d.threshold} ຊິ້ນ`, inline: true },
+    ] });
+}
+function whEmbedOutStock(d) {
+  return whEmbed({ title: '🚫 ສິນຄ້າໝົດສະຕັອກແລ້ວ', color: 0xe53935,
+    desc: `ສິນຄ້າ **${whCut(d.name, 200)}** ໝົດສະຕັອກແລ້ວ!\nລູກຄ້າຈະຊື້ບໍ່ໄດ້ຈົນກວ່າຈະເພີ່ມສະຕັອກໃໝ່`,
+    fields: [
+      { name: '📦 ສິນຄ້າ', value: whCut(d.name, 200), inline: true },
+      ...(d.duration ? [{ name: '⏱️ ໄລຍະເວລາ', value: whCut(d.duration, 100), inline: true }] : []),
+      { name: '📉 ສະຕັອກ', value: '**0** ຊິ້ນ', inline: true },
+    ] });
+}
+function whEmbedSignup(d) {
+  return whEmbed({ title: '🎉 ມີສະມາຊິກໃໝ່ສະໝັກ!', color: 0x2ecc71,
+    desc: 'ຍິນດີຕ້ອນຮັບສະມາຊິກໃໝ່ເຂົ້າສູ່ຮ້ານ 💚',
+    fields: [
+      { name: '👤 ຊື່ຜູ້ໃຊ້', value: whCut(d.username, 100), inline: true },
+      { name: '📧 ອີເມວ', value: whCut(d.email, 150), inline: true },
+      { name: '📅 ສະໝັກມື້ນີ້', value: `**${d.today}** ຄົນ`, inline: true },
+    ] });
+}
+function whEmbedPurchaseFail(d) {
+  const f = [
+    { name: '👤 ລູກຄ້າ', value: whCut(d.user, 150), inline: true },
+    { name: '📦 ສິນຄ້າ', value: whCut(d.product, 200) + (d.duration ? ` (${d.duration})` : ''), inline: true },
+    { name: '❗ ເຫດຜົນ', value: `**${WH_REASON_LAO[d.reason] || WH_REASON_LAO.SYSTEM}**`, inline: false },
+  ];
+  if (d.reason === 'INSUFFICIENT_BALANCE' && d.price != null) {
+    f.push({ name: '💰 ຍອດເງິນຄົງເຫຼືອ', value: `${whFmt(d.balance)} ₭`, inline: true });
+    f.push({ name: '🏷️ ລາຄາສິນຄ້າ', value: `${whFmt(d.price)} ₭`, inline: true });
+    f.push({ name: '➖ ຂາດອີກ', value: `**${whFmt(Math.max(0, d.price - d.balance))} ₭**`, inline: true });
+  }
+  if (d.detail) f.push({ name: '🛠️ ລາຍລະອຽດ', value: '```' + String(d.detail).slice(0, 300).replace(/`/g, "'") + '```', inline: false });
+  return whEmbed({ title: '❌ ລູກຄ້າສັ່ງຊື້ບໍ່ສຳເລັດ', color: 0xe53935, desc: 'ມີການສັ່ງຊື້ທີ່ບໍ່ສຳເລັດ ກວດສອບຂໍ້ມູນດ້ານລຸ່ມ 👇', fields: f });
+}
+function whEmbedTopupFail(d) {
+  const f = [
+    { name: '👤 ລູກຄ້າ', value: whCut(d.user, 150), inline: true },
+    { name: '💵 ຈຳນວນເງິນ', value: `${whFmt(d.amount)} ₭`, inline: true },
+    { name: '❗ ເຫດຜົນ', value: `**${whCut(d.reason, 300)}**`, inline: false },
+  ];
+  if (d.ref) f.push({ name: '🔖 ເລກອ້າງອີງ', value: '`' + String(d.ref).slice(0, 60).replace(/`/g, '') + '`', inline: true });
+  f.push({ name: '📌 ສະຖານະ', value: d.handed ? 'ສົ່ງໃຫ້ແອດມິນກວດຄືນດ້ວຍມື' : 'ປະຕິເສດອັດຕະໂນມັດ (ລູກຄ້າໄດ້ຮັບແຈ້ງແລ້ວ)', inline: true });
+  if (d.detail) f.push({ name: '🛠️ Error', value: '```' + String(d.detail).slice(0, 300).replace(/`/g, "'") + '```', inline: false });
+  return whEmbed({ title: '💸 ເຕີມເງິນອັດຕະໂນມັດບໍ່ສຳເລັດ', color: 0xff7043, desc: 'ລະບົບເຕີມເງິນອັດຕະໂນມັດຂຶ້ນ error ກະລຸນາກວດສອບ', fields: f });
+}
+
+/* ---------- รายงานยอดรายวัน ---------- */
+async function whFetchAll(env, table, params) {
+  const out = [];
+  for (let off = 0; off < 20000; off += 1000) {
+    const rows = await supabaseSelect(env, table, Object.assign({}, params, { limit: '1000', offset: String(off) }));
+    out.push(...(rows || []));
+    if (!rows || rows.length < 1000) break;
+  }
+  return out;
+}
+async function whBuildDaily(env, dayOffset) {
+  const now = Date.now(), DAY = 86400000;
+  const todayStart = whDayStart(now);
+  const start = dayOffset ? todayStart - DAY : todayStart;
+  const end = dayOffset ? todayStart : now + 1;
+  const pStart = start - DAY, pEnd = dayOffset ? start : start + (now - todayStart);
+  const win = (a, b) => `(created_at.gte.${new Date(a).toISOString()},created_at.lt.${new Date(b).toISOString()})`;
+  const [orders, prev, topups] = await Promise.all([
+    whFetchAll(env, 'orders', { select: 'product_name,price,created_at', status: 'eq.completed', and: win(start, end), order: 'created_at.asc' }),
+    whFetchAll(env, 'orders', { select: 'price', status: 'eq.completed', and: win(pStart, pEnd), order: 'created_at.asc' }).catch(() => []),
+    whFetchAll(env, 'topup_requests', { select: 'amount', status: 'eq.approved', and: win(start, end), order: 'created_at.asc' }).catch(() => []),
+  ]);
+  const sum = (a, k) => a.reduce((s, r) => s + (Number(r[k]) || 0), 0);
+  const revenue = sum(orders, 'price'), count = orders.length, prevRev = sum(prev, 'price');
+  const byProd = new Map(), byHour = new Array(24).fill(0);
+  for (const o of orders) {
+    const n = o.product_name || 'ບໍ່ລະບຸ';
+    const e = byProd.get(n) || { q: 0, r: 0 }; e.q += 1; e.r += Number(o.price) || 0; byProd.set(n, e);
+    byHour[new Date(new Date(o.created_at).getTime() + 7 * 3600000).getUTCHours()] += Number(o.price) || 0;
+  }
+  const top = [...byProd.entries()].sort((a, b) => b[1].r - a[1].r).slice(0, 5);
+  const medals = ['🥇', '🥈', '🥉', '4️⃣', '5️⃣'];
+  const peak = byHour.some((x) => x > 0) ? byHour.indexOf(Math.max(...byHour)) : -1;
+  const di = whDayInfo(start);
+  let cmp = '—';
+  if (prevRev > 0) { const pc = ((revenue - prevRev) / prevRev) * 100; cmp = `${pc >= 0 ? '🔺 +' : '🔻 '}${pc.toFixed(1)}%`; }
+  else if (revenue > 0) cmp = '🔺 ໃໝ່';
+  const cnt = async (n) => (env.SESSIONS ? Number(await env.SESSIONS.get(`whc:${di.key}:${n}`)) || 0 : 0);
+  const [nSign, nPF, nTF] = await Promise.all([cnt('signup'), cnt('pfail'), cnt('tfail')]);
+  return whEmbed({
+    title: `📊 ສະຫຼຸບຍອດປະຈຳວັນ • ${di.text}`, color: 0x2ecc71,
+    desc: `${dayOffset ? 'ສະຫຼຸບຂອງມື້ວານທັງມື້' : 'ສະຫຼຸບຍອດຂອງມື້ນີ້ ຈົນເຖິງຕອນນີ້'} (ເວລາລາວ)\n\n💰 **ຍອດຂາຍລວມ**\n\`\`\`fix\n${whFmt(revenue)} ₭\n\`\`\``,
+    fields: [
+      { name: '🧾 ຈຳນວນອໍເດີ', value: `**${whFmt(count)}** ອໍເດີ`, inline: true },
+      { name: '📈 ສະເລ່ຍ / ອໍເດີ', value: `${whFmt(count ? revenue / count : 0)} ₭`, inline: true },
+      { name: dayOffset ? '↕️ ທຽບມື້ກ່ອນ' : '↕️ ທຽບມື້ວານ (ເວລາດຽວກັນ)', value: cmp, inline: true },
+      { name: '💳 ຍອດເຕີມເງິນ', value: `**${whFmt(sum(topups, 'amount'))} ₭**\n${whFmt(topups.length)} ລາຍການ`, inline: true },
+      { name: '👥 ສະມາຊິກໃໝ່', value: `**${nSign}** ຄົນ`, inline: true },
+      { name: '⏰ ຊ່ວງຂາຍດີສຸດ', value: peak >= 0 ? `${whP2(peak)}:00 – ${whP2(peak)}:59\n${whFmt(byHour[peak])} ₭` : '—', inline: true },
+      { name: '❌ ສັ່ງຊື້ບໍ່ສຳເລັດ', value: `${nPF} ຄັ້ງ`, inline: true },
+      { name: '💸 ເຕີມເງິນອັດຕະໂນມັດບໍ່ສຳເລັດ', value: `${nTF} ຄັ້ງ`, inline: true },
+      { name: '🏆 ສິນຄ້າຂາຍດີ Top 5', value: top.length ? top.map((t, i) => `${medals[i]} **${whCut(t[0], 60)}**\n┗ ${t[1].q} ຊິ້ນ • ${whFmt(t[1].r)} ₭`).join('\n') : 'ຍັງບໍ່ມີການຂາຍ', inline: false },
+    ],
+  });
+}
+
+/* ---------- สต็อก: ใกล้หมด / หมด (แจ้งเฉพาะตอน "เปลี่ยนสถานะ" กันสแปม) ---------- */
+async function whStockVariants(env, cfg, onlyProductId) {
+  const want = (c) => (c.on && c.url ? c : null);
+  const lo = want(cfg.low_stock), out = want(cfg.out_of_stock);
+  if (!lo && !out) return [];
+  const prodFilter = { select: 'id,name,duration_enabled', or: '(archived.is.null,archived.eq.false)' };
+  let products = await supabaseSelect(env, 'products', prodFilter);
+  products = (products || []).filter((p) => (!onlyProductId || String(p.id) === String(onlyProductId)));
+  const sel = (c) => (c ? (c.all ? null : new Set((c.products || []).map(String))) : undefined);
+  const loSel = sel(lo), outSel = sel(out);
+  const inSel = (s, id) => s === undefined ? false : (s === null ? true : s.has(String(id)));
+  products = products.filter((p) => inSel(loSel, p.id) || inSel(outSel, p.id));
+  if (!products.length) return [];
+  const ids = products.map((p) => p.id);
+  const durs = await supabaseSelect(env, 'product_durations', { select: 'id,product_id,label', product_id: `in.(${ids.join(',')})` }).catch(() => []);
+  const dIds = (durs || []).map((d) => d.id);
+  const [ps, ds] = await Promise.all([
+    supabaseRpc(env, 'get_bulk_product_stock', { product_ids: ids }),
+    dIds.length ? supabaseRpc(env, 'get_bulk_duration_stock', { duration_ids: dIds }) : [],
+  ]);
+  const pm = new Map((ps || []).map((r) => [String(r.product_id), Number(r.stock) || 0]));
+  const dm = new Map((ds || []).map((r) => [String(r.duration_id), Number(r.stock) || 0]));
+  const rows = [];
+  for (const p of products) {
+    const own = (durs || []).filter((d) => String(d.product_id) === String(p.id));
+    const flags = { lo: inSel(loSel, p.id), out: inSel(outSel, p.id) };
+    if (p.duration_enabled && own.length) own.forEach((d) => rows.push({ vid: 'd' + d.id, name: p.name, duration: d.label, stock: dm.get(String(d.id)) || 0, ...flags }));
+    else rows.push({ vid: 'p' + p.id, name: p.name, duration: '', stock: pm.get(String(p.id)) || 0, ...flags });
+  }
+  return rows;
+}
+async function whCheckStock(env, onlyProductId) {
+  if (!env.SESSIONS) return;
+  const cfg = await whGetCfg(env);
+  const rows = await whStockVariants(env, cfg, onlyProductId);
+  const th = Math.max(1, Number(cfg.low_stock.threshold) || 3);
+  for (const r of rows) {
+    const next = r.stock <= 0 ? 'out' : (r.stock <= th ? 'low' : '');
+    const key = `whs:${r.vid}`;
+    const prev = (await env.SESSIONS.get(key)) || '';
+    if (next === prev) continue;
+    if (next) await env.SESSIONS.put(key, next, { expirationTtl: 90 * 86400 }); else await env.SESSIONS.delete(key);
+    if (next === 'out' && r.out) await whSend(env, 'out_of_stock', whEmbedOutStock(r));
+    else if (next === 'low' && prev === '' && r.lo) await whSend(env, 'low_stock', whEmbedLowStock({ ...r, threshold: th }));
+  }
+}
+
+/* ---------- ตัวแจ้งเตือนที่ผูกกับเหตุการณ์ ---------- */
+async function whNotifySignup(env, d) {
+  try {
+    const n = await whBump(env, 'signup');
+    await whSend(env, 'signup', whEmbedSignup({ ...d, today: n || 1 }));
+  } catch (e) { console.error('whNotifySignup', e); }
+}
+async function whNotifyPurchaseFail(env, d) {
+  try {
+    await whBump(env, 'pfail');
+    const cfg = await whGetCfg(env);
+    const c = cfg.purchase_fail;
+    if (!c.on || !c.url || !(c.reasons || []).includes(d.reason)) return;
+    const tk = `${d.userId}:${d.reason}:${d.productId}`;
+    if (Date.now() - (whThrottle.get(tk) || 0) < 60000) return; // ลูกค้ากดซ้ำรัวๆ ไม่ส่งซ้ำใน 1 นาที
+    whThrottle.set(tk, Date.now());
+    if (whThrottle.size > 500) whThrottle.clear();
+    let product = '-', duration = '', price = null, balance = 0;
+    try {
+      const pr = await supabaseSelect(env, 'products', { select: 'name,price', id: `eq.${d.productId}`, limit: '1' });
+      if (pr && pr[0]) { product = pr[0].name; price = Number(pr[0].price) || 0; }
+      if (d.durationId) {
+        const du = await supabaseSelect(env, 'product_durations', { select: 'label,price', id: `eq.${d.durationId}`, limit: '1' });
+        if (du && du[0]) { duration = du[0].label; if (du[0].price != null) price = Number(du[0].price) || 0; }
+      }
+      if (d.reason === 'INSUFFICIENT_BALANCE') {
+        const w = await supabaseSelect(env, 'wallets', { select: 'balance', user_id: `eq.${d.userId}`, limit: '1' });
+        balance = (w && w[0] && Number(w[0].balance)) || 0;
+      }
+    } catch (e) { console.error('whNotifyPurchaseFail lookup', e); }
+    await whSend(env, 'purchase_fail', whEmbedPurchaseFail({ user: d.email || d.userId, product, duration, reason: d.reason, price, balance, detail: d.detail }));
+  } catch (e) { console.error('whNotifyPurchaseFail', e); }
+}
+const whReasonFromKey = (k) => (!k ? 'SYSTEM' : (k.startsWith('COUPON') ? 'COUPON' : k));
+async function whNotifyTopupFail(env, d) {
+  try {
+    await whBump(env, 'tfail');
+    await whSend(env, 'topup_fail', whEmbedTopupFail(d));
+  } catch (e) { console.error('whNotifyTopupFail', e); }
+}
+function whTopupReasonLao(r) {
+  const s = String(r || '');
+  if (/TOPUP_API_KEY/.test(s)) return 'ຍັງບໍ່ໄດ້ຕັ້ງຄ່າ API ກວດສະລິບອັດຕະໂນມັດ';
+  if (/no QR/.test(s)) return 'ອ່ານ QR ໃນສະລິບບໍ່ໄດ້ ແລະ ບໍ່ມີເລກອ້າງອີງ';
+  if (/api http (401|403)/.test(s)) return 'API ກວດສະລິບປະຕິເສດ (ກວດ API Key)';
+  if (/api http 402/.test(s)) return 'ເຄຣດິດ API ກວດສະລິບໝົດ';
+  if (/api http 429/.test(s)) return 'API ກວດສະລິບຖືກຈຳກັດຈຳນວນຄັ້ງ';
+  if (/api http|api exception/.test(s)) return 'ລະບົບກວດສະລິບຂັດຂ້ອງ';
+  if (/receiver/.test(s)) return 'ບັນຊີ/ຊື່ຜູ້ຮັບໃນສະລິບບໍ່ຕົງ ຫຼື ຍັງບໍ່ໄດ້ຕັ້ງຄ່າ';
+  return 'ເຕີມອັດຕະໂນມັດບໍ່ໄດ້ — ສົ່ງໃຫ້ແອດມິນກວດ';
+}
+
+/* ---------- cron (ทุกชั่วโมง): รายงานรายวัน + ตรวจสต็อก ---------- */
+async function whCron(env) {
+  try { await cleanupDecidedSlips(env); } catch (e) { console.error('whCron slip cleanup', e); }
+  try { await whCheckStock(env); } catch (e) { console.error('whCron stock', e); }
+  try {
+    const cfg = await whGetCfg(env, true);
+    const c = cfg.daily;
+    if (!c.on || !c.url || !env.SESSIONS) return;
+    const lao = new Date(Date.now() + 7 * 3600000);
+    if (lao.getUTCHours() !== (Number(c.hour) || 0)) return;
+    const mark = `whdaily:${whDayInfo(whDayStart(Date.now())).key}`;
+    if (await env.SESSIONS.get(mark)) return;
+    await env.SESSIONS.put(mark, '1', { expirationTtl: 2 * 86400 });
+    const r = await whSend(env, 'daily', await whBuildDaily(env, (Number(c.hour) || 0) === 0 ? 1 : 0));
+    if (!r.ok) await env.SESSIONS.delete(mark);
+  } catch (e) { console.error('whCron daily', e); }
+}
+
+/* ---------- API หน้าแอดมิน ---------- */
+const whMask = (u) => (u ? 'https://discord.com/api/webhooks/••••' + u.slice(-6) : '');
+async function handleAdminWebhooks(request, env, url) {
+  const admin = await getSessionUser(request, env);
+  if (!admin || !admin.isAdmin) return json({ error: 'ไม่มีสิทธิ์เข้าถึง — ต้องล็อกอินเป็นแอดมินก่อน' }, 403);
+  if (!env.SESSIONS) return json({ error: 'ยังไม่ได้ผูก KV (SESSIONS) กับ Worker' }, 500);
+  const sub = url.pathname.replace('/api/admin/webhooks', '');
+
+  if (sub === '' && request.method === 'GET') {
+    const cfg = await whGetCfg(env, true);
+    const out = {};
+    for (const k of WH_KEYS) { const { url: u, ...rest } = cfg[k]; out[k] = { ...rest, url_set: !!u, url_mask: whMask(u) }; }
+    let products = [];
+    try {
+      const ps = await supabaseSelect(env, 'products', { select: 'id,name,category,duration_enabled,paused', or: '(archived.is.null,archived.eq.false)', order: 'name.asc' });
+      const ids = (ps || []).map((p) => p.id);
+      const durs = ids.length ? await supabaseSelect(env, 'product_durations', { select: 'id,product_id' }).catch(() => []) : [];
+      const [a, b] = await Promise.all([
+        ids.length ? supabaseRpc(env, 'get_bulk_product_stock', { product_ids: ids }) : [],
+        durs.length ? supabaseRpc(env, 'get_bulk_duration_stock', { duration_ids: durs.map((d) => d.id) }) : [],
+      ]);
+      const pm = new Map((a || []).map((r) => [String(r.product_id), Number(r.stock) || 0]));
+      const dm = new Map((b || []).map((r) => [String(r.duration_id), Number(r.stock) || 0]));
+      products = (ps || []).map((p) => {
+        const own = durs.filter((d) => String(d.product_id) === String(p.id));
+        const stock = (p.duration_enabled && own.length) ? own.reduce((s, d) => s + (dm.get(String(d.id)) || 0), 0) : (pm.get(String(p.id)) || 0);
+        return { id: p.id, name: p.name, category: p.category || '', stock };
+      });
+    } catch (e) { console.error('webhooks products', e); }
+    return json({ ok: true, cfg: out, products, reasons: Object.entries(WH_REASON_LAO).map(([k, v]) => ({ key: k, label: v })) });
+  }
+
+  if (sub === '' && request.method === 'POST') {
+    let body = null;
+    try { body = await request.json(); } catch { return json({ error: 'ข้อมูลไม่ถูกต้อง' }, 400); }
+    const inc = (body && body.cfg) || {};
+    const cfg = await whGetCfg(env, true);
+    for (const k of WH_KEYS) {
+      const i = inc[k]; if (!i || typeof i !== 'object') continue;
+      const o = cfg[k];
+      if (i.url === null) o.url = '';
+      else if (typeof i.url === 'string' && i.url.trim()) {
+        if (!WH_URL_RE.test(i.url.trim())) return json({ error: `ลิงก์ Webhook ของ "${WH_NAME_TH[k]}" ไม่ถูกต้อง (ต้องเป็นลิงก์ Discord Webhook)` }, 400);
+        o.url = i.url.trim();
+      }
+      if (i.on !== undefined) o.on = i.on === true;
+      if (o.on && !o.url) return json({ error: `กรุณาใส่ลิงก์ Webhook ของ "${WH_NAME_TH[k]}" ก่อนเปิดใช้งาน` }, 400);
+      if (k === 'low_stock' || k === 'out_of_stock') {
+        if (i.all !== undefined) o.all = i.all === true;
+        if (Array.isArray(i.products)) o.products = [...new Set(i.products.map(String).filter((x) => /^[\w-]{1,64}$/.test(x)))].slice(0, 1000);
+      }
+      if (k === 'low_stock' && i.threshold !== undefined) { const t = Math.round(Number(i.threshold)); if (!(t >= 1 && t <= 1000)) return json({ error: 'จำนวนที่ให้เตือนต้องอยู่ระหว่าง 1–1000' }, 400); o.threshold = t; }
+      if (k === 'purchase_fail' && Array.isArray(i.reasons)) o.reasons = i.reasons.filter((x) => WH_REASON_LAO[x]);
+      if (k === 'daily' && i.hour !== undefined) { const h = Math.round(Number(i.hour)); if (!(h >= 0 && h <= 23)) return json({ error: 'ชั่วโมงไม่ถูกต้อง' }, 400); o.hour = h; }
+    }
+    await env.SESSIONS.put('webhook:cfg', JSON.stringify(cfg));
+    whCache = null;
+    return json({ ok: true });
+  }
+
+  if (sub === '/test' && request.method === 'POST') {
+    let body = null;
+    try { body = await request.json(); } catch { return json({ error: 'ข้อมูลไม่ถูกต้อง' }, 400); }
+    const k = String(body && body.key);
+    if (!WH_KEYS.includes(k)) return json({ error: 'ประเภทไม่ถูกต้อง' }, 400);
+    let u = body.url ? String(body.url).trim() : '';
+    if (u && !WH_URL_RE.test(u)) return json({ error: 'ลิงก์ Webhook ไม่ถูกต้อง (ต้องเป็นลิงก์ Discord Webhook)' }, 400);
+    const cfg = await whGetCfg(env, true);
+    u = u || cfg[k].url;
+    if (!u) return json({ error: 'ยังไม่ได้ใส่ลิงก์ Webhook' }, 400);
+    const prod = String(body.product || '').slice(0, 100) || 'ສິນຄ້າຕົວຢ່າງ (ທົດສອບ)';
+    const T = '🧪 [ທົດສອບ] ';
+    let em;
+    if (k === 'low_stock') em = whEmbedLowStock({ name: prod, stock: Math.max(1, Math.min(Number(cfg.low_stock.threshold) || 3, 3)), threshold: cfg.low_stock.threshold || 3 });
+    else if (k === 'out_of_stock') em = whEmbedOutStock({ name: prod });
+    else if (k === 'signup') em = whEmbedSignup({ username: 'ຜູ້ໃຊ້ທົດສອບ', email: 'test@example.com', today: 1 });
+    else if (k === 'purchase_fail') em = whEmbedPurchaseFail({ user: 'test@example.com', product: prod, reason: 'INSUFFICIENT_BALANCE', price: 50000, balance: 20000 });
+    else if (k === 'topup_fail') em = whEmbedTopupFail({ user: 'test@example.com', amount: 100000, reason: 'ສະລິບໃບນີ້ຖືກໃຊ້ແລ້ວ', ref: 'TEST123456', detail: 'api http 400 (ຕົວຢ່າງ)' });
+    else em = await whBuildDaily(env, 0);
+    em.title = T + em.title;
+    const r = await whPost(u, em);
+    if (!r.ok) return json({ error: r.status === 404 || r.status === 401 ? 'Discord ตอบกลับว่าไม่พบ Webhook นี้ (อาจถูกลบ/ลิงก์ผิด)' : 'ส่งเข้า Discord ไม่สำเร็จ (' + (r.status || 'timeout') + ')' }, 502);
+    return json({ ok: true });
+  }
+  return json({ error: 'Not found' }, 404);
 }

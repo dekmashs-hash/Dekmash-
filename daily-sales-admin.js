@@ -10,7 +10,7 @@
   'use strict';
   const TZ_OFFSET_MS = 7 * 3600 * 1000; // ເວລາລາວ UTC+7 (ບໍ່ມີ DST)
   const DAY_MS = 24 * 3600 * 1000;
-  const REFRESH_MS = 60 * 1000;
+  const REFRESH_MS = 5 * 60 * 1000;
   const PAGE = 1000;
 
   const fmt = (n) => Number(n || 0).toLocaleString('de-DE');
@@ -146,7 +146,7 @@
     build();
     load();
     setInterval(tick, 1000);
-    setInterval(load, REFRESH_MS);
+    setInterval(() => { if (!document.hidden) load(); }, REFRESH_MS);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
   }
 
