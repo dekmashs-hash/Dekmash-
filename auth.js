@@ -30,7 +30,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   /* ---------- 2) Toast helper ---------- */
   let toastTimer = null;
-  function showToast(message, isError = false, duration = 2600) {
+  function showToast(message, isError = false, duration = 2600) { window.SFX && SFX.play(isError ? 'error' : 'notify');
     let toast = document.querySelector('.toast');
     if (!toast) {
       toast = document.createElement('div');

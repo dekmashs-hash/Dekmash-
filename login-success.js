@@ -12,7 +12,7 @@
     } catch (e) {}
   }
   // เสียง "ติ๊ง-ติ๊ง" สองโน้ตขึ้น (สังเคราะห์ ไม่ต้องใช้ไฟล์เสียง)
-  function ding() {
+  function ding() { if (window.SFX && SFX.isMuted()) return; window.__sfxFx = Date.now();
     try {
       unlock();
       if (!ctx) return;
@@ -31,7 +31,7 @@
   }
   // เสียงตอนซื้อสินค้าสำเร็จ: โน้ตชุดเดียวกับเสียงล็อกอิน (880 -> 1318.5Hz) แต่ช้าลงและก้องยาวขึ้น
   // ไม่ให้เร็วเกินไป (เว้นช่วงระหว่างโน้ต 0.19 วิ, ก้อง 1.3 วิ)
-  function purchaseDing() {
+  function purchaseDing() { if (window.SFX && SFX.isMuted()) return; window.__sfxFx = Date.now();
     try {
       unlock();
       if (!ctx) return;
@@ -50,7 +50,7 @@
   }
   // เสียงเตือนผิดพลาด: โทนทุ้ม 220Hz (โน้ต A3) ตัดเสียงเร็วแล้วค่อยๆ เบาลงใน ~0.4 วิ
   // ใช้ตอน login ไม่ผ่าน และตอนซื้อสินค้าแล้วเงินไม่พอ (สังเคราะห์ ไม่ต้องใช้ไฟล์เสียง)
-  function errorTone() {
+  function errorTone() { if (window.SFX && SFX.isMuted()) return; window.__sfxFx = Date.now();
     try {
       unlock();
       if (!ctx) return;

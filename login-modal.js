@@ -19,7 +19,7 @@
     var s = document.createElement('script'); s.id = 'lm-ls-js'; s.src = '/login-success.js?v=3'; document.head.appendChild(s);
   }
 
-  function toast(msg, isErr) {
+  function toast(msg, isErr) { window.SFX && SFX.play(isErr ? 'error' : 'notify');
     var t = document.querySelector('.lm-toast');
     if (!t) { t = document.createElement('div'); t.className = 'lm-toast'; document.body.appendChild(t); }
     t.textContent = msg; t.classList.toggle('error', !!isErr); t.classList.add('show');

@@ -109,7 +109,7 @@ document.addEventListener('DOMContentLoaded', () => {
   /* ---------- toast ຂໍ້ຄວາມແຈ້ງເຕືອນ (ຂຽນເອງໃນນີ້ເລີຍ ເພາະໜ້ານີ້ບໍ່ໄດ້ link auth.css
      ທີ່ມີ .toast ຢູ່) ---------- */
   let toastTimer = null;
-  function showToast(message, isError = false) {
+  function showToast(message, isError = false) { window.SFX && SFX.play(isError ? 'error' : 'notify');
     let toast = document.querySelector('.topup-toast');
     if (!toast) {
       toast = document.createElement('div');

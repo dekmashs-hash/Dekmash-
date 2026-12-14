@@ -88,7 +88,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   /* ---------- Toast (ໃຊ້ .toast ຮ່ວມກັບ auth.css) ---------- */
   let toastTimer = null;
-  function showToast(message, isError = false) {
+  function showToast(message, isError = false) { window.SFX && SFX.play(isError ? 'error' : 'notify');
     let toast = document.querySelector('.toast');
     if (!toast) {
       toast = document.createElement('div');

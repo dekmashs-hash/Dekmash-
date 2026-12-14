@@ -34,7 +34,7 @@
 
   /* ---------- เสียง / สั่น ---------- */
   var ac = null;
-  function beep(tier) {
+  function beep(tier) { if (window.SFX && SFX.isMuted()) return;
     try {
       var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
       ac = ac || new AC(); if (ac.state === 'suspended') ac.resume();

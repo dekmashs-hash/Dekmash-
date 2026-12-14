@@ -25,7 +25,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   /* ---------- Toast (แชร์แบบเดียวกับ auth.css/.toast) ---------- */
   let toastTimer = null;
-  function showToast(message, isError = false) {
+  function showToast(message, isError = false) { window.SFX && SFX.play(isError ? 'error' : 'notify');
     let toast = document.querySelector('.toast');
     if (!toast) {
       toast = document.createElement('div');
