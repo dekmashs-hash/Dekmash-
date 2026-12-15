@@ -233,6 +233,7 @@
 
   function load(t, play, pos, wallTs) {
     if (!t) return;
+    if (play !== false) wantPlay = true;
     cur = t; loadedId = t.id; endFading = false; clearTimeout(pauseT); pausing = false; if (!autoMuted) armed = false;
     needFadeIn = play !== false && !wallTs; setFx('fade', needFadeIn && S.fadeIn > 0 ? 0 : 1);
     var from = pos > segStart(t) ? pos : segStart(t);
@@ -285,6 +286,7 @@
   }
   function stopPlayback() { clearTimeout(pauseT); pausing = false; cur = null; loadedId = null; if (ytReady) { try { yt.stopVideo(); } catch (e) {} } ytState = -1; setFx('fade', 1); }
   var userPaused = false;
+  var wantPlay = false, skipToggle = false; // wantPlay = ลูกค้า/ระบบตั้งใจให้เพลงเล่น (ยังไม่ได้กดหยุดเอง) → แตะตรงไหนก็เริ่มเล่น
   function go(dir, auto) {
     if (!auto) userPaused = false;
     var q = queue(); if (!q.length) { stopPlayback(); sync(); return; }
@@ -444,21 +446,31 @@
     $('#dkmSeg').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) showPane(b.dataset.pane); });
     $('#dkmList').addEventListener('click', function (e) { var b = e.target.closest('.dkm-pl'); if (!b) return; var t = T.filter(function (x) { return x.id === +b.dataset.id; })[0]; if (t) { if (cur === t && loadedId === t.id) toggleUser(); else select(t); } });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheet(); });
-    // แตะหน้าจอครั้งแรกเพื่อเริ่มเพลง (เบราว์เซอร์ไม่ให้เล่นเองก่อนมีการแตะ)
-    var firstTap = function (e) {
-      if (!armed && !autoMuted) return;
-      if (e.target && e.target.closest && e.target.closest('#dkm')) return;
-      if (autoMuted) { unmuteAuto(); if (!isPlaying() && !userPaused) start(); return; }
+    // แตะ/คลิก/กดคีย์ตรงไหนก็ได้ → เริ่มเพลงทันที (เบราว์เซอร์ไม่ให้เล่นเสียงเองก่อนมีการแตะ) ทำงานทุกสถานะ ไม่ว่าตัวเล่นพร้อมหรือยัง
+    var OWN = '#dkmPlay,#dkmBPlay,#dkmNext,#dkmBNext,#dkmPrev,#dkmList,#dkmSeek';
+    var gestureStart = function (e) {
+      if (!S || !P || !root || !wantPlay || userPaused) return;
+      if (e && e.type === 'keydown' && /^(Shift|Control|Alt|Meta|Escape|CapsLock)$/.test(e.key)) return;
+      var tg = e && e.target;
+      if (tg && tg.closest && tg.closest('#dkm') && tg.closest(OWN)) return; // ปุ่มควบคุมเพลงจัดการเอง
+      if (autoMuted) { // กำลังเล่นแบบปิดเสียงรออยู่ → เปิดเสียง
+        unmuteAuto();
+        if (!isPlaying()) start();
+        return;
+      }
+      if (isPlaying()) return; // เล่นมีเสียงอยู่แล้ว
       armed = false; sync();
-      if (userPaused) return;
+      try { if (ytReady) yt.unMute(); } catch (x) {}
       start();
     };
-    document.addEventListener('click', firstTap, true);
-    document.addEventListener('keydown', firstTap, true);
-    // กดปุ่มไหนในตัวเล่นก็ถือว่าเปิดเสียงแล้ว
-    root.addEventListener('click', function () { unmuteAuto(); }, true);
+    ['click', 'pointerup', 'touchend', 'keydown'].forEach(function (ev) { document.addEventListener(ev, gestureStart, true); });
+    // กดปุ่มไหนในตัวเล่นก็ถือว่าเปิดเสียงแล้ว (และถ้ากำลังเล่นแบบปิดเสียงอยู่ ปุ่มเล่น/หยุดจะแค่เปิดเสียง ไม่หยุดเพลง)
+    root.addEventListener('click', function () {
+      if (autoMuted) { skipToggle = true; setTimeout(function () { skipToggle = false; }, 0); }
+      unmuteAuto();
+    }, true);
   }
-  function toggleUser() { var was = isPlaying(); if (was) { userPaused = true; pause(); } else { userPaused = false; start(); } }
+  function toggleUser() { if (skipToggle) { skipToggle = false; return; } var was = isPlaying(); if (was) { userPaused = true; pause(); } else { userPaused = false; start(); } }
 
   /* ---------- ซิงก์หน้าจอ ---------- */
   function setIcon(btn, name) { var u = btn.querySelector('use'), h = '#dkm-i-' + name; if (u && u.getAttribute('href') !== h) u.setAttribute('href', h); }
