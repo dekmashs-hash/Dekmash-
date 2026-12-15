@@ -144,6 +144,8 @@
     if (lsGet('dkm_min')) mp.classList.add('min');
     renderList(); syncCust();
     startup();
+    // โหลดตัวเล่น YouTube ไว้ล่วงหน้า (เงียบๆ) — มือถือ/Safari จะเล่นเสียงได้ก็ต่อเมื่อสั่งเล่นทันทีตอนแตะ ถ้ารอโหลดหลังแตะจะโดนบล็อก
+    setTimeout(function () { ensureYT(true); }, 600);
   }
 
   /* ---------- toast ---------- */
@@ -160,7 +162,7 @@
   var yt = null, ytReady = false, ytState = -1, ytLoading = false, queued = [];
   var pausing = false, pauseT = 0, endFading = false, armed = false, needFadeIn = false, duckT = 0;
   function whenReady(fn) { if (ytReady) fn(); else { queued.push(fn); ensureYT(); } }
-  function ensureYT() {
+  function ensureYT(quiet) {
     if (ytLoading) return; ytLoading = true;
     var make = function () {
       var vars = { playsinline: 1, controls: 0, disablekb: 1, fs: 0, rel: 0, iv_load_policy: 3, modestbranding: 1 };
@@ -168,12 +170,13 @@
       yt = new YT.Player('dkmYtp', { width: 200, height: 200, playerVars: vars, events: {
         onReady: function () { ytReady = true; applyVolume(); var q = queued; queued = []; q.forEach(function (f) { f(); }); sync(); },
         onStateChange: onYtState, onError: onYtError } });
+      try { var fr = document.getElementById('dkmYtp'); if (fr && fr.tagName === 'IFRAME') fr.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture'); } catch (e) {}
     };
     if (window.YT && window.YT.Player) { make(); return; }
     var prev = window.onYouTubeIframeAPIReady;
     window.onYouTubeIframeAPIReady = function () { if (typeof prev === 'function') try { prev(); } catch (e) {} make(); };
     var s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api';
-    s.onerror = function () { ytLoading = false; toast('ໂຫຼດ YouTube Player ບໍ່ໄດ້ ກວດອິນເຕີເນັດ', 'err'); };
+    s.onerror = function () { ytLoading = false; if (!quiet) toast('ໂຫຼດ YouTube Player ບໍ່ໄດ້ ກວດອິນເຕີເນັດ', 'err'); };
     document.head.appendChild(s);
   }
 
@@ -207,7 +210,17 @@
     sync();
   }
   function select(t) { if (!t) return; if (cur !== t || loadedId !== t.id) load(t, true); else start(); }
+  var verifyT = 0;
+  function verifyPlay(n) {
+    clearTimeout(verifyT);
+    verifyT = setTimeout(function () {
+      if (userPaused || pausing || isPlaying()) return;
+      if (!ytReady && (n || 0) < 6) { verifyPlay((n || 0) + 1); return; }
+      armed = true; toast('ແຕະອີກຄັ້ງເພື່ອເປີດເພງ'); sync();
+    }, 2500);
+  }
   function start() {
+    verifyPlay(0);
     clearTimeout(pauseT); pausing = false; armed = false;
     if (!cur) { var q = queue(); if (q.length) load(q[0], true); return; }
     if (loadedId !== cur.id) { var p = pendingPos; pendingPos = 0; load(cur, true, p); return; }
@@ -363,13 +376,15 @@
     $('#dkmList').addEventListener('click', function (e) { var b = e.target.closest('.dkm-pl'); if (!b) return; var t = T.filter(function (x) { return x.id === +b.dataset.id; })[0]; if (t) { if (cur === t && loadedId === t.id) toggleUser(); else select(t); } });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheet(); });
     // แตะหน้าจอครั้งแรกเพื่อเริ่มเพลง (เบราว์เซอร์ไม่ให้เล่นเองก่อนมีการแตะ)
-    document.addEventListener('pointerdown', function (e) {
+    var firstTap = function (e) {
       if (!armed) return;
-      if (e.target.closest && e.target.closest('#dkm')) return;
+      if (e.target && e.target.closest && e.target.closest('#dkm')) return;
       armed = false; sync();
       if (userPaused) return;
       start();
-    }, true);
+    };
+    document.addEventListener('click', firstTap, true);
+    document.addEventListener('keydown', firstTap, true);
   }
   function toggleUser() { var was = isPlaying(); if (was) { userPaused = true; pause(); } else { userPaused = false; start(); } }
 
