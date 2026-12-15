@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="theme-color" content="#000000"/>
+<meta name="robots" content="noindex, nofollow"/>
+<title>จัดการเพลงพื้นหลัง</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link href="https://fonts.gstatic.com" rel="preconnect" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&amp;family=Rajdhani:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="shop-music.css?v=1" rel="stylesheet"/>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="4.5" width="4.2" height="15" rx="1.2" fill="currentColor" stroke="none"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1.2" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-up" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-eyeoff" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="m3 3 18 18"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></symbol>
+<symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+<symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.5 9a9 9 0 0 1 14.9-3.4L23 10M1 14l4.6 4.4A9 9 0 0 0 20.5 15"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6 8-6s8 2 8 6"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+</defs></svg>
+
+<main class="mu">
+  <header class="mu-top">
+    <a class="mu-back" href="shop-panel.html" aria-label="กลับ"><svg class="i"><use href="#i-back"/></svg></a>
+    <div class="mu-ico"><svg class="i lg"><use href="#i-music"/></svg></div>
+    <div class="grow"><h1>จัดการเพลงพื้นหลัง</h1><p>เพลงที่เล่นในเว็บร้าน · วางลิงก์ YouTube ได้เลย ไม่ต้องอัปโหลดไฟล์</p></div>
+    <label class="mu-master">เปิดใช้งาน<span class="sw"><input type="checkbox" id="s_enabled" aria-label="เปิดใช้เพลงพื้นหลัง"><i></i></span></label>
+  </header>
+
+  <div class="mu-err" id="muErr" hidden></div>
+
+  <div class="admin" id="admin">
+    <section class="card">
+      <h3><svg class="i"><use href="#i-music"/></svg>เพิ่มเพลงจาก YouTube</h3>
+      <p class="sub">วางลิงก์ YouTube ระบบจะดึงชื่อเพลงให้เอง วางหลายลิงก์พร้อมกันได้ (คั่นด้วยเว้นวรรคหรือขึ้นบรรทัดใหม่)</p>
+      <form class="ytadd" id="ytForm" autocomplete="off">
+        <input id="ytUrl" type="text" inputmode="url" placeholder="https://www.youtube.com/watch?v=..." aria-label="ลิงก์ YouTube" spellcheck="false">
+        <button class="btn pri" type="submit">เพิ่ม</button>
+      </form>
+      <div class="ytmsg" id="ytMsg" role="status"></div>
+      <div class="ytfmt">youtube.com/watch · youtu.be · shorts · music.youtube.com</div>
+    </section>
+
+    <section class="card">
+      <h3><svg class="i"><use href="#i-list"/></svg>รายการเพลง<span class="cnt num" id="cnt"></span></h3>
+      <p class="sub">เพลงลำดับที่ 1 เล่นก่อน · ใช้ลูกศรเรียงลำดับ · แตะชื่อเพื่อแก้ไข · ตั้งจุดเริ่ม/จุดจบของแต่ละเพลงได้ · อย่าลืมกด "บันทึก" ด้านล่าง</p>
+      <div class="nowrow">
+        <button class="pbtn" id="a_play" type="button" aria-label="เล่น / หยุด"><svg class="i"><use href="#i-play"/></svg></button>
+        <div class="nt"><b id="a_title">ยังไม่ได้เลือกเพลง (กดปุ่มเล่นที่เพลงเพื่อฟังทดลอง)</b><div class="bar"><i id="a_bar"></i></div></div>
+        <div class="tm" id="a_time">0:00 / 0:00</div>
+      </div>
+      <div class="tlist" id="tlist"></div>
+    </section>
+
+    <section class="card">
+      <h3><svg class="i"><use href="#i-sliders"/></svg>ตั้งค่าการเล่น</h3>
+      <p class="sub">ค่าเริ่มต้นที่ลูกค้าจะได้ยิน ลูกค้าปรับเองได้ตามสิทธิ์ด้านล่าง</p>
+      <div class="row"><div class="lbl"><b>เล่นอัตโนมัติเมื่อเข้าเว็บ</b><small>เบราว์เซอร์จะเริ่มเพลงหลังลูกค้าแตะหน้าจอครั้งแรก</small></div><span class="sw"><input type="checkbox" id="s_autoplay" aria-label="เล่นอัตโนมัติ"><i></i></span></div>
+      <div class="row col"><div class="top"><b>ความดังเริ่มต้น</b><span class="val" id="s_vol_v"></span></div><input type="range" id="s_vol" min="0" max="100" step="1" aria-label="ความดังเริ่มต้น"></div>
+      <div class="row col"><div class="top"><b>ความเร็วเริ่มต้น</b><span class="val" id="s_speed_v"></span></div><input type="range" id="s_speed" min="0.25" max="2" step="0.25" aria-label="ความเร็วเริ่มต้น"></div>
+      <div class="row col"><div class="top"><b>โหมดเล่น</b></div>
+        <div class="chips" id="s_mode"><button type="button" data-v="all" aria-pressed="true">วนทั้งหมด</button><button type="button" data-v="one" aria-pressed="false">วนเพลงเดียว</button><button type="button" data-v="off" aria-pressed="false">เล่นจบแล้วหยุด</button></div></div>
+      <div class="row"><div class="lbl"><b>สุ่มลำดับเพลง</b></div><span class="sw"><input type="checkbox" id="s_shuffle" aria-label="สุ่มลำดับ"><i></i></span></div>
+      <div class="row col"><div class="top"><b>เพลงค่อยๆ ดังขึ้น (Fade in)</b><span class="val" id="s_fadein_v"></span></div><input type="range" id="s_fadein" min="0" max="5" step="0.5" aria-label="Fade in"></div>
+      <div class="row col"><div class="top"><b>เพลงค่อยๆ เบาลง (Fade out)</b><span class="val" id="s_fadeout_v"></span></div><input type="range" id="s_fadeout" min="0" max="5" step="0.5" aria-label="Fade out"></div>
+      <div class="row"><div class="lbl"><b>ลดเสียงเพลงเมื่อมีเสียงแจ้งเตือน</b><small>เช่นเสียงแจ้งเตือนเติมเงิน / เสียงกดปุ่ม เพลงจะเบาลงชั่วคราว</small></div><span class="sw"><input type="checkbox" id="s_duck" aria-label="ลดเสียงเพลง"><i></i></span></div>
+      <div class="row col"><div class="top"><b>เล่นในหน้าไหน</b></div>
+        <div class="chips" id="s_pages"><button type="button" data-v="all" aria-pressed="true">ทุกหน้า</button><button type="button" data-v="home" aria-pressed="false">เฉพาะหน้าหลัก</button><button type="button" data-v="nopay" aria-pressed="false">ยกเว้นหน้าเติมเงิน</button></div></div>
+      <div class="row"><div class="lbl"><b>จำค่าที่ลูกค้าปรับ</b><small>ครั้งต่อไปที่เข้าเว็บ ความดัง/ความเร็ว จะเป็นค่าที่ลูกค้าตั้งไว้</small></div><span class="sw"><input type="checkbox" id="s_remember" aria-label="จำค่า"><i></i></span></div>
+    </section>
+
+    <section class="card">
+      <h3><svg class="i"><use href="#i-user"/></svg>สิทธิ์ของลูกค้า</h3>
+      <p class="sub">เลือกว่าลูกค้าปรับอะไรได้บ้างในเครื่องเล่นเพลง</p>
+      <div class="row"><div class="lbl"><b>แสดงเครื่องเล่นให้ลูกค้าเห็น</b></div><span class="sw"><input type="checkbox" id="p_show" aria-label="แสดงเครื่องเล่น"><i></i></span></div>
+      <div class="row"><div class="lbl"><b>ปรับความดัง</b></div><span class="sw"><input type="checkbox" id="p_vol" aria-label="ปรับความดัง"><i></i></span></div>
+      <div class="row"><div class="lbl"><b>ปรับความเร็วเพลง</b></div><span class="sw"><input type="checkbox" id="p_speed" aria-label="ปรับความเร็ว"><i></i></span></div>
+      <div class="row"><div class="lbl"><b>ข้ามเพลง และเลื่อนเวลาเพลง</b></div><span class="sw"><input type="checkbox" id="p_skip" aria-label="ข้ามเพลง"><i></i></span></div>
+      <div class="row"><div class="lbl"><b>ตั้งเวลาปิดเพลงอัตโนมัติ</b></div><span class="sw"><input type="checkbox" id="p_timer" aria-label="ตั้งเวลาปิด"><i></i></span></div>
+      <div class="lockrow"><svg class="i"><use href="#i-lock"/></svg><span>ปุ่มหยุดเพลง / ปิดเสียง เปิดไว้ให้ลูกค้าเสมอ</span></div>
+    </section>
+
+    <div class="savebar">
+      <button class="btn" id="resetBtn" type="button"><svg class="i sm"><use href="#i-refresh"/></svg>คืนค่าเดิม</button>
+      <button class="btn pri" id="saveBtn" type="button">บันทึก</button>
+    </div>
+    <p class="foot">เพลงที่ซ่อนไว้ลูกค้าจะไม่ได้ยิน (แอดมินยังกดฟังทดลองได้) · หลังกดบันทึก หน้าลูกค้าอาจใช้เวลาราว 30 วินาทีกว่าจะเห็นการเปลี่ยนแปลง · ข้อจำกัดของ YouTube: วิดีโอที่ปิดการฝังจะเล่นไม่ได้ และปรับ EQ ไม่ได้</p>
+  </div>
+</main>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="ytWrap" aria-hidden="true"><div id="ytPlayer"></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.3/dist/umd/supabase.js" crossorigin="anonymous"></script>
+<script src="admin-supabase-config.js"></script>
+<script src="shop-music.js?v=1"></script>
+</body>
+</html>
