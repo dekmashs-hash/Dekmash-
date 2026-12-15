@@ -38,9 +38,27 @@
     return true;
   }
 
+  // ===== เล่นต่อข้ามหน้าให้ไม่สะดุด: ลดเวลา "ช่องว่าง" ตอนเปลี่ยนหน้าให้เหลือน้อยที่สุด =====
+  var resumeSt = ssGet('dkm_st');
+  var resuming = !!(resumeSt && resumeSt.playing && Date.now() - resumeSt.ts < 20000);
+  if (resuming) {
+    try {
+      ['preconnect', 'dns-prefetch'].forEach(function (rel) {
+        var l = document.createElement('link'); l.rel = rel; l.href = 'https://www.youtube.com'; document.head.appendChild(l);
+      });
+      window.__dkmYtScript = true;
+      var ys = document.createElement('script'); ys.src = 'https://www.youtube.com/iframe_api'; ys.async = true;
+      document.head.appendChild(ys);
+    } catch (e) {}
+  }
+  var inited = false;
+  function initOnce(j) { if (inited) return; inited = true; init(j); }
+  var cachedApi = ssGet('dkm_api');
+  // ใช้ข้อมูลที่จำไว้ ไม่ต้องรอ API (เลื่อนไปหลังสคริปต์ทั้งไฟล์ประกาศตัวแปรครบ)
+  if (resuming && cachedApi) Promise.resolve().then(function () { initOnce(cachedApi); });
   fetch('/api/public/music', { credentials: 'same-origin' })
     .then(function (r) { return r.ok ? r.json() : null; })
-    .then(function (j) { if (j) init(j); })
+    .then(function (j) { if (j) { ssSet('dkm_api', j); initOnce(j); } })
     .catch(function () {});
 
   function init(j) {
@@ -176,6 +194,8 @@
     if (window.YT && window.YT.Player) { make(); return; }
     var prev = window.onYouTubeIframeAPIReady;
     window.onYouTubeIframeAPIReady = function () { if (typeof prev === 'function') try { prev(); } catch (e) {} make(); };
+    if (window.__dkmYtScript) return;
+    window.__dkmYtScript = true;
     var s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api';
     s.onerror = function () { ytLoading = false; if (!quiet) toast('ໂຫຼດ YouTube Player ບໍ່ໄດ້ ກວດອິນເຕີເນັດ', 'err'); };
     document.head.appendChild(s);
@@ -201,13 +221,18 @@
   function isPlaying() { return (ytState === 1 || ytState === 3) && !pausing; }
   function curPos() { try { return ytReady && cur ? yt.getCurrentTime() : 0; } catch (e) { return 0; } }
 
-  function load(t, play, pos) {
+  function load(t, play, pos, wallTs) {
     if (!t) return;
     cur = t; loadedId = t.id; endFading = false; clearTimeout(pauseT); pausing = false; armed = false;
-    needFadeIn = play !== false; setFx('fade', needFadeIn && S.fadeIn > 0 ? 0 : 1);
+    needFadeIn = play !== false && !wallTs; setFx('fade', needFadeIn && S.fadeIn > 0 ? 0 : 1);
     var from = pos > segStart(t) ? pos : segStart(t);
     var o = { videoId: t.vid, startSeconds: from }; if (t.end > 0) o.endSeconds = t.end;
-    whenReady(function () { if (autoMuted) { try { yt.mute(); } catch (e) {} } if (play === false) yt.cueVideoById(o); else yt.loadVideoById(o); applyVolume(); applyRate(); });
+    whenReady(function () {
+      if (wallTs) { // เล่นต่อจากหน้าที่แล้ว: ชดเชยเวลาที่ผ่านไประหว่างโหลดหน้าใหม่ เพลงจะต่อจากจุดที่ควรจะอยู่พอดี
+        var f2 = from + (Date.now() - wallTs) / 1000 * P.speed;
+        if (!(t.end > 0 && f2 > t.end - 1)) o.startSeconds = f2;
+      }
+      if (autoMuted) { try { yt.mute(); } catch (e) {} } if (play === false) yt.cueVideoById(o); else yt.loadVideoById(o); applyVolume(); applyRate(); });
     sync();
   }
   function select(t) { if (!t) return; if (cur !== t || loadedId !== t.id) load(t, true); else start(); }
@@ -448,9 +473,9 @@
   }
 
   /* ---------- เริ่มต้น: เล่นต่อจากหน้าก่อน / เล่นอัตโนมัติ ---------- */
-  function autoStart(t, pos) {
+  function autoStart(t, pos, wallTs) {
     // 1) ลองเล่นแบบมีเสียงทันที (ได้เฉพาะเบราว์เซอร์ที่ยอม เช่น เคยเล่นเว็บนี้บ่อย)
-    load(t, true, pos || 0); pendingPos = 0;
+    load(t, true, pos || 0, wallTs); pendingPos = 0;
     // 2) ถ้า ~2 วิหลังตัวเล่นพร้อมแล้วยังไม่เล่น (ถูกบล็อก) → เล่นแบบปิดเสียงก่อน แล้วรอแตะครั้งแรกค่อยเปิดเสียง
     var tries = 0, iv = setInterval(function () {
       if (userPaused || isPlaying() || ++tries > 30) { clearInterval(iv); return; }
@@ -466,7 +491,7 @@
     var q = queue(), rs = ssGet('dkm_st'), rt = rs ? T.filter(function (t) { return t.id === rs.id; })[0] : null;
     if (rt) {
       cur = rt; pendingPos = +rs.pos || 0;
-      if (rs.playing && Date.now() - rs.ts < 20000) { autoStart(rt, pendingPos); }
+      if (rs.playing && Date.now() - rs.ts < 20000) { autoStart(rt, pendingPos, +rs.ts || 0); }
       else { userPaused = true; sync(); }
       return;
     }
