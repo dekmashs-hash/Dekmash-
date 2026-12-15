@@ -114,8 +114,9 @@
 .dkm-toast.err{border-color:var(--dk-red);color:#ffb3b3}
 
 /* ตัวเล่น YouTube จริง: ซ่อนไว้นอกจอ และเลื่อนมาทับกล่องวิดีโอตอนเปิด sheet */
-.dkm-yt{position:fixed;left:-9999px;top:0;width:200px;height:200px;overflow:hidden;pointer-events:none}
-.dkm-yt.show{left:auto;top:auto;z-index:1062;border-radius:10px;border:1px solid var(--dk-b);background:#000}
+/* วางไว้ในจอแต่มองไม่เห็น (ไม่ใช้ left:-9999px เพราะบางเบราว์เซอร์/iOS บล็อกการเล่นของ iframe ที่อยู่นอกจอ) */
+.dkm-yt{position:fixed;left:0;bottom:0;width:200px;height:200px;overflow:hidden;pointer-events:none;opacity:.01;z-index:-1}
+.dkm-yt.show{left:auto;top:auto;opacity:1;z-index:1062;border-radius:10px;border:1px solid var(--dk-b);background:#000}
 .dkm-yt iframe{width:100%!important;height:100%!important;display:block;border:0}
 
 /* range */

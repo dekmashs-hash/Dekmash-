@@ -40,7 +40,7 @@
 
   // ===== เล่นต่อข้ามหน้าให้ไม่สะดุด: ลดเวลา "ช่องว่าง" ตอนเปลี่ยนหน้าให้เหลือน้อยที่สุด =====
   var resumeSt = ssGet('dkm_st');
-  var resuming = !!(resumeSt && resumeSt.playing && Date.now() - resumeSt.ts < 20000);
+  var resuming = !!(resumeSt && resumeSt.playing && Date.now() - resumeSt.ts < 30 * 60000);
   if (resuming) {
     try {
       ['preconnect', 'dns-prefetch'].forEach(function (rel) {
@@ -91,7 +91,7 @@
   /* ---------- DOM ---------- */
   var root, mp, sheet, shade, seek, wrap, vidBox, seeking = false;
   function build() {
-    var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'music.css?v=2'; document.head.appendChild(l);
+    var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'music.css?v=3'; document.head.appendChild(l);
     root = document.createElement('div'); root.id = 'dkm';
     root.innerHTML =
       '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>' +
@@ -184,12 +184,22 @@
   function ensureYT(quiet) {
     if (ytLoading) return; ytLoading = true;
     var make = function () {
-      var vars = { playsinline: 1, controls: 0, disablekb: 1, fs: 0, rel: 0, iv_load_policy: 3, modestbranding: 1 };
-      if (/^https?:$/.test(location.protocol)) vars.origin = location.origin;
-      yt = new YT.Player('dkmYtp', { width: 200, height: 200, playerVars: vars, events: {
+      if (yt) return;
+      var host = document.getElementById('dkmYtp');
+      if (!host) { ytLoading = false; return; }
+      // สร้าง iframe เองเพื่อใส่ allow="autoplay" + referrerpolicy ก่อนที่จะโหลด (ใส่ทีหลังไม่มีผลกับ iframe ที่โหลดไปแล้ว → autoplay โดนบล็อก)
+      var v0 = cur ? cur.vid : (T[0] ? T[0].vid : '');
+      var q0 = 'enablejsapi=1&playsinline=1&controls=0&disablekb=1&fs=0&rel=0&iv_load_policy=3&modestbranding=1';
+      if (/^https?:$/.test(location.protocol)) q0 += '&origin=' + encodeURIComponent(location.origin);
+      var fr = document.createElement('iframe');
+      fr.id = 'dkmYtp'; fr.title = 'music'; fr.width = 200; fr.height = 200; fr.setAttribute('frameborder', '0');
+      fr.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture');
+      fr.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+      fr.src = 'https://www.youtube.com/embed/' + v0 + '?' + q0;
+      host.parentNode.replaceChild(fr, host);
+      yt = new YT.Player(fr, { events: {
         onReady: function () { ytReady = true; readyAt = Date.now(); applyVolume(); var q = queued; queued = []; q.forEach(function (f) { f(); }); sync(); },
         onStateChange: onYtState, onError: onYtError } });
-      try { var fr = document.getElementById('dkmYtp'); if (fr && fr.tagName === 'IFRAME') fr.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture'); } catch (e) {}
     };
     if (window.YT && window.YT.Player) { make(); return; }
     var prev = window.onYouTubeIframeAPIReady;
@@ -223,19 +233,20 @@
 
   function load(t, play, pos, wallTs) {
     if (!t) return;
-    cur = t; loadedId = t.id; endFading = false; clearTimeout(pauseT); pausing = false; armed = false;
+    cur = t; loadedId = t.id; endFading = false; clearTimeout(pauseT); pausing = false; if (!autoMuted) armed = false;
     needFadeIn = play !== false && !wallTs; setFx('fade', needFadeIn && S.fadeIn > 0 ? 0 : 1);
     var from = pos > segStart(t) ? pos : segStart(t);
     var o = { videoId: t.vid, startSeconds: from }; if (t.end > 0) o.endSeconds = t.end;
     whenReady(function () {
       if (wallTs) { // เล่นต่อจากหน้าที่แล้ว: ชดเชยเวลาที่ผ่านไประหว่างโหลดหน้าใหม่ เพลงจะต่อจากจุดที่ควรจะอยู่พอดี
-        var f2 = from + (Date.now() - wallTs) / 1000 * P.speed;
-        if (!(t.end > 0 && f2 > t.end - 1)) o.startSeconds = f2;
+        var f2 = from + (Date.now() - wallTs) / 1000 * P.speed, eEnd = segEndUI(t);
+        if (eEnd > 0 && f2 >= eEnd - 1) { if (queue().length > 1 || P.mode === 'one') { if (P.mode === 'one') { f2 = segStart(t); } else { go(1, true); return; } } else f2 = segStart(t); }
+        o.startSeconds = f2;
       }
       if (autoMuted) { try { yt.mute(); } catch (e) {} } if (play === false) yt.cueVideoById(o); else yt.loadVideoById(o); applyVolume(); applyRate(); });
     sync();
   }
-  function select(t) { if (!t) return; if (cur !== t || loadedId !== t.id) load(t, true); else start(); }
+  function select(t) { if (!t) return; userPaused = false; if (cur !== t || loadedId !== t.id) load(t, true); else start(); }
   function unmuteAuto() {
     if (!autoMuted) return;
     autoMuted = false;
@@ -281,7 +292,7 @@
     if (P.shuffle && q.length > 1) { do { j = Math.floor(Math.random() * q.length); } while (j === i); }
     else {
       j = i + dir;
-      if (j >= q.length) { if (P.mode === 'all' || !auto) j = 0; else { load(cur, false); return; } }
+      if (j >= q.length) { if (P.mode === 'all' || !auto) j = 0; else { userPaused = true; load(cur, false); return; } }
       if (j < 0) j = q.length - 1;
     }
     load(q[j], true);
@@ -301,6 +312,7 @@
   }
   function onYtError(e) {
     if (!cur) return;
+    if (e.data === 5 && !cur.retried) { cur.retried = 1; load(cur, true, curPos()); return; }
     cur.err = e.data || 1; renderList();
     toast('ຫຼິ້ນເພງ "' + (cur.title || cur.vid) + '" ບໍ່ໄດ້ ຂ້າມໄປເພງຖັດໄປ', 'err');
     var q = queue(); if (q.length) go(1, true); else { stopPlayback(); sync(); }
@@ -320,12 +332,35 @@
     }
   }, 250);
   function saveState() {
-    if (!cur) return;
-    var playing = isPlaying() || pausing;
-    ssSet('dkm_st', { id: cur.id, pos: loadedId === cur.id ? curPos() : pendingPos, playing: playing, ts: Date.now() });
+    if (!cur || !S) return;
+    var now = Date.now(), prev = ssGet('dkm_st'), pos, ts = now;
+    var live = ytReady && loadedId === cur.id && (ytState === 1 || ytState === 2 || ytState === 3);
+    if (live) pos = curPos();
+    else if (prev && prev.id === cur.id) { pos = +prev.pos || 0; ts = +prev.ts || now; } // ตัวเล่นยังไม่พร้อม: คงตำแหน่งเดิมไว้ ห้ามเขียนทับเป็น 0
+    else pos = pendingPos || segStart(cur);
+    ssSet('dkm_st', { id: cur.id, pos: pos, playing: !userPaused, ts: ts });
   }
   setInterval(saveState, 1000);
   window.addEventListener('pagehide', saveState);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') saveState(); });
+  // กลับมาจาก bfcache (ปุ่มย้อนกลับ): ตัวเล่นเก่าที่แช่แข็งไว้อาจค้าง/เงียบ → ซิงก์ใหม่จากสถานะล่าสุดของแท็บ
+  window.addEventListener('pageshow', function (e) {
+    if (!e.persisted || !root || !S) return;
+    var rs = ssGet('dkm_st'), t = rs ? T.filter(function (x) { return x.id === rs.id; })[0] : null;
+    if (!t) return;
+    if (rs.playing) { userPaused = false; load(t, true, +rs.pos || 0, Date.now() - rs.ts < 20000 ? +rs.ts : 0); }
+    else { userPaused = true; if (ytReady) { try { yt.pauseVideo(); } catch (x) {} } cur = t; pendingPos = +rs.pos || 0; sync(); }
+  });
+
+  /* ---------- watchdog: ถ้าเพลงโดนหยุดเอง (OS/เบราว์เซอร์/YouTube) ทั้งที่ลูกค้าไม่ได้กดหยุด → สั่งเล่นต่อ ---------- */
+  var wdTries = 0;
+  setInterval(function () {
+    if (!root || !ytReady || !cur || loadedId !== cur.id || userPaused || pausing || armed || autoMuted || document.hidden) { return; }
+    if (ytState === 1 || ytState === 3) { wdTries = 0; return; }
+    if (ytState === 2 || ytState === 5 || ytState === -1) {
+      if (wdTries++ < 4) { try { yt.playVideo(); } catch (x) {} } else if (wdTries === 5) { armed = true; sync(); }
+    }
+  }, 2000);
 
   /* ---------- ตั้งเวลาปิด ---------- */
   var timerEnd = 0, timerI = 0;
@@ -338,7 +373,7 @@
   function timerTick() {
     var el = $('#dkmTimerLeft'); if (!timerEnd) { el.textContent = ''; return; }
     var left = timerEnd - Date.now();
-    if (left <= 0) { clearInterval(timerI); timerEnd = 0; setTimer(0); pause(); toast('ເພງປິດຕາມເວລາທີ່ຕັ້ງໄວ້'); return; }
+    if (left <= 0) { clearInterval(timerI); timerEnd = 0; setTimer(0); userPaused = true; pause(); toast('ເພງປິດຕາມເວລາທີ່ຕັ້ງໄວ້'); return; }
     el.textContent = 'ຈະປິດໃນ ' + fmt(left / 1000);
   }
 
@@ -411,7 +446,7 @@
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheet(); });
     // แตะหน้าจอครั้งแรกเพื่อเริ่มเพลง (เบราว์เซอร์ไม่ให้เล่นเองก่อนมีการแตะ)
     var firstTap = function (e) {
-      if (!armed) return;
+      if (!armed && !autoMuted) return;
       if (e.target && e.target.closest && e.target.closest('#dkm')) return;
       if (autoMuted) { unmuteAuto(); if (!isPlaying() && !userPaused) start(); return; }
       armed = false; sync();
@@ -485,7 +520,7 @@
     load(t, true, pos || 0, wallTs); pendingPos = 0;
     // 2) ถ้า ~2 วิหลังตัวเล่นพร้อมแล้วยังไม่เล่น (ถูกบล็อก) → เล่นแบบปิดเสียงก่อน แล้วรอแตะครั้งแรกค่อยเปิดเสียง
     var tries = 0, iv = setInterval(function () {
-      if (userPaused || isPlaying() || ++tries > 30) { clearInterval(iv); return; }
+      if (userPaused || isPlaying() || ++tries > 120) { clearInterval(iv); return; }
       if (ytReady && Date.now() - readyAt > 2000) {
         clearInterval(iv);
         autoMuted = true; armed = true;
@@ -498,7 +533,7 @@
     var q = queue(), rs = ssGet('dkm_st'), rt = rs ? T.filter(function (t) { return t.id === rs.id; })[0] : null;
     if (rt) {
       cur = rt; pendingPos = +rs.pos || 0;
-      if (rs.playing && Date.now() - rs.ts < 20000) { autoStart(rt, pendingPos, +rs.ts || 0); }
+      if (rs.playing) { autoStart(rt, pendingPos, Date.now() - rs.ts < 20000 ? (+rs.ts || 0) : 0); }
       else { userPaused = true; sync(); }
       return;
     }
