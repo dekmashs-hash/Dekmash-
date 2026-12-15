@@ -91,7 +91,7 @@
   /* ---------- DOM ---------- */
   var root, mp, sheet, shade, seek, wrap, vidBox, seeking = false;
   function build() {
-    var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'music.css?v=1'; document.head.appendChild(l);
+    var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'music.css?v=2'; document.head.appendChild(l);
     root = document.createElement('div'); root.id = 'dkm';
     root.innerHTML =
       '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>' +
@@ -112,9 +112,9 @@
       '<symbol id="dkm-i-gauge" viewBox="0 0 24 24"><path d="M12 14l4-5"/><path d="M3.5 17a9 9 0 1 1 17 0"/></symbol>' +
       '</defs></svg>' +
       '<div class="dkm-mp" id="dkmMp">' +
-        '<button class="dkm-disc dkm-fab" id="dkmFab" type="button" aria-label="ເປີດເຄື່ອງຫຼິ້ນເພງ"></button>' +
+        '<button class="dkm-disc dkm-fab" id="dkmFab" type="button" aria-label="ເປີດເຄື່ອງຫຼິ້ນເພງ">' + '<span class="dkm-cv"></span><span class="dkm-eq" aria-hidden="true"><i></i><i></i><i></i></span>' + '</button>' +
         '<div class="dkm-bar">' +
-          '<span class="dkm-disc" id="dkmDisc"></span>' +
+          '<span class="dkm-disc" id="dkmDisc">' + '<span class="dkm-cv"></span><span class="dkm-eq" aria-hidden="true"><i></i><i></i><i></i></span>' + '</span>' +
           '<button class="dkm-mt" id="dkmOpen" type="button" aria-label="ເປີດເຄື່ອງຫຼິ້ນເຕັມ"><b id="dkmTitle">—</b><span id="dkmArtist"></span></button>' +
           '<button class="dkm-cb pp" id="dkmPlay" type="button" aria-label="ຫຼິ້ນ / ຢຸດ">' + ic('play') + '</button>' +
           '<button class="dkm-cb" id="dkmNext" type="button" aria-label="ເພງຖັດໄປ">' + ic('next') + '</button>' +
@@ -437,6 +437,7 @@
     var pl = isPlaying();
     $$('.dkm-pl').forEach(function (r) { var on = cur && +r.dataset.id === cur.id; r.classList.toggle('is-cur', !!on); r.classList.toggle('is-playing', !!(on && pl)); });
   }
+  var cvShown = null;
   function sync() {
     if (!root) return;
     var pl = isPlaying(), ttl = cur ? (cur.title || 'ບໍ່ມີຊື່') : '—', art = cur ? cur.artist : '';
@@ -444,6 +445,12 @@
     $('#dkmNpT').textContent = ttl; $('#dkmNpA').textContent = art;
     [$('#dkmPlay'), $('#dkmBPlay')].forEach(function (b) { setIcon(b, pl ? 'pause' : 'play'); b.setAttribute('aria-label', pl ? 'ຢຸດ' : 'ຫຼິ້ນ'); });
     ['dkmDisc', 'dkmFab'].forEach(function (id) { $('#' + id).classList.toggle('spin', pl); });
+    /* รูปปกวิดีโอกลางจาน (ถ้าไม่มีเพลง/โหลดรูปไม่ได้ จะใช้หน้าตาแผ่นเสียงเดิม) */
+    var cvVid = cur ? cur.vid : '';
+    if (cvVid !== cvShown) {
+      cvShown = cvVid;
+      $$('#dkm .dkm-cv').forEach(function (el) { el.style.backgroundImage = cvVid ? 'url(https://i.ytimg.com/vi/' + cvVid + '/mqdefault.jpg)' : ''; });
+    }
     var st = $('#dkmNpS'); st.textContent = pl ? 'ກຳລັງຫຼິ້ນ' : 'ຢຸດຊົ່ວຄາວ'; st.className = pl ? '' : 'p';
     $('#dkmHint').hidden = !(armed && (!pl || autoMuted));
     syncPlaying(); tick();
