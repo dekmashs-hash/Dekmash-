@@ -78,13 +78,15 @@ function withSecurityHeaders(response) {
   const headers = new Headers(response.headers);
   headers.set(
     'Content-Security-Policy',
-    "default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; " +
+    "default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://www.youtube.com https://s.ytimg.com; " +
+      // เพลงพื้นหลัง (music.js): ตัวเล่น YouTube ฝังด้วย iframe
+      "frame-src https://www.youtube.com https://www.youtube-nocookie.com; " +
       // อนุญาตเฉพาะ onload="this.media='all'" ที่ใช้โหลดฟอนต์ Google (ถ้าไม่มีบรรทัดนี้ CSP จะบล็อก
       // ทำให้ฟอนต์ไม่ถูกใช้ ทั้งฟอนต์หน้าเว็บและฟอนต์ชื่อร้านเปลี่ยนเป็นฟอนต์สำรอง)
       "script-src-attr 'unsafe-hashes' 'sha256-MhtPZXr7+LpJUY5qtMutB+qWfQtMaPccfe7QXtCcEYc='; " +
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
       "font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; " +
-      "connect-src 'self' https://*.supabase.co https://discord.com; frame-ancestors 'none'; base-uri 'self'; " +
+      "connect-src 'self' https://*.supabase.co https://discord.com https://www.youtube.com; frame-ancestors 'none'; base-uri 'self'; " +
       "form-action 'self'"
   );
   headers.set('X-Content-Type-Options', 'nosniff');
@@ -207,6 +209,9 @@ async function route(request, env, ctx) {
     }
     if (url.pathname === '/api/public/weekly-best-sellers') {
       return withEdgeCache(request, ctx, 120, () => handleWeeklyBestSellers(request, env));
+    }
+    if (url.pathname === '/api/public/music') {
+      return withEdgeCache(request, ctx, 30, () => handlePublicMusic(request, env));
     }
     if (url.pathname === '/api/public/top-spenders') {
       return handleTopSpenders(request, env, ctx);
@@ -1877,6 +1882,26 @@ async function handleSupabaseProxy(request, env, url) {
   }
 
   return new Response(upstream.body, { status: upstream.status, headers: respHeaders });
+}
+
+/* ---------- GET /api/public/music ----------
+   เพลงพื้นหลัง: ส่งเฉพาะเพลงที่แอดมินไม่ได้ซ่อน (music_tracks.visible) เรียงตาม sort_order
+   + ค่าตั้งค่า (music_settings.cfg) — อ่านด้วย service_role ฝั่ง Worker, public (GET อย่างเดียว) */
+async function handlePublicMusic(request, env) {
+  if (request.method !== 'GET') return json({ error: 'method not allowed' }, 405);
+  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) return json({ settings: { enabled: false }, tracks: [] });
+  try {
+    const [s, t] = await Promise.all([
+      sbRaw(env, 'GET', 'music_settings?id=eq.1&select=cfg&limit=1'),
+      sbRaw(env, 'GET', 'music_tracks?visible=eq.true&select=id,vid,title,artist,start_sec,end_sec,dur&order=sort_order.asc,id.asc&limit=200'),
+    ]);
+    const cfg = s.ok && Array.isArray(s.data) && s.data[0] && s.data[0].cfg && typeof s.data[0].cfg === 'object' ? s.data[0].cfg : {};
+    const tracks = t.ok && Array.isArray(t.data) ? t.data.filter((r) => /^[\w-]{11}$/.test(String(r.vid))) : [];
+    return json({ settings: cfg, tracks });
+  } catch (err) {
+    console.error('handlePublicMusic failed', err);
+    return json({ settings: { enabled: false }, tracks: [] }, 502);
+  }
 }
 
 function json(data, status) {
