@@ -3380,7 +3380,7 @@ async function callSlipApi(env, { qr, ref }, expectAmount) {
   // 503 SLIP_UNAVAILABLE = ระบบตรวจสลิปของผู้ให้บริการล่มชั่วคราว "ไม่คิดเงิน" (ตามข้อความของ API) -> ลองใหม่ 2 ครั้งสั้นๆ
   // ก่อนจะส่งให้แอดมินกวดเอง (เดิมล้มเลยทันที ทำให้ลูกค้าที่โชคร้ายเจอช่วงล่มวูบเดียวต้องรอแอดมินทั้งที่สลิปปกติ)
   // ลองซ้ำเฉพาะกรณีที่ API ตอบมาชัดว่าไม่คิดเงิน (ไม่ลองซ้ำเมื่อ timeout/exception เพราะอาจถูกหักเงินไปแล้ว)
-  for (const waitMs of [1500, 3000]) {
+  for (const waitMs of [1500, 3000, 5000, 8000]) {
     if (!(r.status === 503 || (r.json && r.json.code === 'SLIP_UNAVAILABLE'))) break;
     console.error('slip api 503, retry in', waitMs, 'ms');
     await new Promise((resolve) => setTimeout(resolve, waitMs));
@@ -3444,7 +3444,7 @@ async function handleAutoSlipTopup(env, { user, amount, slip, slipUrl, qr, ref }
 
   // QR ທີ່ອ່ານໄດ້ໃຊ້ບໍ່ໄດ້ (400 / ບໍ່ພົບ) ແຕ່ລູກຄ້າພິມເລກອ້າງອີງໄວ້ນຳ -> ລອງດ້ວຍເລກອ້າງອີງອີກຄັ້ງ
   if (qr && ref && /^[A-Za-z0-9]{6,40}$/.test(ref) &&
-      (r.status === 400 || (r.json && r.json.ok && r.json.data && r.json.data.found === false))) {
+      (r.status === 400 || r.status === 503 || (r.json && r.json.ok && r.json.data && r.json.data.found === false))) {
     try { r = await callSlipApi(env, { qr: '', ref }, Math.round(amount)); }
     catch (e) { console.error('slip api retry error', e); }
   }
