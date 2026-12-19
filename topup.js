@@ -411,6 +411,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const name1El = document.querySelector('#topupMethodName1');
       if (name1El) name1El.textContent = BANKS[1].name;
+      closedSettingsLoaded = true;
       applyClosedChannels();
 
       // ຊື່ / ຂໍ້ຄວາມໃຕ້ຊື່ / ຮູບໂລໂກ້ ຂອງການ໌ດທັງ 4 — ແອດມິນແກ້ໄດ້ (ຕັ້ງຄ່າຮ້ານ > QR ໂອນເງິນ); ຖ້າບໍ່ໃສ່ໃຊ້ຄ່າເລີ່ມຕົ້ນ
@@ -434,6 +435,8 @@ document.addEventListener('DOMContentLoaded', () => {
       console.error('ດຶງຂໍ້ມູນ QR ຈິງບໍ່ສຳເລັດ', err);
       const name1El = document.querySelector('#topupMethodName1');
       if (name1El) name1El.textContent = BANKS[1].name;
+      closedSettingsLoaded = true;
+      applyClosedChannels();
       updateBankText();
     }
   }
@@ -455,6 +458,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // ແອດມິນປິດຮັບເຕີມເງິນເປັນລາຍຊ່ອງ: ເຊື່ອງການ໌ດຊ່ອງທີ່ປິດ (ເຊີບເວີກັນຊ້ຳອີກຊັ້ນ ຈຶ່ງເຕີມຜ່ານຊ່ອງນັ້ນບໍ່ໄດ້ແທ້)
   // ຖ້າຊ່ອງທີ່ເຫຼືອປິດໝົດ ໂຊວ໌ປ້າຍ "ປິດຮັບເຕີມເງິນຊົ່ວຄາວ"
   let closedCh = {};
+  let closedLinksLoaded = false, closedSettingsLoaded = false;
   function applyClosedChannels() {
     let any = false;
     ['1', '2', '3', '4'].forEach((n) => {
@@ -463,9 +467,16 @@ document.addEventListener('DOMContentLoaded', () => {
       const b = document.querySelector('#topupMethod' + n) || document.querySelector('.topup-method[data-bank="' + n + '"]');
       if (b) { b.classList.add('u-hidden'); b.style.display = 'none'; }
     });
-    if (!any) return;
-    const all = [].slice.call(document.querySelectorAll('.topup-method'));
-    if (all.length && all.every((b) => b.classList.contains('u-hidden') || b.style.display === 'none')) applyTopupClosed();
+    // ตัดสินป้าย "ปิดรับเติมเงิน" ต่อเมื่อโหลดทั้งสถานะช่อง + ตั้งค่า QR เสร็จแล้วเท่านั้น
+    // (ช่อง 2-4 ซ่อนอยู่ก่อนจนกว่าจะโหลดรูป QR — ถ้าเช็กเร็วเกินไปจะเข้าใจผิดว่าปิดหมด)
+    if (!closedLinksLoaded || !closedSettingsLoaded) return;
+    const stillOpen = [1, 2, 3, 4].filter((n) => closedCh[String(n)] !== false && (n === 1 || QR_IMAGES[n]));
+    if (any && stillOpen.length === 0) applyTopupClosed(); else removeTopupClosed();
+  }
+  function removeTopupClosed() {
+    const b = document.getElementById('topupClosedBanner');
+    if (b) b.remove();
+    document.body.classList.remove('topup-closed');
   }
   function applyTopupClosed() {
     if (document.getElementById('topupClosedBanner')) return;
@@ -517,7 +528,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   fetch('/api/topup-links', { cache: 'no-store' })
     .then((r) => r.json())
-    .then((d) => { refEnabled = (d && d.refs) || {}; updateRefWrap(); closedCh = (d && d.channels) || {}; applyClosedChannels(); })
+    .then((d) => { refEnabled = (d && d.refs) || {}; updateRefWrap(); closedCh = (d && d.channels) || {}; closedLinksLoaded = true; applyClosedChannels(); })
     .catch(() => {});
 
   methods.forEach((btn) => {
