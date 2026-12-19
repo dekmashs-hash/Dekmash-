@@ -1132,18 +1132,6 @@ IJKL-9012"></textarea></div>
 </button>
 <div class="gx-msg" id="logoMsg"></div>
 </div>
-<!-- ສະວິດ ເປີດ/ປິດ ການເຕີມເງິນ -->
-<div class="stat-panel">
-<h3>
-<svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><path d="M18.4 6.6a9 9 0 1 1-12.8 0"></path><path d="M12 2v10"></path></svg>
-      ເປີດ/ປິດ ການເຕີມເງິນ
-    </h3>
-<label class="pause-toggle-label">
-<input id="topupEnabledToggle" type="checkbox" checked disabled/>
-        ເປີດຮັບເຕີມເງິນ (ປິດ = ລູກຄ້າເຕີມເງິນບໍ່ໄດ້ ຈົນກວ່າຈະເປີດຄືນ)
-      </label>
-<div class="gx-msg" id="topupEnabledMsg">ກຳລັງໂຫຼດສະຖານະ...</div>
-</div>
 <!-- QR ໂອນເງິນ -->
 <div class="stat-panel">
 <h3>
@@ -1187,6 +1175,10 @@ IJKL-9012"></textarea></div>
 <label class="pause-toggle-label">
 <input class="tgs-ref" data-ch="1" type="checkbox"/>
         ເປີດຊ່ອງໃສ່ເລກອ້າງອີງ (ຊ່ອງນີ້)
+      </label>
+<label class="pause-toggle-label">
+<input class="tgs-open" data-ch="1" type="checkbox" checked disabled/>
+        ເປີດຮັບເຕີມເງິນ (ຊ່ອງນີ້) <span class="tgs-open-st"></span>
       </label>
 </div>
 </div>
@@ -1242,6 +1234,10 @@ IJKL-9012"></textarea></div>
 <input class="tgs-ref" data-ch="2" type="checkbox"/>
         ເປີດຊ່ອງໃສ່ເລກອ້າງອີງ (ຊ່ອງນີ້)
       </label>
+<label class="pause-toggle-label">
+<input class="tgs-open" data-ch="2" type="checkbox" checked disabled/>
+        ເປີດຮັບເຕີມເງິນ (ຊ່ອງນີ້) <span class="tgs-open-st"></span>
+      </label>
 </div>
 </div>
 </div>
@@ -1296,6 +1292,10 @@ IJKL-9012"></textarea></div>
 <input class="tgs-ref" data-ch="3" type="checkbox"/>
         ເປີດຊ່ອງໃສ່ເລກອ້າງອີງ (ຊ່ອງນີ້)
       </label>
+<label class="pause-toggle-label">
+<input class="tgs-open" data-ch="3" type="checkbox" checked disabled/>
+        ເປີດຮັບເຕີມເງິນ (ຊ່ອງນີ້) <span class="tgs-open-st"></span>
+      </label>
 </div>
 </div>
 </div>
@@ -1349,6 +1349,10 @@ IJKL-9012"></textarea></div>
 <label class="pause-toggle-label">
 <input class="tgs-ref" data-ch="4" type="checkbox"/>
         ເປີດຊ່ອງໃສ່ເລກອ້າງອີງ (ຊ່ອງນີ້)
+      </label>
+<label class="pause-toggle-label">
+<input class="tgs-open" data-ch="4" type="checkbox" checked disabled/>
+        ເປີດຮັບເຕີມເງິນ (ຊ່ອງນີ້) <span class="tgs-open-st"></span>
       </label>
 </div>
 </div>
@@ -1433,7 +1437,7 @@ IJKL-9012"></textarea></div>
 <script src="admin-supabase-config.js"></script>
 <script src="admin.js?v=20261122b"></script>
 <script src="topup-guide-admin.js?v=4"></script>
-<script src="topup-switch-admin.js?v=1"></script>
+<script src="topup-switch-admin.js?v=2"></script>
 <script src="daily-sales-admin.js?v=1"></script>
 <script src="coupons-admin.js?v=20261026a"></script>
 <script src="promos-admin.js?v=4"></script>

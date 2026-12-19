@@ -411,6 +411,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const name1El = document.querySelector('#topupMethodName1');
       if (name1El) name1El.textContent = BANKS[1].name;
+      applyClosedChannels();
 
       // ຊື່ / ຂໍ້ຄວາມໃຕ້ຊື່ / ຮູບໂລໂກ້ ຂອງການ໌ດທັງ 4 — ແອດມິນແກ້ໄດ້ (ຕັ້ງຄ່າຮ້ານ > QR ໂອນເງິນ); ຖ້າບໍ່ໃສ່ໃຊ້ຄ່າເລີ່ມຕົ້ນ
       [1, 2, 3, 4].forEach(function (n) {
@@ -451,7 +452,21 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // ແອດມິນປິດຮັບເຕີມເງິນ: ເຊື່ອງຊ່ອງທາງ/ຍອດເງິນ ແລ້ວໂຊວ໌ປ້າຍແຈ້ງ (ເຊີບເວີກັນຊ້ຳອີກຊັ້ນ ຈຶ່ງເຕີມບໍ່ໄດ້ແທ້)
+  // ແອດມິນປິດຮັບເຕີມເງິນເປັນລາຍຊ່ອງ: ເຊື່ອງການ໌ດຊ່ອງທີ່ປິດ (ເຊີບເວີກັນຊ້ຳອີກຊັ້ນ ຈຶ່ງເຕີມຜ່ານຊ່ອງນັ້ນບໍ່ໄດ້ແທ້)
+  // ຖ້າຊ່ອງທີ່ເຫຼືອປິດໝົດ ໂຊວ໌ປ້າຍ "ປິດຮັບເຕີມເງິນຊົ່ວຄາວ"
+  let closedCh = {};
+  function applyClosedChannels() {
+    let any = false;
+    ['1', '2', '3', '4'].forEach((n) => {
+      if (closedCh[n] !== false) return;
+      any = true;
+      const b = document.querySelector('#topupMethod' + n) || document.querySelector('.topup-method[data-bank="' + n + '"]');
+      if (b) { b.classList.add('u-hidden'); b.style.display = 'none'; }
+    });
+    if (!any) return;
+    const all = [].slice.call(document.querySelectorAll('.topup-method'));
+    if (all.length && all.every((b) => b.classList.contains('u-hidden') || b.style.display === 'none')) applyTopupClosed();
+  }
   function applyTopupClosed() {
     if (document.getElementById('topupClosedBanner')) return;
     const st = document.createElement('style');
@@ -502,7 +517,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   fetch('/api/topup-links', { cache: 'no-store' })
     .then((r) => r.json())
-    .then((d) => { refEnabled = (d && d.refs) || {}; updateRefWrap(); if (d && d.enabled === false) applyTopupClosed(); })
+    .then((d) => { refEnabled = (d && d.refs) || {}; updateRefWrap(); closedCh = (d && d.channels) || {}; applyClosedChannels(); })
     .catch(() => {});
 
   methods.forEach((btn) => {
