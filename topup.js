@@ -456,13 +456,15 @@ document.addEventListener('DOMContentLoaded', () => {
   let qrMissing = false; // อ่าน QR จากสลิปไม่ได้ -> เปิดช่องเลขอ้างอิงให้กรอกเอง (ไม่ต้องรอแอดมินเปิดสวิตช์)
   function updateRefWrap() {
     const refWrap = document.querySelector('#topupRefWrap');
-    const adminOn = refEnabled[selectedBank] === true;
+    const adminOn = refEnabled[selectedBank] === true; // แอดมินติ๊ก = บังคับกรอก
     if (refWrap) {
-      refWrap.classList.toggle('u-hidden', !((adminOn || qrMissing) && topupMode === 'auto'));
+      refWrap.classList.toggle('u-hidden', topupMode !== 'auto'); // โหมดออโต้ = มีช่องเลขอ้างอิงเสมอ (ไม่บังคับ ยกเว้นแอดมินติ๊ก)
       const hint = refWrap.querySelector('.tref-hint');
       if (hint) hint.innerHTML = adminOn
         ? 'ເລກອ້າງອີງຢູ່ໃນສະລິບການໂອນ — <b>ຕ້ອງໃສ່ກ່ອນກົດຢືນຢັນ</b> ເພື່ອໃຫ້ລະບົບກວດໄດ້ໄວ ແລະ ແນ່ນອນຂຶ້ນ'
-        : 'ອ່ານ QR ໃນສະລິບບໍ່ໄດ້ — ໃສ່ <b>ເລກອ້າງອີງ</b> ຈາກສະລິບ ເພື່ອໃຫ້ລະບົບເຕີມເງິນໃຫ້ເອງ (ບໍ່ໃສ່ກໍ່ໄດ້ ແອດມິນຈະກວດໃຫ້)';
+        : qrMissing
+          ? 'ອ່ານ QR ໃນສະລິບບໍ່ໄດ້ — ໃສ່ <b>ເລກອ້າງອີງ</b> ຈາກສະລິບ ເພື່ອໃຫ້ລະບົບເຕີມເງິນໃຫ້ເອງ (ບໍ່ໃສ່ກໍ່ໄດ້ ແອດມິນຈະກວດໃຫ້)'
+          : 'ເລກອ້າງອີງຈາກສະລິບ (ບໍ່ບັງຄັບ) — ໃສ່ໄວ້ຊ່ວຍໃຫ້ກວດອັດຕະໂນມັດໄດ້ແມ່ນຍຳຂຶ້ນ ຖ້າອ່ານ QR ບໍ່ໄດ້';
     }
     syncConfirmVisibility();
   }
