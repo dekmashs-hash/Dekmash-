@@ -3160,11 +3160,19 @@ async function handleAdminMembers(request, env, url) {
    ເກັບໃນ KV (SESSIONS) key 'topup:links' — ບໍ່ຕ້ອງສ້າງຕາຕະລາງ/ຄໍລໍາໃໝ່ໃນ Supabase */
 const TOPUP_LINKS_KEY = 'topup:links';
 const TOPUP_REFS_KEY = 'topup:refs'; // { "1": true, ... } ຊ່ອງທີ່ເປີດໃຫ້ໃສ່ເລກອ້າງອີງ
-const TOPUP_ENABLED_KEY = 'topup:enabled'; // '0' = ปิดรับเติมเงินชั่วคราว (ไม่มีค่า/อื่นๆ = เปิด)
-async function isTopupEnabled(env) {
-  try { return (await env.SESSIONS.get(TOPUP_ENABLED_KEY)) !== '0'; } catch { return true; }
+const TOPUP_CHANNELS_KEY = 'topup:channels'; // { "1": false, ... } false = ปิดรับเติมเงินช่องนั้น (ไม่มีค่า = เปิด)
+async function getTopupChannels(env) {
+  try {
+    const raw = await env.SESSIONS.get(TOPUP_CHANNELS_KEY);
+    const o = raw ? JSON.parse(raw) : {};
+    return o && typeof o === 'object' ? o : {};
+  } catch { return {}; }
 }
-const TOPUP_CLOSED_MSG = 'ປິດຮັບເຕີມເງິນຊົ່ວຄາວ ກະລຸນາລອງໃໝ່ພາຍຫຼັງ';
+async function isTopupChannelOpen(env, bank) {
+  const n = ['1', '2', '3', '4'].includes(String(bank)) ? String(bank) : '1';
+  return (await getTopupChannels(env))[n] !== false;
+}
+const TOPUP_CLOSED_MSG = 'ຊ່ອງທາງນີ້ປິດຮັບເຕີມເງິນຊົ່ວຄາວ ກະລຸນາເລືອກຊ່ອງທາງອື່ນ ຫຼື ລອງໃໝ່ພາຍຫຼັງ';
 async function handleTopupLinks(request, env) {
   if (request.method === 'GET') {
     let links = [];
@@ -3177,17 +3185,19 @@ async function handleTopupLinks(request, env) {
       const rawRefs = await env.SESSIONS.get(TOPUP_REFS_KEY);
       if (rawRefs) refs = JSON.parse(rawRefs);
     } catch { refs = {}; }
-    return json({ links: Array.isArray(links) ? links : [], refs: refs && typeof refs === 'object' ? refs : {}, enabled: await isTopupEnabled(env) });
+    return json({ links: Array.isArray(links) ? links : [], refs: refs && typeof refs === 'object' ? refs : {}, channels: await getTopupChannels(env) });
   }
   if (request.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
   const admin = await getSessionUser(request, env);
   if (!admin || !admin.isAdmin) return json({ error: 'ບໍ່ມີສິດເຂົ້າເຖິງ — ຕ້ອງລ໋ອກອິນເປັນແອດມິນກ່ອນ' }, 403);
   let body = {};
   try { body = await request.json(); } catch { /* ตรวจด้านล่าง */ }
-  // สวิตช์ เปิด/ปิด การเติมเงิน (ส่งมาเดี่ยวๆ ได้ ไม่ต้องแนบ links)
-  if (body && typeof body.enabled === 'boolean') {
-    await env.SESSIONS.put(TOPUP_ENABLED_KEY, body.enabled ? '1' : '0');
-    if (!Array.isArray(body.links)) return json({ ok: true, enabled: body.enabled });
+  // สวิตช์ เปิด/ปิด การเติมเงิน แยกรายช่อง (ส่งมาเดี่ยวๆ ได้ ไม่ต้องแนบ links) — ส่งเฉพาะช่องที่เปลี่ยน
+  if (body && body.channels && typeof body.channels === 'object') {
+    const cur = await getTopupChannels(env);
+    for (const n of ['1', '2', '3', '4']) if (typeof body.channels[n] === 'boolean') cur[n] = body.channels[n];
+    await env.SESSIONS.put(TOPUP_CHANNELS_KEY, JSON.stringify(cur));
+    if (!Array.isArray(body.links)) return json({ ok: true, channels: cur });
   }
   if (!body || !Array.isArray(body.links)) return json({ error: 'ຂໍ້ມູນບໍ່ຖືກຕ້ອງ' }, 400);
   // ຄລິບສອນຕໍ່ຊ່ອງ: ch = 1..4 (ຊ່ອງລະ 1 ຄລິບ)
@@ -3219,10 +3229,9 @@ async function handleTopupCreate(request, env) {
     return json({ error: 'ກະລຸນາລ໋ອກອິນກ່ອນເຕີມເງິນ', requireLogin: true }, 401);
   }
 
-  if (!(await isTopupEnabled(env))) return json({ error: TOPUP_CLOSED_MSG, topupClosed: true }, 503);
-
   let body = {};
   try { body = await request.json(); } catch { /* ignore, amount จะเป็น 0 แล้วโดน validate ด้านล่าง */ }
+  if (!(await isTopupChannelOpen(env, body.bank))) return json({ error: TOPUP_CLOSED_MSG, topupClosed: true }, 503);
 
   const amount = Number(body.amount) || 0;
   if (amount < 1000) {
@@ -3247,7 +3256,6 @@ async function handleTopupConfirm(request, env) {
   if (!user) {
     return json({ error: 'ກະລຸນາລ໋ອກອິນກ່ອນເຕີມເງິນ', requireLogin: true }, 401);
   }
-  if (!(await isTopupEnabled(env))) return json({ error: TOPUP_CLOSED_MSG, topupClosed: true }, 503);
   if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
     return json(
       { error: 'Worker ຍັງບໍ່ໄດ້ຕັ້ງຄ່າ SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY (ເບິ່ງ wrangler.toml + wrangler secret)' },
@@ -3264,6 +3272,7 @@ async function handleTopupConfirm(request, env) {
 
   const amount = Math.round(Number(form.get('amount')) || 0); // ເງິນກີບເປັນຈຳນວນເຕັມ (ກັນ 1000.4 ທີ່ບັນທຶກກັບທີ່ກວດບໍ່ຕົງກັນ)
   const bank = form.get('bank') != null ? String(form.get('bank')) : null;
+  if (!(await isTopupChannelOpen(env, bank))) return json({ error: TOPUP_CLOSED_MSG, topupClosed: true }, 503);
   const slip = form.get('slip');
   let wantAuto = String(form.get('mode') || '') === 'auto';
   // ເຊີບເວີເຊື່ອສະວິດໃນແອດມິນ (ຕັ້ງຄ່າຮ້ານ > QR ໂອນເງິນ) ບໍ່ເຊື່ອ browser: ຖ້າຊ່ອງນັ້ນປິດການກວດສະລິບອັດຕະໂນມັດ ກໍສົ່ງໃຫ້ແອດມິນກວດ
