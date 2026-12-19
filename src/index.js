@@ -3160,6 +3160,11 @@ async function handleAdminMembers(request, env, url) {
    ເກັບໃນ KV (SESSIONS) key 'topup:links' — ບໍ່ຕ້ອງສ້າງຕາຕະລາງ/ຄໍລໍາໃໝ່ໃນ Supabase */
 const TOPUP_LINKS_KEY = 'topup:links';
 const TOPUP_REFS_KEY = 'topup:refs'; // { "1": true, ... } ຊ່ອງທີ່ເປີດໃຫ້ໃສ່ເລກອ້າງອີງ
+const TOPUP_ENABLED_KEY = 'topup:enabled'; // '0' = ปิดรับเติมเงินชั่วคราว (ไม่มีค่า/อื่นๆ = เปิด)
+async function isTopupEnabled(env) {
+  try { return (await env.SESSIONS.get(TOPUP_ENABLED_KEY)) !== '0'; } catch { return true; }
+}
+const TOPUP_CLOSED_MSG = 'ປິດຮັບເຕີມເງິນຊົ່ວຄາວ ກະລຸນາລອງໃໝ່ພາຍຫຼັງ';
 async function handleTopupLinks(request, env) {
   if (request.method === 'GET') {
     let links = [];
@@ -3172,13 +3177,18 @@ async function handleTopupLinks(request, env) {
       const rawRefs = await env.SESSIONS.get(TOPUP_REFS_KEY);
       if (rawRefs) refs = JSON.parse(rawRefs);
     } catch { refs = {}; }
-    return json({ links: Array.isArray(links) ? links : [], refs: refs && typeof refs === 'object' ? refs : {} });
+    return json({ links: Array.isArray(links) ? links : [], refs: refs && typeof refs === 'object' ? refs : {}, enabled: await isTopupEnabled(env) });
   }
   if (request.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
   const admin = await getSessionUser(request, env);
   if (!admin || !admin.isAdmin) return json({ error: 'ບໍ່ມີສິດເຂົ້າເຖິງ — ຕ້ອງລ໋ອກອິນເປັນແອດມິນກ່ອນ' }, 403);
   let body = {};
   try { body = await request.json(); } catch { /* ตรวจด้านล่าง */ }
+  // สวิตช์ เปิด/ปิด การเติมเงิน (ส่งมาเดี่ยวๆ ได้ ไม่ต้องแนบ links)
+  if (body && typeof body.enabled === 'boolean') {
+    await env.SESSIONS.put(TOPUP_ENABLED_KEY, body.enabled ? '1' : '0');
+    if (!Array.isArray(body.links)) return json({ ok: true, enabled: body.enabled });
+  }
   if (!body || !Array.isArray(body.links)) return json({ error: 'ຂໍ້ມູນບໍ່ຖືກຕ້ອງ' }, 400);
   // ຄລິບສອນຕໍ່ຊ່ອງ: ch = 1..4 (ຊ່ອງລະ 1 ຄລິບ)
   const byCh = {};
@@ -3209,6 +3219,8 @@ async function handleTopupCreate(request, env) {
     return json({ error: 'ກະລຸນາລ໋ອກອິນກ່ອນເຕີມເງິນ', requireLogin: true }, 401);
   }
 
+  if (!(await isTopupEnabled(env))) return json({ error: TOPUP_CLOSED_MSG, topupClosed: true }, 503);
+
   let body = {};
   try { body = await request.json(); } catch { /* ignore, amount จะเป็น 0 แล้วโดน validate ด้านล่าง */ }
 
@@ -3235,6 +3247,7 @@ async function handleTopupConfirm(request, env) {
   if (!user) {
     return json({ error: 'ກະລຸນາລ໋ອກອິນກ່ອນເຕີມເງິນ', requireLogin: true }, 401);
   }
+  if (!(await isTopupEnabled(env))) return json({ error: TOPUP_CLOSED_MSG, topupClosed: true }, 503);
   if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
     return json(
       { error: 'Worker ຍັງບໍ່ໄດ້ຕັ້ງຄ່າ SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY (ເບິ່ງ wrangler.toml + wrangler secret)' },
