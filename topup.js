@@ -453,9 +453,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // ช่อง "ເລກອ້າງອີງ": แอดมินเปิดทีละช่องทาง (ตั้งค่าร้าน > สวิตช์ "ເປີດຊ່ອງໃສ່ເລກອ້າງອີງ")
   let refEnabled = {};
+  let qrMissing = false; // อ่าน QR จากสลิปไม่ได้ -> เปิดช่องเลขอ้างอิงให้กรอกเอง (ไม่ต้องรอแอดมินเปิดสวิตช์)
   function updateRefWrap() {
     const refWrap = document.querySelector('#topupRefWrap');
-    if (refWrap) refWrap.classList.toggle('u-hidden', !(refEnabled[selectedBank] === true && topupMode === 'auto')); // ເລກອ້າງອີງ = ສະເພາະໂໝດອັດຕະໂນມັດ + ຊ່ອງທີ່ເປີດໃຊ້ເລກອ້າງອີງ
+    const adminOn = refEnabled[selectedBank] === true;
+    if (refWrap) {
+      refWrap.classList.toggle('u-hidden', !((adminOn || qrMissing) && topupMode === 'auto'));
+      const hint = refWrap.querySelector('.tref-hint');
+      if (hint) hint.innerHTML = adminOn
+        ? 'ເລກອ້າງອີງຢູ່ໃນສະລິບການໂອນ — <b>ຕ້ອງໃສ່ກ່ອນກົດຢືນຢັນ</b> ເພື່ອໃຫ້ລະບົບກວດໄດ້ໄວ ແລະ ແນ່ນອນຂຶ້ນ'
+        : 'ອ່ານ QR ໃນສະລິບບໍ່ໄດ້ — ໃສ່ <b>ເລກອ້າງອີງ</b> ຈາກສະລິບ ເພື່ອໃຫ້ລະບົບເຕີມເງິນໃຫ້ເອງ (ບໍ່ໃສ່ກໍ່ໄດ້ ແອດມິນຈະກວດໃຫ້)';
+    }
     syncConfirmVisibility();
   }
   // ຖ້າຊ່ອງທາງນີ້ເປີດຊ່ອງເລກອ້າງອີງ: ປຸ່ມ "ຢືນຢັນການໂອນເງິນ" ຈະບໍ່ໂຜ່ ຈົນກວ່າຈະໃສ່ເລກອ້າງອີງຄົບ
@@ -467,7 +475,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   function syncConfirmVisibility() {
     const refWrap = document.querySelector('#topupRefWrap');
-    const refRequired = !!refWrap && !refWrap.classList.contains('u-hidden');
+    const refRequired = !!refWrap && !refWrap.classList.contains('u-hidden') && refEnabled[selectedBank] === true;
     confirmBtn.style.display = (refRequired && !refIsValid()) ? 'none' : '';
   }
   {
@@ -755,27 +763,41 @@ document.addEventListener('DOMContentLoaded', () => {
   // ---- ອ່ານ QR ໃນຮູບສະລິບ (ຝັ່ງ browser ດ້ວຍ jsQR) ----
   async function decodeSlipQr(file) {
     try {
-      if (!window.createImageBitmap || !window.jsQR) return '';
+      if (!window.createImageBitmap) return '';
       const bmp = await createImageBitmap(file);
       const W = bmp.width, H = bmp.height;
-      // ພື້ນທີ່ທີ່ລອງສະແກນ: ທັງຮູບ, ເຄິ່ງລຸ່ມ, ມຸມລຸ່ມຂວາ (QR ຂອງ BCEL ຢູ່ມຸມລຸ່ມຂວາ)
+      // ตัวอ่านของเบราว์เซอร์ (Chrome/Android) ถ้ามี
+      if (window.BarcodeDetector) {
+        try {
+          const det = new window.BarcodeDetector({ formats: ['qr_code'] });
+          const f = await det.detect(bmp);
+          if (f && f[0] && f[0].rawValue) return f[0].rawValue;
+        } catch (e) { /* ใช้ jsQR ต่อ */ }
+      }
+      if (!window.jsQR) return '';
+      // ພື້ນທີ່ທີ່ລອງສະແກນ: ທັງຮູບ, ເຄິ່ງລຸ່ມ, ມຸມລຸ່ມຂວາ (QR ຂອງ BCEL ຢູ່ມຸມລຸ່ມຂວາ) + ກາງ/ລຸ່ມຊ້າຍ
       const regions = [
         [0, 0, W, H],
         [0, H * 0.5, W, H * 0.5],
         [W * 0.45, H * 0.55, W * 0.55, H * 0.45],
         [W * 0.5, H * 0.7, W * 0.5, H * 0.3],
+        [0, H * 0.3, W, H * 0.5],
+        [0, H * 0.55, W * 0.6, H * 0.45],
+        [W * 0.2, H * 0.25, W * 0.6, H * 0.5],
       ];
       for (const [sx, sy, sw, sh] of regions) {
-        for (const maxSide of [1400, 2200, 900]) {
+        for (const maxSide of [1400, 900, 600, 2200]) {
           const k = Math.min(maxSide / Math.max(sw, sh), 3); // ຂະຫຍາຍໄດ້ສູງສຸດ 3 ເທົ່າ ເມື່ອຄອບຮູບນ້ອຍ
           const w = Math.max(1, Math.round(sw * k)), h = Math.max(1, Math.round(sh * k));
           const c = document.createElement('canvas');
           c.width = w; c.height = h;
           const ctx = c.getContext('2d', { willReadFrequently: true });
+          ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h); // พื้นขาว กันภาพโปร่งใสทำให้ QR ดำล้วน
           ctx.imageSmoothingEnabled = true;
           ctx.drawImage(bmp, sx, sy, sw, sh, 0, 0, w, h);
           const r = window.jsQR(ctx.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: 'attemptBoth' });
           if (r && r.data) return r.data;
+          await new Promise((res) => setTimeout(res, 0)); // ปล่อยให้หน้าเว็บไม่ค้าง
         }
       }
     } catch (e) { console.error('decode QR failed', e); }
@@ -787,8 +809,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const file = slipInput.files && slipInput.files[0];
     selectedSlip = file || null;
     selectedQr = '';
+    qrMissing = false; updateRefWrap();
     if (file && topupMode === 'auto') {
-      decodeSlipQr(file).then((q) => { selectedQr = q; });
+      decodeSlipQr(file).then((q) => {
+        if (selectedSlip !== file) return; // เลือกรูปใหม่แล้ว
+        selectedQr = q; qrMissing = !q; updateRefWrap();
+      });
     }
     if (file) {
       uploadLabel.classList.add('has-file');
