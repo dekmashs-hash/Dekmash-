@@ -451,6 +451,22 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
+  // ແອດມິນປິດຮັບເຕີມເງິນ: ເຊື່ອງຊ່ອງທາງ/ຍອດເງິນ ແລ້ວໂຊວ໌ປ້າຍແຈ້ງ (ເຊີບເວີກັນຊ້ຳອີກຊັ້ນ ຈຶ່ງເຕີມບໍ່ໄດ້ແທ້)
+  function applyTopupClosed() {
+    if (document.getElementById('topupClosedBanner')) return;
+    const st = document.createElement('style');
+    st.textContent = 'body.topup-closed .topup-label,body.topup-closed #tcGrid,body.topup-closed #tcSheet,body.topup-closed #tcOverlay,body.topup-closed #topupMethods,body.topup-closed #topupStepPay{display:none!important}' +
+      '#topupClosedBanner{margin:14px 0;padding:18px 16px;border-radius:16px;border:1px solid rgba(255,176,32,.4);background:rgba(255,176,32,.08);text-align:center;color:#ffd27a;font-family:inherit}' +
+      '#topupClosedBanner b{display:block;font-size:1.05rem;margin-bottom:6px}#topupClosedBanner span{font-size:.88rem;opacity:.9}';
+    document.head.appendChild(st);
+    document.body.classList.add('topup-closed');
+    const b = document.createElement('div');
+    b.id = 'topupClosedBanner';
+    b.innerHTML = '<b>⛔ ປິດຮັບເຕີມເງິນຊົ່ວຄາວ</b><span>ຂໍອະໄພ ຕອນນີ້ຍັງເຕີມເງິນບໍ່ໄດ້ ກະລຸນາລອງໃໝ່ພາຍຫຼັງ</span>';
+    const anchor = document.querySelector('#tcGrid');
+    if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(b, anchor);
+  }
+
   // ช่อง "ເລກອ້າງອີງ": แอดมินเปิดทีละช่องทาง (ตั้งค่าร้าน > สวิตช์ "ເປີດຊ່ອງໃສ່ເລກອ້າງອີງ")
   let refEnabled = {};
   let qrMissing = false; // อ่าน QR จากสลิปไม่ได้ -> เปิดช่องเลขอ้างอิงให้กรอกเอง (ไม่ต้องรอแอดมินเปิดสวิตช์)
@@ -486,7 +502,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   fetch('/api/topup-links', { cache: 'no-store' })
     .then((r) => r.json())
-    .then((d) => { refEnabled = (d && d.refs) || {}; updateRefWrap(); })
+    .then((d) => { refEnabled = (d && d.refs) || {}; updateRefWrap(); if (d && d.enabled === false) applyTopupClosed(); })
     .catch(() => {});
 
   methods.forEach((btn) => {
