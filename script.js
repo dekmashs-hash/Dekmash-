@@ -23,6 +23,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // ປຸ່ມ buy ໃນກາຕູນທີ່ບໍ່ມີ data-pid (ຖ້າມີ — ສຳຮອງໄວ້) ໃຫ້ໃຊ້ animation ເກົ່າ
   document.querySelectorAll('.buy-btn').forEach((btn) => {
+    if (btn.id === 'buyBtn') return; // ปุ่มซื้อหน้า product.html คุมโดย product.js เท่านั้น
     if (btn.closest('.prod-card[data-pid]')) return; // ຄຸມແຍກໂດຍ storefront.js/category.js
     const originalText = btn.textContent.trim();
     btn.addEventListener('click', () => {

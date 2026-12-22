@@ -10,6 +10,7 @@
 <link href="style.css?v=20261009a" rel="stylesheet"/>
 <link href="tabbar-close-fx.css?v=20261004b" rel="stylesheet"/>
 <link href="product.css?v=20261206d" rel="stylesheet"/>
+<link href="product-confirm-trial.css?v=1" rel="stylesheet"/>
 <link href="all-products-trial.css?v=6" rel="stylesheet"/>
 <link href="page-transition.css" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
@@ -181,6 +182,53 @@
 <div class="fsocial" id="footer-social"></div>
 <a class="u-hidden u-fine-print" href="admin.html" id="admin-link">Admin</a>
 </footer>
+<!-- ປ໊ອບອັບຢືນຢັນການສັ່ງຊື້ — ເປີດເມື່ອກົດ "ຊື້ເລີຍ" (ຄວບຄຸມໂດຍ product.js) ກົດຢືນຢັນແລ້ວຈຶ່ງສັ່ງຊື້ຈິງ -->
+<div class="cf-overlay" id="cfOverlay" aria-hidden="true">
+<div class="cf-modal" role="dialog" aria-modal="true" aria-labelledby="cfTitle">
+<div class="cf-head">
+<span class="cf-head-ico"><svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><path d="M3 6h18"></path><path d="M16 10a4 4 0 0 1-8 0"></path></svg></span>
+<div class="cf-head-t">
+<div class="cf-title" id="cfTitle">ຢືນຢັນການສັ່ງຊື້ສິນຄ້າ</div>
+<div class="cf-sub">ກວດສອບລາຍລະອຽດກ່ອນດຳເນີນການ</div>
+</div>
+<button class="cf-x" id="cfClose" type="button" aria-label="ປິດ"><svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button>
+</div>
+<div class="cf-body">
+<div class="cf-box cf-prod">
+<div class="cf-thumb" id="cfThumb"><img alt="" class="u-hidden" id="cfThumbImg" src=""/><svg class="cf-thumb-ph" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" viewBox="0 0 24 24" aria-hidden="true"><rect height="15" rx="2" width="18" x="3" y="4"></rect><circle cx="8.5" cy="9.5" r="1.5"></circle><path d="M21 15l-5-5-9 9"></path></svg></div>
+<div class="cf-prod-t">
+<div class="cf-prod-name" id="cfName">-</div>
+<div class="cf-prod-stock" id="cfStock"></div>
+</div>
+</div>
+<div class="cf-box cf-qtyrow">
+<span class="cf-lbl">ຈຳນວນທີ່ຕ້ອງການຊື້</span>
+<div class="cf-stepper">
+<button class="cf-step" id="cfMinus" type="button" aria-label="ຫຼຸດ"><svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"></path></svg></button>
+<span class="cf-qv" id="cfQty" aria-live="polite">1</span>
+<button class="cf-step" id="cfPlus" type="button" aria-label="ເພີ່ມ"><svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg></button>
+</div>
+</div>
+<div class="cf-box cf-sum">
+<div class="cf-line"><span>ລາຄາຕໍ່ອັນ</span><b id="cfUnit">-</b></div>
+<div class="cf-line"><span>ຈຳນວນ</span><b id="cfQtyLine">-</b></div>
+<div class="cf-line cf-disc u-hidden" id="cfDiscRow"><span>ສ່ວນຫຼຸດໂຄ້ດ</span><b id="cfDisc">-</b></div>
+<div class="cf-hr"></div>
+<div class="cf-line cf-total"><span>ຍອດຊຳລະທັງໝົດ</span><b id="cfTotal">-</b></div>
+<div class="cf-hr"></div>
+<div class="cf-line cf-bal">
+<span><svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12V8H6a2 2 0 0 1 0-4h12v4"></path><path d="M4 6v12a2 2 0 0 0 2 2h14v-4"></path><path d="M18 12a2 2 0 0 0 0 4h4v-4z"></path></svg>ຍອດເງິນຂອງທ່ານ</span>
+<b id="cfBal">-</b>
+</div>
+<div class="cf-warn u-hidden" id="cfWarn" role="status"></div>
+</div>
+<div class="cf-actions">
+<button class="cf-btn cf-cancel" id="cfCancel" type="button">ຍົກເລີກ</button>
+<button class="cf-btn cf-ok" id="cfOk" type="button"><span class="cf-spin u-hidden" id="cfSpin" aria-hidden="true"></span><span id="cfOkText">ຢືນຢັນການສັ່ງຊື້</span></button>
+</div>
+</div>
+</div>
+</div>
 <!-- Code-receiving sheet (ຫຼັງສັ່ງຊື້ສຳເລັດ/ບໍ່ສຳເລັດ) — ຄວບຄຸມໂດຍ product.js -->
 <div class="cs-overlay" id="codeSheetOverlay">
 <div aria-modal="true" class="cs-sheet" role="dialog">
@@ -193,11 +241,11 @@
 <script src="storefront-data.js?v=20261207b"></script>
 <script src="header-style.js?v=1"></script>
 <script src="login-success.js?v=5"></script>
-<script src="product.js?v=20261206d"></script>
+<script src="product.js?v=20261222a"></script>
 <script src="all-products-trial.js?v=5"></script>
 <script src="prod-card-beam.js?v=2"></script>
 <script src="tabbar-close-fx.js?v=20261004b"></script>
-<script src="script.js?v=20261110d"></script>
+<script src="script.js?v=20261222a"></script>
 <script src="name-gate.js?v=20261110d" defer></script>
 <script src="weather-fx.js?v=20261011a" defer></script>
 <script src="discord-widget.js" defer></script>

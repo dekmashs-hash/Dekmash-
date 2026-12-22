@@ -131,10 +131,11 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   function csClose() {
     if (csRedirectTimer) clearInterval(csRedirectTimer);
+    delete csOverlay.dataset.lock;
     csOverlay.classList.remove('open');
     document.body.style.overflow = '';
   }
-  csOverlay.addEventListener('click', (e) => { if (e.target === csOverlay) { csClose(); window.location.reload(); } });
+  csOverlay.addEventListener('click', (e) => { if (e.target === csOverlay && !csOverlay.dataset.lock) { csClose(); window.location.reload(); } });
 
   function csSuccessHTML(codes, total) {
     const multi = codes.length > 1;
@@ -237,9 +238,128 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  function showSuccessSheet(codes, total) {
-    // ຊື້ສຳເລັດ -> ເດັ້ງໄປໜ້າ "ປະຫວັດການສັ່ງຊື້" ທັນທີ ບໍ່ໂຊວ໌ຊີດ/ບໍ່ນັບຖອຍຫຼັງ
-    window.location.href = 'orders.html';
+  /* =========================================================
+     ໜ້າສະຫຼຸບຜົນການສັ່ງຊື້ (rs-*) — ສະແດງຫຼັງຊື້ສຳເລັດ ແລ້ວນັບຖອຍຫຼັງ 30 ວິ ຈຶ່ງໄປ orders.html
+     ========================================================= */
+  const RS_REDIRECT_SECONDS = 30;
+  const ICO_COPY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+
+  function rsHTML(codes, spent, remain) {
+    const nm = escapeHtml(product.name) + (currentDuration() && product.duration_enabled ? ' · ' + escapeHtml(currentDuration().label) : '');
+    return `
+      <div class="rs-top">
+        <span class="rs-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></svg>ຜົນລັບ: ສັ່ງຊື້ ແລະ ສ້າງລະຫັດສຳເລັດ</span>
+        <button type="button" class="rs-x" id="rsClose" aria-label="ປິດ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+      </div>
+      <div class="rs-prod">
+        <div class="rs-thumb">${product.image_url ? `<img src="${escapeHtml(product.image_url)}" alt="">` : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="15" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 15l-5-5-9 9"/></svg>'}</div>
+        <div class="rs-prod-t">
+          <h2 class="rs-title">ສະຫຼຸບຜົນການສັ່ງຊື້ສິນຄ້າ</h2>
+          <div class="rs-prod-name">${nm}</div>
+        </div>
+      </div>
+      <div class="rs-stats">
+        <div class="rs-stat">
+          <div class="rs-stat-h"><span>ສ້າງສຳເລັດ</span><i class="rs-stat-ico ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></svg></i></div>
+          <div class="rs-stat-v">${codes.length} <small>ລາຍການ</small></div>
+          <div class="rs-stat-s ok en">${spent == null ? '' : 'ຍອດເງິນທີ່ໃຊ້ ' + formatKip(spent)}</div>
+        </div>
+        <div class="rs-stat">
+          <div class="rs-stat-h"><span>ເຄຣດິດຄົງເຫຼືອ</span><i class="rs-stat-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12V8H6a2 2 0 0 1 0-4h12v4"/><path d="M4 6v12a2 2 0 0 0 2 2h14v-4"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/></svg></i></div>
+          <div class="rs-stat-v en" id="rsRemain">${remain == null ? '-' : formatKip(remain)}</div>
+          <div class="rs-stat-s">ພ້ອມສຳລັບການສັ່ງຊື້ຄັ້ງຕໍ່ໄປ</div>
+        </div>
+      </div>
+      <div class="rs-keys-h">
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.8-9.8"/><path d="m16 7 3 3"/></svg>ລາຍການລະຫັດທີ່ໄດ້ຮັບ</span>
+        <b>${codes.length} ລາຍການ</b>
+      </div>
+      <div class="rs-keys">
+        <div class="rs-keys-top">
+          <span class="rs-ready"><i></i>ລະຫັດສິນຄ້າພ້ອມໃຊ້ງານ</span>
+          <button type="button" class="rs-copyall" id="rsCopyAll">${ICO_COPY}<span>ຄັດລອກທັງໝົດ</span></button>
+        </div>
+        <div class="rs-keylist">
+          <div class="rs-keylist-h"><span>ລະຫັດສິນຄ້າ</span><span>ກົດທີ່ລະຫັດເພື່ອຄັດລອກ</span></div>
+          <ol>
+            ${codes.map((c, i) => `
+              <li><span class="rs-n">${i + 1}.</span>
+                <button type="button" class="rs-key en" data-code="${escapeHtml(c)}">${escapeHtml(c)}<em class="rs-copied u-hidden">ຄັດລອກແລ້ວ</em></button>
+              </li>`).join('')}
+          </ol>
+        </div>
+      </div>
+      <div class="rs-foot">
+      <div class="rs-redirect" role="status">
+        <div class="rs-redirect-t">ກຳລັງໄປໜ້າ "ປະຫວັດການສັ່ງຊື້" ໃນ <b id="rsCount">${RS_REDIRECT_SECONDS}</b> ວິ...
+          <button type="button" class="rs-stay" id="rsStay">ຢູ່ໜ້ານີ້ຕໍ່</button></div>
+        <div class="rs-bar"><i id="rsBar"></i></div>
+      </div>
+      <div class="rs-actions">
+        <button type="button" class="rs-btn rs-more" id="rsMore"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/></svg>ສັ່ງຊື້ເພີ່ມ</button>
+        <button type="button" class="rs-btn rs-done" id="rsDone">ເສັດສິ້ນ<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button>
+      </div>
+      </div>
+    `;
+  }
+
+  function rsGoHistory() { window.location.href = 'orders.html'; }
+
+  async function showSuccessSheet(codes, total) {
+    // ຍອດເງິນຄົງເຫຼືອ: ດຶງໃໝ່ຈາກ /api/me (ຖ້າບໍ່ໄດ້ ໃຊ້ຍອດກ່ອນຊື້ - ຍອດທີ່ຈ່າຍ)
+    const before = cfBalance;
+    let remain = null;
+    try {
+      const r = await fetch('/api/me', { cache: 'no-store', credentials: 'same-origin' });
+      const d = await r.json();
+      if (d && d.loggedIn && d.user) remain = Number(d.user.balance);
+    } catch (e) {}
+    if (remain == null && before != null) remain = Math.max(0, before - total);
+    const spent = (before != null && remain != null && before >= remain) ? (before - remain) : total;
+
+    csOpen(rsHTML(codes, spent, remain));
+    csOverlay.dataset.lock = '1'; // ກົດພື້ນຫຼັງບໍ່ປິດ ເພື່ອບໍ່ໃຫ້ລະຫັດຫາຍໂດຍບໍ່ຕັ້ງໃຈ
+
+    // --- ຄັດລອກ ---
+    csScroll.querySelectorAll('.rs-key').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText(btn.dataset.code); } catch (e) {}
+        const tag = btn.querySelector('.rs-copied');
+        tag.classList.remove('u-hidden');
+        setTimeout(() => tag.classList.add('u-hidden'), 1400);
+      });
+    });
+    const copyAll = document.getElementById('rsCopyAll');
+    copyAll.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(codes.join('\n')); } catch (e) {}
+      const t = copyAll.querySelector('span');
+      t.textContent = 'ຄັດລອກແລ້ວ';
+      setTimeout(() => { t.textContent = 'ຄັດລອກທັງໝົດ'; }, 1400);
+    });
+
+    // --- ນັບຖອຍຫຼັງ 30 ວິ (ຄິດຈາກເວລາສິ້ນສຸດ ບໍ່ຊ້າລົງເມື່ອແທັບຢູ່ພື້ນຫຼັງ) ---
+    const endAt = Date.now() + RS_REDIRECT_SECONDS * 1000;
+    const countEl = document.getElementById('rsCount');
+    const barEl = document.getElementById('rsBar');
+    const redirectBox = csScroll.querySelector('.rs-redirect');
+    function tick() {
+      const left = Math.max(0, endAt - Date.now());
+      countEl.textContent = Math.ceil(left / 1000);
+      barEl.style.width = (left / (RS_REDIRECT_SECONDS * 1000) * 100) + '%';
+      if (left <= 0) { clearInterval(csRedirectTimer); rsGoHistory(); }
+    }
+    tick();
+    csRedirectTimer = setInterval(tick, 250);
+    document.getElementById('rsStay').addEventListener('click', () => {
+      clearInterval(csRedirectTimer);
+      redirectBox.classList.add('is-stopped');
+      redirectBox.querySelector('.rs-redirect-t').innerHTML = 'ຢຸດນັບຖອຍຫຼັງແລ້ວ — ສາມາດເບິ່ງລະຫັດຄືນໄດ້ທີ່ໜ້າ "ປະຫວັດການສັ່ງຊື້"';
+    });
+
+    // --- ປຸ່ມ ---
+    document.getElementById('rsDone').addEventListener('click', rsGoHistory);
+    document.getElementById('rsMore').addEventListener('click', () => { csClose(); window.location.reload(); });
+    document.getElementById('rsClose').addEventListener('click', rsGoHistory);
   }
 
   function showErrorSheet(message, partialCodes) {
@@ -504,6 +624,7 @@ document.addEventListener('DOMContentLoaded', () => {
     qtyMinus.disabled = qty <= 1;
     qtyPlus.disabled = !buyable || qty >= stock;
     buyBtn.disabled = !buyable;
+    renderConfirm(); // ຊິງຄ໌ປ໊ອບອັບຢືນຢັນ (ຖ້າເປີດຢູ່)
   }
 
   qtyMinus.addEventListener('click', () => { if (qty > 1) { qty--; renderSummary(); } });
@@ -546,9 +667,11 @@ document.addEventListener('DOMContentLoaded', () => {
     return data.code;
   }
 
-  buyBtn.addEventListener('click', async () => {
-    if (buyBtn.disabled) return;
+  // กด "ຊື້ເລີຍ" -> เปิดป๊อปอัพยืนยัน (cfOpen) / กด "ຢືນຢັນການສັ່ງຊື້" ในป๊อปอัพ -> startPurchase() สั่งซื้อจริง
+  async function startPurchase() {
+    if (buyBtn.disabled || cfBusy) return;
     if (window.LoginSuccess) window.LoginSuccess.unlock(); // ปลดล็อกเสียงตอนกดปุ่ม (เบราว์เซอร์บังคับ)
+    cfSetBusy(true, 'ກຳລັງສັ່ງຊື້...');
     const wantQty = qty;
     buyBtn.disabled = true;
     qtyMinus.disabled = true;
@@ -564,14 +687,24 @@ document.addEventListener('DOMContentLoaded', () => {
     couponInput.readOnly = true;
     try {
       for (let i = 0; i < wantQty; i++) {
-        buyBtnText.textContent = wantQty > 1 ? `ກຳລັງສັ່ງຊື້... (${i + 1}/${wantQty})` : 'ກຳລັງສັ່ງຊື້...';
+        const progressTxt = wantQty > 1 ? `ກຳລັງສັ່ງຊື້... (${i + 1}/${wantQty})` : 'ກຳລັງສັ່ງຊື້...';
+        buyBtnText.textContent = progressTxt;
+        cfSetBusy(true, progressTxt);
         const code = await purchaseOne(i < couponN ? couponCode : null);
         codes.push(code);
       }
+      cfClose(true);
       showSuccessSheet(codes, unitPrice * codes.length);
       if (window.LoginSuccess) window.LoginSuccess.ding(); // เสียงตอนซื้อสำเร็จ
     } catch (err) {
-      if (err && err.message === '__redirecting__') return;
+      cfClose(true);
+      if (err && err.message === '__redirecting__') {
+        // เปิดหน้าล็อกอินแล้ว — คืนสถานะปุ่มให้กดซื้อต่อได้เมื่อกลับมา
+        buyBtnText.textContent = 'ຊື້ເລີຍ';
+        couponBtn.disabled = false;
+        renderSummary();
+        return;
+      }
       console.error('purchase failed:', err);
       // เสียงเตือนเฉพาะกรณีเงินไม่พอ (ดูจาก code ที่เซิร์ฟเวอร์ส่งมา หรือข้อความ "ບໍ່ພຽງພໍ")
       if (window.LoginSuccess && err && (err.code === 'INSUFFICIENT_BALANCE' || /ບໍ່ພຽງພໍ|ບໍ່ພໍ/.test(err.message || ''))) {
@@ -583,6 +716,132 @@ document.addEventListener('DOMContentLoaded', () => {
         showErrorSheet(err.message || 'ສິນຄ້ານີ້ອາດໝົດສະຕັອກ ຫຼືເກີດຂໍ້ຜິດພາດຊົ່ວຄາວ');
       }
     }
+  }
+
+  /* =========================================================
+     ປ໊ອບອັບຢືນຢັນການສັ່ງຊື້ (cf-*)
+     - ໃຊ້ qty / ລາຄາ / ໂຄ້ດສ່ວນຫຼຸດ ຕົວດຽວກັນກັບໜ້າ (ສະແດງເປັນການຄາດຄະເນ — ຍອດຈິງຄິດຝັ່ງເຊີບເວີ)
+     - ຍອດເງິນດຶງຈາກ /api/me ທຸກຄັ້ງທີ່ເປີດ; ຖ້າຍອດບໍ່ພໍພຽງແຕ່ເຕືອນ ບໍ່ບລັອກ (ໃຫ້ເຊີບເວີຕັດສິນ)
+     ========================================================= */
+  const cfOverlay = document.getElementById('cfOverlay');
+  const cfEl = (id) => document.getElementById(id);
+  const cfThumb = cfEl('cfThumb'), cfThumbImg = cfEl('cfThumbImg');
+  const cfName = cfEl('cfName'), cfStock = cfEl('cfStock');
+  const cfMinus = cfEl('cfMinus'), cfPlus = cfEl('cfPlus'), cfQty = cfEl('cfQty');
+  const cfUnit = cfEl('cfUnit'), cfQtyLine = cfEl('cfQtyLine');
+  const cfDiscRow = cfEl('cfDiscRow'), cfDisc = cfEl('cfDisc');
+  const cfTotal = cfEl('cfTotal'), cfBal = cfEl('cfBal'), cfWarn = cfEl('cfWarn');
+  const cfCancel = cfEl('cfCancel'), cfOk = cfEl('cfOk'), cfOkText = cfEl('cfOkText'), cfSpin = cfEl('cfSpin');
+  let cfBusy = false;
+  let cfBalance = null;    // null = ບໍ່ຮູ້ (ຍັງໂຫຼດ / ຍັງບໍ່ລ໊ອກອິນ)
+  let cfLoggedIn = null;   // null = ຍັງບໍ່ຮູ້
+  let cfLastFocus = null;
+  let cfLoadId = 0;
+
+  function cfSetBusy(on, text) {
+    cfBusy = on;
+    cfSpin.classList.toggle('u-hidden', !on);
+    cfOkText.textContent = on ? (text || 'ກຳລັງສັ່ງຊື້...') : 'ຢືນຢັນການສັ່ງຊື້';
+    cfOk.disabled = on;
+    cfCancel.disabled = on;
+    cfEl('cfClose').disabled = on;
+    renderConfirm();
+  }
+
+  function renderConfirm() {
+    if (!cfOverlay.classList.contains('open')) return;
+    const d = currentDuration();
+    const price = d ? d.price : 0;
+    const stock = d ? d.stock : 0;
+    const full = price * qty;
+    const off = discountPerUnit(price) * couponUnits();
+    const total = Math.max(0, full - off);
+
+    cfName.textContent = (product.name || '') + (product.duration_enabled && d && d.label ? ' · ' + d.label : '');
+    cfStock.textContent = `ສະຕັອກຄົງເຫຼືອ ${stock} ອັນ`;
+    cfQty.textContent = qty;
+    cfQtyLine.textContent = `${qty} ອັນ`;
+    cfUnit.textContent = formatKip(price);
+    cfDiscRow.classList.toggle('u-hidden', !(off > 0));
+    cfDisc.textContent = off > 0 ? `− ${formatKip(off)}` : '';
+    cfTotal.textContent = formatKip(total);
+    cfMinus.disabled = cfBusy || qty <= 1;
+    cfPlus.disabled = cfBusy || qty >= stock;
+
+    const low = cfBalance != null && cfBalance < total;
+    cfBal.classList.toggle('is-low', low);
+    if (cfBalance != null) cfBal.textContent = formatKip(cfBalance);
+    else cfBal.textContent = cfLoggedIn === false ? 'ຍັງບໍ່ໄດ້ເຂົ້າສູ່ລະບົບ' : '...';
+
+    if (low) {
+      cfWarn.innerHTML = 'ຍອດເງິນບໍ່ພຽງພໍ — <a href="topup.html">ເຕີມເງິນ</a>';
+    } else if (cfLoggedIn === false) {
+      cfWarn.textContent = 'ກະລຸນາເຂົ້າສູ່ລະບົບກ່ອນສັ່ງຊື້';
+    } else {
+      cfWarn.textContent = '';
+    }
+    cfWarn.classList.toggle('u-hidden', !cfWarn.textContent);
+  }
+
+  async function cfLoadBalance() {
+    const myId = ++cfLoadId;
+    cfBalance = null; cfLoggedIn = null;
+    try {
+      const r = await fetch('/api/me', { cache: 'no-store', credentials: 'same-origin' });
+      const data = await r.json();
+      if (myId !== cfLoadId) return;
+      if (data && data.loggedIn && data.user) { cfLoggedIn = true; cfBalance = Number(data.user.balance) || 0; }
+      else { cfLoggedIn = false; }
+    } catch (e) {
+      if (myId !== cfLoadId) return;
+      cfLoggedIn = null; // ໂຫຼດບໍ່ໄດ້ — ບໍ່ເຕືອນຫຍັງ ປ່ອຍໃຫ້ເຊີບເວີຕັດສິນຕອນສັ່ງຊື້
+    }
+    renderConfirm();
+  }
+
+  function cfOpen() {
+    if (buyBtn.disabled || !product) return;
+    if (window.LoginSuccess) window.LoginSuccess.unlock();
+    cfLastFocus = document.activeElement;
+    const heroLogo = (window.StorefrontData.storeLogoUrl && window.StorefrontData.storeLogoUrl()) || '';
+    const imgSrc = product.image_url || heroLogo;
+    if (imgSrc) { cfThumbImg.src = imgSrc; cfThumbImg.classList.remove('u-hidden'); cfThumb.classList.add('has-img'); }
+    else { cfThumbImg.classList.add('u-hidden'); cfThumb.classList.remove('has-img'); }
+    cfBusy = false;
+    cfSpin.classList.add('u-hidden');
+    cfOkText.textContent = 'ຢືນຢັນການສັ່ງຊື້';
+    cfOk.disabled = false; cfCancel.disabled = false; cfEl('cfClose').disabled = false;
+    cfOverlay.classList.add('open');
+    cfOverlay.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    renderConfirm();
+    cfLoadBalance();
+    setTimeout(() => { try { cfOk.focus({ preventScroll: true }); } catch (e) {} }, 60);
+  }
+
+  function cfClose(force) {
+    if (cfBusy && !force) return;
+    cfBusy = false;
+    cfLoadId++;
+    cfOverlay.classList.remove('open');
+    cfOverlay.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+    if (cfLastFocus && cfLastFocus.focus && !force) { try { cfLastFocus.focus({ preventScroll: true }); } catch (e) {} }
+    cfLastFocus = null;
+  }
+
+  buyBtn.addEventListener('click', cfOpen);
+  cfOk.addEventListener('click', startPurchase);
+  cfCancel.addEventListener('click', () => cfClose());
+  cfEl('cfClose').addEventListener('click', () => cfClose());
+  cfOverlay.addEventListener('click', (e) => { if (e.target === cfOverlay) cfClose(); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && cfOverlay.classList.contains('open')) cfClose();
+  });
+  cfMinus.addEventListener('click', () => { if (!cfBusy && qty > 1) { qty--; renderSummary(); } });
+  cfPlus.addEventListener('click', () => {
+    const d = currentDuration();
+    if (!cfBusy && d && qty < d.stock) { qty++; renderSummary(); }
   });
 
   window.StorefrontData.fetchData()
