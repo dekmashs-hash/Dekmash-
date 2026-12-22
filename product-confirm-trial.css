@@ -1,0 +1,180 @@
+
+/* =========================================================
+   ປ໊ອບອັບຢືນຢັນການສັ່ງຊື້ (cf-*) — ເປີດຕອນກົດ "ຊື້ເລີຍ"
+   ໃຊ້ຕົວແປຂອງເວັບ (--card / --bg-raise / --card-border / --red / --green)
+   ຈຶ່ງປ່ຽນຕາມທີມມືດ/ສະຫວ່າງອັດຕະໂນມັດ
+   ========================================================= */
+.cf-overlay{
+  position:fixed; inset:0; z-index:210; padding:16px;
+  background:rgba(0,0,0,.72); backdrop-filter:blur(2px);
+  display:flex; align-items:center; justify-content:center;
+  opacity:0; pointer-events:none; transition:opacity .22s ease;
+}
+.cf-overlay.open{ opacity:1; pointer-events:auto; }
+.cf-modal{
+  width:100%; max-width:440px; max-height:calc(100vh - 32px); max-height:calc(100dvh - 32px);
+  overflow-y:auto; -webkit-overflow-scrolling:touch;
+  background:var(--card); border:1px solid var(--card-border); border-radius:22px;
+  box-shadow:0 24px 60px -20px rgba(0,0,0,.8);
+  transform:translateY(12px) scale(.98); transition:transform .28s cubic-bezier(.22,1,.36,1);
+}
+.cf-overlay.open .cf-modal{ transform:none; }
+
+.cf-head{ display:flex; align-items:center; gap:12px; padding:16px 18px; border-bottom:1px solid var(--card-border); }
+.cf-head-ico{
+  flex:0 0 34px; width:34px; height:34px; border-radius:10px;
+  display:flex; align-items:center; justify-content:center;
+  background:rgba(var(--t-rgb,255,0,1),.12); color:var(--red);
+}
+.cf-head-ico svg{ width:18px; height:18px; }
+.cf-head-t{ flex:1; min-width:0; }
+.cf-title{ font-size:16px; font-weight:700; line-height:1.4; }
+.cf-sub{ font-size:12.5px; color:var(--text-dim); line-height:1.4; }
+.cf-x{
+  flex:0 0 44px; width:44px; height:44px; margin:-8px -10px -8px 0;
+  display:flex; align-items:center; justify-content:center;
+  background:transparent; border:0; color:var(--text-dim); border-radius:12px;
+}
+.cf-x svg{ width:18px; height:18px; }
+.cf-x:hover{ color:var(--text); }
+
+.cf-body{ display:flex; flex-direction:column; gap:12px; padding:16px 18px 18px; }
+.cf-box{ background:var(--bg-raise); border:1px solid var(--card-border); border-radius:14px; }
+:root[data-theme="light"] .cf-box{ background:#fafafa; }
+
+.cf-prod{ display:flex; align-items:center; gap:12px; padding:12px 14px; }
+.cf-thumb{
+  flex:0 0 46px; width:46px; height:46px; border-radius:11px; overflow:hidden;
+  background:var(--card); border:1px solid var(--card-border);
+  display:flex; align-items:center; justify-content:center; color:var(--text-faint);
+}
+.cf-thumb img{ width:100%; height:100%; object-fit:cover; display:block; }
+.cf-thumb-ph{ width:22px; height:22px; }
+.cf-prod-t{ min-width:0; }
+.cf-prod-name{ font-size:14.5px; font-weight:600; line-height:1.45; overflow-wrap:anywhere; }
+.cf-prod-stock{ font-size:12.5px; color:var(--text-faint); margin-top:1px; }
+
+.cf-qtyrow{ display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 14px; }
+.cf-lbl{ font-size:14px; font-weight:600; }
+.cf-stepper{
+  display:flex; align-items:center; width:116px; height:38px; flex:none;
+  background:var(--card); border:1px solid var(--card-border); border-radius:11px;
+}
+.cf-step{
+  flex:0 0 38px; height:100%; border:0; background:transparent; color:var(--text);
+  display:flex; align-items:center; justify-content:center; border-radius:10px;
+}
+.cf-step svg{ width:16px; height:16px; }
+.cf-step:disabled{ opacity:.35; cursor:not-allowed; }
+.cf-qv{ flex:1; text-align:center; font-size:16px; font-weight:700; }
+
+.cf-sum{ padding:14px; }
+.cf-line{ display:flex; align-items:center; justify-content:space-between; gap:12px; font-size:14px; color:var(--text-dim); }
+.cf-line + .cf-line{ margin-top:8px; }
+.cf-line b{ color:var(--text); font-weight:600; text-align:right; }
+.cf-disc b{ color:var(--green); }
+.cf-hr{ height:1px; background:var(--card-border); margin:12px 0; }
+.cf-hr + .cf-line{ margin-top:0; }
+.cf-total span{ font-size:15.5px; font-weight:700; color:var(--text); }
+.cf-total b{ font-size:24px; font-weight:800; color:var(--red); letter-spacing:-.2px; }
+.cf-bal span{ display:flex; align-items:center; gap:8px; font-size:13.5px; }
+.cf-bal svg{ width:16px; height:16px; flex:none; }
+.cf-bal b{ color:var(--green); font-size:14.5px; }
+.cf-bal b.is-low{ color:var(--red); }
+.cf-warn{ margin-top:10px; font-size:12.5px; line-height:1.6; color:var(--red); }
+.cf-warn a{ color:var(--red); font-weight:800; text-decoration:underline; }
+
+.cf-actions{ display:flex; gap:10px; padding-top:2px; }
+.cf-btn{
+  height:46px; border-radius:13px; font-size:14.5px; font-weight:700;
+  display:flex; align-items:center; justify-content:center; gap:8px;
+}
+.cf-cancel{ flex:0 0 112px; background:var(--bg-raise); color:var(--text); border:1px solid var(--card-border); }
+.cf-ok{ flex:1; background:var(--red); color:#fff; border:0; font-weight:800; }
+.cf-btn:disabled{ opacity:.55; cursor:not-allowed; }
+.cf-spin{
+  width:16px; height:16px; border-radius:50%; flex:none;
+  border:2px solid rgba(255,255,255,.35); border-top-color:#fff;
+  animation:cfSpin .8s linear infinite;
+}
+@keyframes cfSpin{ to{ transform:rotate(360deg); } }
+@media (prefers-reduced-motion: reduce){
+  .cf-spin{ animation:none; }
+  .cf-overlay, .cf-modal{ transition:none; }
+}
+
+.cf-thumb.has-img .cf-thumb-ph{ display:none; }
+
+
+/* =========================================================
+   ໜ້າສະຫຼຸບຜົນການສັ່ງຊື້ (rs-*) — ສະແດງຫຼັງຊື້ສຳເລັດ, ນັບຖອຍຫຼັງ 30 ວິ ຈຶ່ງໄປ orders.html
+   ========================================================= */
+.rs-top{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; }
+.rs-chip{
+  display:inline-flex; align-items:center; gap:7px; padding:6px 11px; border-radius:10px;
+  font-size:12.5px; font-weight:600; line-height:1.4; color:var(--green);
+  background:rgba(46,204,113,.12);
+}
+.rs-chip svg{ width:16px; height:16px; flex:none; }
+.rs-x{ flex:0 0 44px; width:44px; height:44px; margin:-8px -12px -8px 0; border:0; background:transparent; color:var(--text-dim); display:flex; align-items:center; justify-content:center; }
+.rs-x svg{ width:20px; height:20px; }
+
+.rs-prod{ display:flex; align-items:center; gap:14px; padding-bottom:16px; border-bottom:1px solid var(--card-border); }
+.rs-thumb{ display:flex; align-items:center; justify-content:center; color:var(--text-faint); flex:0 0 52px; width:52px; height:52px; border-radius:14px; overflow:hidden; background:var(--bg-raise); border:1px solid var(--card-border); }
+.rs-thumb svg{ width:24px; height:24px; }
+.rs-thumb img{ width:100%; height:100%; object-fit:cover; display:block; }
+.rs-prod-t{ min-width:0; }
+.rs-title{ margin:0; font-size:18px; font-weight:800; line-height:1.4; }
+.rs-prod-name{ font-size:13px; color:var(--text-dim); line-height:1.45; overflow-wrap:anywhere; }
+
+.rs-stats{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-top:16px; }
+.rs-stat{ padding:13px; border:1px solid var(--card-border); border-radius:16px; background:var(--bg-raise); display:flex; flex-direction:column; gap:5px; min-width:0; }
+:root[data-theme="light"] .rs-stat, :root[data-theme="light"] .rs-keys{ background:#fafafa; }
+.rs-stat-h{ display:flex; align-items:center; justify-content:space-between; gap:6px; font-size:12.5px; color:var(--text-dim); }
+.rs-stat-ico{ flex:0 0 28px; width:28px; height:28px; border-radius:9px; display:flex; align-items:center; justify-content:center; color:var(--red); background:rgba(255,0,1,.12); }
+.rs-stat-ico.ok{ color:var(--green); background:rgba(46,204,113,.14); border-radius:50%; }
+.rs-stat-ico svg{ width:16px; height:16px; }
+.rs-stat-v{ font-size:24px; font-weight:800; line-height:1.2; overflow-wrap:anywhere; }
+.rs-stat-v small{ font-size:12.5px; font-weight:500; color:var(--text-dim); }
+.rs-stat-s{ font-size:12px; color:var(--text-dim); line-height:1.5; }
+.rs-stat-s.ok{ color:var(--green); font-weight:700; }
+
+.rs-keys-h{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin:18px 0 10px; font-size:14px; }
+.rs-keys-h span{ display:flex; align-items:center; gap:8px; font-weight:700; }
+.rs-keys-h svg{ width:18px; height:18px; color:var(--red); }
+.rs-keys-h b{ font-size:12.5px; font-weight:700; color:var(--green); }
+
+.rs-keys{ padding:12px; border:1px solid var(--card-border); border-radius:18px; background:var(--bg-raise); }
+.rs-keys-top{ display:flex; align-items:center; justify-content:space-between; gap:8px; padding-bottom:12px; }
+.rs-ready{ display:flex; align-items:center; gap:9px; font-size:13.5px; font-weight:600; }
+.rs-ready i{ width:9px; height:9px; border-radius:50%; background:var(--green); flex:none; }
+.rs-copyall{ display:flex; align-items:center; gap:7px; height:40px; padding:0 13px; border:1px solid var(--card-border); border-radius:12px; background:var(--card); color:var(--text); font-size:13px; font-weight:600; white-space:nowrap; }
+.rs-copyall svg{ width:16px; height:16px; }
+.rs-keylist{ background:var(--card); border:1px solid var(--card-border); border-radius:14px; padding:12px 12px 6px; max-height:150px; overflow-y:auto; -webkit-overflow-scrolling:touch; }
+.rs-keylist-h{ display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:12px; color:var(--text-faint); padding-bottom:9px; border-bottom:1px solid var(--card-border); }
+.rs-keylist ol{ margin:0; padding:0; list-style:none; }
+.rs-keylist li{ display:flex; align-items:flex-start; gap:8px; padding:8px 0 4px; }
+.rs-n{ flex:0 0 22px; text-align:right; font-size:13px; color:var(--text-faint); padding-top:7px; }
+.rs-key{ flex:1; min-width:0; text-align:left; border:0; background:transparent; padding:5px 4px; border-radius:8px; color:var(--text); font-size:14px; line-height:1.55; word-break:break-all; }
+.rs-key:hover{ background:rgba(255,255,255,.04); }
+:root[data-theme="light"] .rs-key:hover{ background:rgba(0,0,0,.04); }
+.rs-copied{ display:block; margin-top:2px; font-style:normal; font-size:12px; font-weight:700; color:var(--green); }
+
+.rs-foot{ position:sticky; bottom:0; z-index:2; margin:14px -20px -22px; padding:12px 20px 22px; background:var(--card); border-top:1px solid var(--card-border); }
+.rs-redirect{ margin-top:0; padding:12px 14px; border-radius:14px; border:1px solid var(--card-border); background:var(--bg-raise); }
+.rs-redirect-t{ font-size:13px; color:var(--text-dim); line-height:1.7; }
+.rs-redirect-t b{ color:var(--red); font-weight:800; font-size:15px; }
+.rs-stay{ display:inline; margin-left:8px; padding:0; border:0; background:none; color:var(--text); font-size:12.5px; text-decoration:underline; }
+.rs-bar{ height:4px; border-radius:4px; background:var(--card-border); margin-top:10px; overflow:hidden; }
+.rs-bar i{ display:block; height:100%; width:100%; background:var(--red); border-radius:4px; }
+.rs-redirect.is-stopped .rs-bar{ display:none; }
+
+.rs-actions{ display:flex; gap:10px; margin-top:16px; }
+.rs-btn{ height:46px; border-radius:13px; display:flex; align-items:center; justify-content:center; gap:8px; font-size:14.5px; font-weight:700; }
+.rs-btn svg{ width:17px; height:17px; flex:none; }
+.rs-more{ flex:0 0 auto; padding:0 18px; background:var(--card); color:var(--text); border:1px solid var(--card-border); }
+.rs-done{ flex:1; background:var(--red); color:#fff; border:0; font-weight:800; }
+
+/* ພື້ນທຶບສະເໝີ — ເພາະ weather-fx.css ຕັ້ງ --card ເປັນສີໂປ່ງແສງຕອນເປີດເອັບເຟັກ ເຮັດໃຫ້ໜ້າຫຼັງທະລຸຂຶ້ນມາ */
+.cf-modal, .cs-sheet, .rs-foot{ background:#0a0a0a; }
+:root[data-theme="light"] .cf-modal, :root[data-theme="light"] .cs-sheet, :root[data-theme="light"] .rs-foot{ background:#ffffff; }
