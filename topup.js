@@ -471,7 +471,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // (ช่อง 2-4 ซ่อนอยู่ก่อนจนกว่าจะโหลดรูป QR — ถ้าเช็กเร็วเกินไปจะเข้าใจผิดว่าปิดหมด)
     if (!closedLinksLoaded || !closedSettingsLoaded) return;
     const stillOpen = [1, 2, 3, 4].filter((n) => closedCh[String(n)] !== false && (n === 1 || QR_IMAGES[n]));
-    if (any && stillOpen.length === 0) applyTopupClosed(); else removeTopupClosed();
+    if (any && stillOpen.length === 0 && !window.__hasAcct) applyTopupClosed(); else removeTopupClosed();
   }
   function removeTopupClosed() {
     const b = document.getElementById('topupClosedBanner');
@@ -528,7 +528,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   fetch('/api/topup-links', { cache: 'no-store' })
     .then((r) => r.json())
-    .then((d) => { refEnabled = (d && d.refs) || {}; updateRefWrap(); closedCh = (d && d.channels) || {}; closedLinksLoaded = true; applyClosedChannels(); })
+    .then((d) => { refEnabled = (d && d.refs) || {}; updateRefWrap(); closedCh = (d && d.channels) || {}; window.__hasAcct = !!(d && d.account); closedLinksLoaded = true; applyClosedChannels(); })
     .catch(() => {});
 
   methods.forEach((btn) => {
