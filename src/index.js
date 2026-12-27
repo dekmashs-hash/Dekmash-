@@ -3203,8 +3203,8 @@ async function handleTopupLinks(request, env) {
   // สวิตช์ เปิด/ปิด การเติมเงิน แยกรายช่อง (ส่งมาเดี่ยวๆ ได้ ไม่ต้องแนบ links) — ส่งเฉพาะช่องที่เปลี่ยน
   if (body && body.account && typeof body.account === 'object') {
     const t = (v, n) => String(v || '').trim().slice(0, n);
-    const account = { logo: t(body.account.logo, 1000), name: t(body.account.name, 120), number: t(body.account.number, 40) };
-    if (!account.number) account.name = account.logo = '';
+    const account = { logo: t(body.account.logo, 1000), bank: t(body.account.bank, 120), name: t(body.account.name, 120), number: t(body.account.number, 40) };
+    if (!account.number) account.bank = account.name = account.logo = '';
     else if (!account.name) return json({ error: 'ກະລຸນາໃສ່ຊື່ບັນຊີ' }, 400);
     await env.SESSIONS.put(TOPUP_ACCOUNT_KEY, JSON.stringify(account));
     return json({ ok: true });
