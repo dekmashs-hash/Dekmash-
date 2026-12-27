@@ -3168,7 +3168,15 @@ async function getTopupChannels(env) {
     return o && typeof o === 'object' ? o : {};
   } catch { return {}; }
 }
+const TOPUP_ACCOUNT_KEY = 'topup:account'; // ช่องที่ 5: โอนเข้าบัญชี (แอดมินยืนยัน)
+async function getTopupAccount(env) {
+  try {
+    const a = JSON.parse(await env.SESSIONS.get(TOPUP_ACCOUNT_KEY));
+    return a && a.number ? a : null;
+  } catch { return null; }
+}
 async function isTopupChannelOpen(env, bank) {
+  if (String(bank) === '5') return !!(await getTopupAccount(env));
   const n = ['1', '2', '3', '4'].includes(String(bank)) ? String(bank) : '1';
   return (await getTopupChannels(env))[n] !== false;
 }
@@ -3185,7 +3193,7 @@ async function handleTopupLinks(request, env) {
       const rawRefs = await env.SESSIONS.get(TOPUP_REFS_KEY);
       if (rawRefs) refs = JSON.parse(rawRefs);
     } catch { refs = {}; }
-    return json({ links: Array.isArray(links) ? links : [], refs: refs && typeof refs === 'object' ? refs : {}, channels: await getTopupChannels(env) });
+    return json({ links: Array.isArray(links) ? links : [], refs: refs && typeof refs === 'object' ? refs : {}, channels: await getTopupChannels(env), account: await getTopupAccount(env) });
   }
   if (request.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
   const admin = await getSessionUser(request, env);
@@ -3193,6 +3201,14 @@ async function handleTopupLinks(request, env) {
   let body = {};
   try { body = await request.json(); } catch { /* ตรวจด้านล่าง */ }
   // สวิตช์ เปิด/ปิด การเติมเงิน แยกรายช่อง (ส่งมาเดี่ยวๆ ได้ ไม่ต้องแนบ links) — ส่งเฉพาะช่องที่เปลี่ยน
+  if (body && body.account && typeof body.account === 'object') {
+    const t = (v, n) => String(v || '').trim().slice(0, n);
+    const account = { logo: t(body.account.logo, 1000), name: t(body.account.name, 120), number: t(body.account.number, 40) };
+    if (!account.number) account.name = account.logo = '';
+    else if (!account.name) return json({ error: 'ກະລຸນາໃສ່ຊື່ບັນຊີ' }, 400);
+    await env.SESSIONS.put(TOPUP_ACCOUNT_KEY, JSON.stringify(account));
+    return json({ ok: true });
+  }
   if (body && body.channels && typeof body.channels === 'object') {
     const cur = await getTopupChannels(env);
     for (const n of ['1', '2', '3', '4']) if (typeof body.channels[n] === 'boolean') cur[n] = body.channels[n];
@@ -3276,6 +3292,7 @@ async function handleTopupConfirm(request, env) {
   const slip = form.get('slip');
   let wantAuto = String(form.get('mode') || '') === 'auto';
   // ເຊີບເວີເຊື່ອສະວິດໃນແອດມິນ (ຕັ້ງຄ່າຮ້ານ > QR ໂອນເງິນ) ບໍ່ເຊື່ອ browser: ຖ້າຊ່ອງນັ້ນປິດການກວດສະລິບອັດຕະໂນມັດ ກໍສົ່ງໃຫ້ແອດມິນກວດ
+  if (bank === '5') wantAuto = false;
   if (wantAuto) {
     try {
       const bn = ['1', '2', '3', '4'].includes(bank) ? bank : '1';
